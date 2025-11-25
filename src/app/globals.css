@@ -1,0 +1,32 @@
+/* Global styles */
+main {
+  margin-top: 69px;
+}
+
+/* Maple color utilities */
+.text-maple {
+  color: #c1170c;
+}
+
+.btn-maple {
+  background-color: #c1170c;
+  border-color: #c1170c;
+  color: #fff;
+}
+
+.btn-maple:hover {
+  background-color: #a0140a;
+  border-color: #a0140a;
+  color: #fff;
+}
+
+.btn-outline-maple {
+  color: #c1170c;
+  border-color: #c1170c;
+}
+
+.btn-outline-maple:hover {
+  background-color: #c1170c;
+  border-color: #c1170c;
+  color: #fff;
+}

@@ -1,0 +1,52 @@
+'use client'
+
+import CloseIcon from '@mui/icons-material/Close'
+import { Alert, Box, IconButton } from '@mui/material'
+import React from 'react'
+
+import { useGlobal } from '@/contexts/GlobalContext'
+
+export default function AlertMessage() {
+  const { state, removeMessage } = useGlobal()
+
+  return (
+    <Box
+      sx={{
+        position: 'fixed',
+        width: '250px',
+        top: '69px',
+        left: '50%',
+        marginLeft: '-125px',
+        zIndex: 1100,
+      }}
+    >
+      {state.messages.map(item => (
+        <Alert
+          key={item.timestamp}
+          severity={
+            item.status === 'danger'
+              ? 'error'
+              : item.status === 'warning'
+                ? 'warning'
+                : item.status === 'info'
+                  ? 'info'
+                  : 'success'
+          }
+          action={
+            <IconButton
+              aria-label="close"
+              color="inherit"
+              size="small"
+              onClick={() => removeMessage(item.timestamp)}
+            >
+              <CloseIcon fontSize="inherit" />
+            </IconButton>
+          }
+          sx={{ mb: 1 }}
+        >
+          {item.message}
+        </Alert>
+      ))}
+    </Box>
+  )
+}

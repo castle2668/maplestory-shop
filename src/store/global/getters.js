@@ -1,11 +1,11 @@
 export function isLoading(state) {
-  return state.isLoading;
+  return state.isLoading
 }
 
 export function cart(state) {
-  return state.cart;
+  return state.cart
 }
 
 export function messages(state) {
-  return state.messages;
+  return state.messages
 }

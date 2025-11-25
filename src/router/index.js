@@ -1,7 +1,7 @@
-import Vue from 'vue';
-import VueRouter from 'vue-router';
+import Vue from 'vue'
+import VueRouter from 'vue-router'
 
-Vue.use(VueRouter);
+Vue.use(VueRouter)
 
 const routes = [
   {
@@ -77,17 +77,17 @@ const routes = [
       },
     ],
   },
-];
+]
 
 const router = new VueRouter({
   linkActiveClass: 'active',
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {
-      return savedPosition;
+      return savedPosition
     }
-    return { x: 0, y: 0 };
+    return { x: 0, y: 0 }
   },
   routes,
-});
+})
 
-export default router;
+export default router

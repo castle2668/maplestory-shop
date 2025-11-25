@@ -1,7 +1,32 @@
-@import "~bootstrap/scss/functions";
-@import "./helpers/variables";
-@import "~bootstrap/scss/bootstrap";
-
+// 基本樣式
 main {
   margin-top: 69px;
+}
+
+// 自訂顏色
+.text-maple {
+  color: #c1170c;
+}
+
+.btn-maple {
+  background-color: #c1170c;
+  border-color: #c1170c;
+  color: #fff;
+
+  &:hover {
+    background-color: darken(#c1170c, 10%);
+    border-color: darken(#c1170c, 10%);
+    color: #fff;
+  }
+}
+
+.btn-outline-maple {
+  color: #c1170c;
+  border-color: #c1170c;
+
+  &:hover {
+    background-color: #c1170c;
+    border-color: #c1170c;
+    color: #fff;
+  }
 }

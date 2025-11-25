@@ -1,10 +1,11 @@
-import Vue from 'vue';
-import Vuex from 'vuex';
-// import example from './module-example'
-import global from './global/index';
-import products from './products/index';
+import Vue from 'vue'
+import Vuex from 'vuex'
 
-Vue.use(Vuex);
+// import example from './module-example'
+import global from './global/index'
+import products from './products/index'
+
+Vue.use(Vuex)
 
 /*
  * If not building with SSR mode, you can
@@ -25,6 +26,6 @@ export default function func() {
     // enable strict mode (adds overhead!)
     // for dev mode only
     strict: process.env.DEV,
-  });
-  return Store;
+  })
+  return Store
 }
