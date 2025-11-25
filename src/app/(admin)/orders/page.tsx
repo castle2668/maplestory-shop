@@ -1,5 +1,107 @@
-import AdminOrdersPage from '@/views/admin/Orders'
+'use client'
+
+import {
+  Box,
+  Chip,
+  Container,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Typography,
+} from '@mui/material'
+import React, { useEffect, useState } from 'react'
+
+import Pagination from '@/components/shared/Pagination'
+import { useGlobal } from '@/contexts/GlobalContext'
+import { apiAdminGetOrder } from '@/lib/api'
+import { formatCurrency } from '@/utils/currency'
 
 export default function AdminOrders() {
-  return <AdminOrdersPage />
+  const { updateLoading, updateMessage } = useGlobal()
+  const [orders, setOrders] = useState<any[]>([])
+  const [pagination, setPagination] = useState<any>(null)
+
+  useEffect(() => {
+    getOrders(1)
+  }, [])
+
+  const getOrders = async (page = 1) => {
+    try {
+      updateLoading(true)
+      const response = await apiAdminGetOrder(page)
+      setOrders(response.data.orders)
+      setPagination(response.data.pagination)
+    } catch (error) {
+      updateMessage('取得訂單列表失敗', 'danger')
+    } finally {
+      updateLoading(false)
+    }
+  }
+
+  return (
+    <Container sx={{ py: 5 }}>
+      <Typography
+        variant="h4"
+        sx={{
+          fontWeight: 600,
+          mb: 4,
+          pb: 2,
+          display: 'inline-block',
+          borderBottom: '3px solid #c1170c',
+        }}
+      >
+        訂單列表
+      </Typography>
+
+      <TableContainer component={Paper}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>訂單編號</TableCell>
+              <TableCell>購買人</TableCell>
+              <TableCell>購買品項</TableCell>
+              <TableCell align="right">訂單金額</TableCell>
+              <TableCell>付款狀態</TableCell>
+              <TableCell>建立時間</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {orders.map(order => (
+              <TableRow key={order.id}>
+                <TableCell>{order.id}</TableCell>
+                <TableCell>{order.user?.name}</TableCell>
+                <TableCell>
+                  {order.products?.map((p: any) => p.product.title).join(', ')}
+                </TableCell>
+                <TableCell align="right">
+                  {formatCurrency(order.total)}
+                </TableCell>
+                <TableCell>
+                  <Chip
+                    label={order.is_paid ? '已付款' : '未付款'}
+                    color={order.is_paid ? 'success' : 'default'}
+                    size="small"
+                  />
+                </TableCell>
+                <TableCell>
+                  {new Date(order.create_at * 1000).toLocaleString('zh-TW')}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+
+      {pagination && (
+        <Pagination
+          pagination={pagination}
+          onChange={page => getOrders(page)}
+        />
+      )}
+    </Container>
+  )
 }

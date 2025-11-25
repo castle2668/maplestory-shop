@@ -14,9 +14,6 @@ const theme = createTheme({
       main: '#6c757d',
     },
   },
-  typography: {
-    fontFamily: 'inherit',
-  },
 })
 
 export default function ThemeRegistry({
