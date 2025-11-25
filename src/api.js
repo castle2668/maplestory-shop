@@ -1,6 +1,16 @@
 import axios from 'axios'
 
-const { VUE_APP_APIPATH, VUE_APP_CUSTOMPATH } = process.env
+// 注意：這是舊的 Vue 專案檔案，僅供參考
+// Next.js 專案應使用 src/lib/api.ts
+// 為了向後兼容，這裡也支援 Next.js 的環境變數
+const APIPATH =
+  process.env.NEXT_PUBLIC_APIPATH ||
+  process.env.VUE_APP_APIPATH ||
+  'https://vue-course-api.hexschool.io'
+const CUSTOMPATH =
+  process.env.NEXT_PUBLIC_CUSTOMPATH ||
+  process.env.VUE_APP_CUSTOMPATH ||
+  'sealman'
 
 const myCookie = document.cookie.replace(
   /(?:(?:^|.*;\s*)hexToken\s*=\s*([^;]*).*$)|^.*$/,
@@ -9,21 +19,21 @@ const myCookie = document.cookie.replace(
 axios.defaults.headers.common.Authorization = myCookie // 請求時預設加入 Authorization 欄位
 
 const shopRequest = axios.create({
-  baseURL: `${VUE_APP_APIPATH}/api/${VUE_APP_CUSTOMPATH}`,
+  baseURL: `${APIPATH}/api/${CUSTOMPATH}`,
   headers: {
     'Content-Type': 'application/json',
   },
 })
 
 const userRequest = axios.create({
-  baseURL: `${VUE_APP_APIPATH}`,
+  baseURL: `${APIPATH}`,
   headers: {
     'Content-Type': 'application/json',
   },
 })
 
 const uploadFileRequest = axios.create({
-  baseURL: `${VUE_APP_APIPATH}/api/${VUE_APP_CUSTOMPATH}`,
+  baseURL: `${APIPATH}/api/${CUSTOMPATH}`,
   headers: {
     'Content-Type': 'multipart/form-data',
   },

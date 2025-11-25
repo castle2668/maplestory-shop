@@ -1,6 +1,9 @@
 import axios from 'axios'
 
-const { NEXT_PUBLIC_APIPATH, NEXT_PUBLIC_CUSTOMPATH } = process.env
+// 確保環境變數正確讀取（客戶端和伺服器端）
+const NEXT_PUBLIC_APIPATH =
+  process.env.NEXT_PUBLIC_APIPATH || 'https://vue-course-api.hexschool.io'
+const NEXT_PUBLIC_CUSTOMPATH = process.env.NEXT_PUBLIC_CUSTOMPATH || 'sealman'
 
 // 從 cookie 讀取 token
 const getCookie = (name: string): string => {

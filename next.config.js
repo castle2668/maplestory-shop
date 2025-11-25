@@ -5,8 +5,9 @@ const nextConfig = {
     domains: [],
   },
   env: {
-    NEXT_PUBLIC_APIPATH: process.env.NEXT_PUBLIC_APIPATH || '',
-    NEXT_PUBLIC_CUSTOMPATH: process.env.NEXT_PUBLIC_CUSTOMPATH || '',
+    NEXT_PUBLIC_APIPATH:
+      process.env.NEXT_PUBLIC_APIPATH || 'https://vue-course-api.hexschool.io',
+    NEXT_PUBLIC_CUSTOMPATH: process.env.NEXT_PUBLIC_CUSTOMPATH || 'sealman234',
   },
 }
 
