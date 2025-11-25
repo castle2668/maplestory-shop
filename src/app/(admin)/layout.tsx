@@ -1,3 +1,5 @@
+'use client'
+
 import AdminNavbar from '@/components/admin/Navbar'
 import AlertMessage from '@/components/shared/AlertMessage'
 
