@@ -55,8 +55,7 @@ export default function Header() {
           <ListItem key={item.href} disablePadding>
             <ListItemButton
               component={item.external ? 'a' : Link}
-              href={item.external ? item.href : undefined}
-              to={item.external ? undefined : item.href}
+              href={item.href}
               target={item.external ? '_blank' : undefined}
               rel={item.external ? 'noopener noreferrer' : undefined}
               sx={{
@@ -127,8 +126,7 @@ export default function Header() {
                   <Button
                     key={item.href}
                     component={item.external ? 'a' : Link}
-                    href={item.external ? item.href : undefined}
-                    to={item.external ? undefined : item.href}
+                    href={item.href}
                     target={item.external ? '_blank' : undefined}
                     rel={item.external ? 'noopener noreferrer' : undefined}
                     startIcon={item.icon}
