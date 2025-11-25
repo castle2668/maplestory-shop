@@ -140,7 +140,7 @@
 
 - 網站名稱：MapleStory Shop
 - 網站描述：楓之谷電子商務網站
-<!-- - 網站網址：<https://sealman234.github.io/maplestory-shop/> -->
+- 網站網址：<https://maplestory-shop.vercel.app/>
 - 網站狀態：開發中（已遷移到 Next.js + React）
 
 ## :rocket: Getting Started | 快速開始
