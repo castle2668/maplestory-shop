@@ -1,0 +1,27 @@
+'use client'
+
+import { StyledEngineProvider } from '@mui/material/styles'
+import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter'
+
+import { GlobalProvider } from '@/contexts/GlobalContext'
+import { ProductsProvider } from '@/contexts/ProductsContext'
+
+import { ThemeProvider } from '../theme/ThemeProvider'
+
+interface AppProvidersProps {
+  children: React.ReactNode
+}
+
+export const AppProviders = ({ children }: AppProvidersProps) => {
+  return (
+    <GlobalProvider>
+      <ProductsProvider>
+        <AppRouterCacheProvider options={{ enableCssLayer: true }}>
+          <StyledEngineProvider injectFirst>
+            <ThemeProvider>{children}</ThemeProvider>
+          </StyledEngineProvider>
+        </AppRouterCacheProvider>
+      </ProductsProvider>
+    </GlobalProvider>
+  )
+}

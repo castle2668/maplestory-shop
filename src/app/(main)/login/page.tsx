@@ -1,39 +1,37 @@
 'use client'
 
-import {
-  Box,
-  Button,
-  Container,
-  Paper,
-  TextField,
-  Typography,
-} from '@mui/material'
-import { useRouter } from 'next/navigation'
-import React, { useState } from 'react'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Container from '@mui/material/Container'
+import Paper from '@mui/material/Paper'
+import TextField from '@mui/material/TextField'
+import { usePathname, useRouter } from 'next/navigation'
+import { FormEvent, useState } from 'react'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiSignin } from '@/lib/api'
 
 export default function Login() {
   const router = useRouter()
+  const pathname = usePathname()
   const { updateMessage } = useGlobal()
   const [user, setUser] = useState({ username: '', password: '' })
 
-  const handleSignin = async (e: React.FormEvent) => {
+  const handleSignin = async (e: FormEvent) => {
     e.preventDefault()
     try {
       const response = await apiSignin(user)
       if (response.data.success) {
         const { token, expired } = response.data
         document.cookie = `hexToken=${token}; expires=${new Date(expired)}`
-        if (router.pathname !== '/admin/products') {
+        if (pathname !== '/admin/products') {
           router.push('/admin/products')
         }
         updateMessage(response.data.message, 'success')
       } else {
         updateMessage(response.data.message, 'danger')
       }
-    } catch (error) {
+    } catch {
       updateMessage('登入失敗', 'danger')
     }
   }

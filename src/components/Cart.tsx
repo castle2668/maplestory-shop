@@ -3,38 +3,37 @@
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete'
 import RemoveIcon from '@mui/icons-material/Remove'
-import {
-  Badge,
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Fab,
-  FormControl,
-  IconButton,
-  MenuItem,
-  Paper,
-  Select,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TextField,
-  Typography,
-} from '@mui/material'
+import Badge from '@mui/material/Badge'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogTitle from '@mui/material/DialogTitle'
+import Fab from '@mui/material/Fab'
+import FormControl from '@mui/material/FormControl'
+import IconButton from '@mui/material/IconButton'
+import MenuItem from '@mui/material/MenuItem'
+import Paper from '@mui/material/Paper'
+import Select from '@mui/material/Select'
+import Table from '@mui/material/Table'
+import TableBody from '@mui/material/TableBody'
+import TableCell from '@mui/material/TableCell'
+import TableContainer from '@mui/material/TableContainer'
+import TableHead from '@mui/material/TableHead'
+import TableRow from '@mui/material/TableRow'
+import TextField from '@mui/material/TextField'
+import Typography from '@mui/material/Typography'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
-import React, { useState } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
+import { useState } from 'react'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 import { formatCurrency } from '@/utils/currency'
 
 export default function Cart() {
   const router = useRouter()
+  const pathname = usePathname()
   const { state, removeCart, addCouponCode, updateQty, updateQtyBySelect } =
     useGlobal()
   const [open, setOpen] = useState(false)
@@ -45,14 +44,14 @@ export default function Cart() {
 
   const handleCheckout = () => {
     handleClose()
-    if (router.pathname !== '/customerOrder') {
+    if (pathname !== '/customerOrder') {
       router.push('/customerOrder')
     }
   }
 
   const handleGoShopping = () => {
     handleClose()
-    if (router.pathname !== '/category') {
+    if (pathname !== '/category') {
       router.push('/category')
     }
   }

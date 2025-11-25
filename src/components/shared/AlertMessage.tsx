@@ -1,8 +1,9 @@
 'use client'
 
 import CloseIcon from '@mui/icons-material/Close'
-import { Alert, Box, IconButton } from '@mui/material'
-import React from 'react'
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
+import IconButton from '@mui/material/IconButton'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 

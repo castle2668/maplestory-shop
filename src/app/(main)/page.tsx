@@ -4,20 +4,17 @@ import 'swiper/css'
 import 'swiper/css/navigation'
 import 'swiper/css/pagination'
 
-import {
-  Badge,
-  Box,
-  Button,
-  Card,
-  CardActions,
-  CardContent,
-  Container,
-  Link as MuiLink,
-  Typography,
-} from '@mui/material'
+import Badge from '@mui/material/Badge'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Card from '@mui/material/Card'
+import CardActions from '@mui/material/CardActions'
+import CardContent from '@mui/material/CardContent'
+import Container from '@mui/material/Container'
+import Typography from '@mui/material/Typography'
 import Image from 'next/image'
 import Link from 'next/link'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { Autoplay, Navigation, Pagination } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
 
@@ -129,13 +126,12 @@ export default function Home() {
             BOSS 都能像切菜一樣輕鬆地打倒。
           </Typography>
         </Box>
-        <MuiLink
-          component={Link}
+        <Link
           href="/category"
-          sx={{ color: '#c1170c', textDecoration: 'none' }}
+          style={{ color: '#c1170c', textDecoration: 'none' }}
         >
           進入商城
-        </MuiLink>
+        </Link>
       </Container>
 
       {/* Best Seller */}
@@ -410,19 +406,15 @@ export default function Home() {
             <SwiperSlide key={index}>
               <Box
                 sx={{
+                  position: 'relative',
                   height: 250,
-                  '& img': {
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'contain',
-                  },
                 }}
               >
                 <Image
                   src={image}
                   alt={`Job ${index + 1}`}
-                  width={200}
-                  height={250}
+                  fill
+                  style={{ objectFit: 'contain' }}
                 />
               </Box>
             </SwiperSlide>

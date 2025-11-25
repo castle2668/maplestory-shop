@@ -1,8 +1,8 @@
 'use client'
 
-import { Box, Container } from '@mui/material'
+import Box from '@mui/material/Box'
+import Container from '@mui/material/Container'
 import Image from 'next/image'
-import React from 'react'
 
 import Tiles from './Tiles'
 

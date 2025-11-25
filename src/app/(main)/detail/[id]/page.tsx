@@ -1,26 +1,23 @@
 'use client'
 
-import {
-  Badge,
-  Box,
-  Breadcrumbs,
-  Button,
-  Container,
-  FormControl,
-  InputLabel,
-  Link as MuiLink,
-  MenuItem,
-  Paper,
-  Select,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableRow,
-  Typography,
-} from '@mui/material'
+import Box from '@mui/material/Box'
+import Breadcrumbs from '@mui/material/Breadcrumbs'
+import Button from '@mui/material/Button'
+import Chip from '@mui/material/Chip'
+import Container from '@mui/material/Container'
+import FormControl from '@mui/material/FormControl'
+import InputLabel from '@mui/material/InputLabel'
+import MenuItem from '@mui/material/MenuItem'
+import Paper from '@mui/material/Paper'
+import Select from '@mui/material/Select'
+import Table from '@mui/material/Table'
+import TableBody from '@mui/material/TableBody'
+import TableCell from '@mui/material/TableCell'
+import TableContainer from '@mui/material/TableContainer'
+import TableRow from '@mui/material/TableRow'
+import Typography from '@mui/material/Typography'
 import Link from 'next/link'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiGetProductDetail } from '@/lib/api'
@@ -63,12 +60,12 @@ export default function Detail({ params }: { params: { id: string } }) {
   return (
     <Container sx={{ py: 3 }}>
       <Breadcrumbs sx={{ mb: 3 }}>
-        <MuiLink component={Link} href="/" color="primary">
+        <Button component={Link} href="/" color="primary">
           首頁
-        </MuiLink>
-        <MuiLink component={Link} href="/category" color="primary">
+        </Button>
+        <Button component={Link} href="/category" color="primary">
           所有商品
-        </MuiLink>
+        </Button>
         <Typography color="text.primary">{product.title}</Typography>
       </Breadcrumbs>
 
@@ -126,8 +123,8 @@ export default function Detail({ params }: { params: { id: string } }) {
               p: { xs: 3, sm: 4 },
             }}
           >
-            <Badge
-              badgeContent={product.category}
+            <Chip
+              label={product.category}
               color={getBadgeColor(product.category)}
               sx={{
                 float: 'right',
