@@ -4,7 +4,7 @@
 [![CodeQL](https://github.com/sealman234/maplestory-shop/actions/workflows/github-code-scanning/codeql/badge.svg?branch=master)](https://github.com/sealman234/maplestory-shop/actions/workflows/github-code-scanning/codeql)
 [![Known Vulnerabilities](https://snyk.io/test/github/sealman234/maplestory-shop/badge.svg)](https://snyk.io/test/github/sealman234/maplestory-shop)
 
-歡迎來到楓之谷商城，這是我的 Vue.js 電商網站作品，裡面充滿著我對 Vue.js 與 MapleStory 的熱愛 🍁
+歡迎來到楓之谷商城，這是我的電商網站作品，從 Vue.js 遷移到 Next.js + React，裡面充滿著我對前端開發與 MapleStory 的熱愛 🍁
 
 ## :pencil: Change Log | 更新日誌
 
@@ -42,37 +42,46 @@
 - [2023/03/22]：Fix Security Vulnerabilities
 - [2023/03/23]：Downgrade to Node 14
 
+### 2024
+
+- [2024/11/25]：遷移到 Next.js 16 + React 19
+- [2024/11/25]：使用 TypeScript 重寫所有組件
+- [2024/11/25]：從 Vuex 遷移到 React Context API
+- [2024/11/25]：從 Bootstrap 遷移到 Material-UI (MUI)
+- [2024/11/25]：使用 Next.js App Router 重構路由系統
+
 ## :pencil2: Skills | 使用技術
 
 ![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white)
-![jQuery](https://img.shields.io/badge/jquery-%230769AD.svg?style=for-the-badge&logo=jquery&logoColor=white)
-![Bootstrap](https://img.shields.io/badge/bootstrap-%23563D7C.svg?style=for-the-badge&logo=bootstrap&logoColor=white)
-![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E)
+![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=next.js&logoColor=white)
+![Material-UI](https://img.shields.io/badge/Material--UI-0081CB?style=for-the-badge&logo=material-ui&logoColor=white)
 ![ESLint](https://img.shields.io/badge/ESLint-4B3263?style=for-the-badge&logo=eslint&logoColor=white)
-![Airbnb](https://img.shields.io/badge/Airbnb-%23ff5a5f.svg?style=for-the-badge&logo=Airbnb&logoColor=white)
-![Vue.js](https://img.shields.io/badge/vuejs-%2335495e.svg?style=for-the-badge&logo=vuedotjs&logoColor=%234FC08D)
+![Prettier](https://img.shields.io/badge/prettier-1A2C34?style=for-the-badge&logo=prettier&logoColor=F7BA3E)
 ![GitHub](https://img.shields.io/badge/github-%23121011.svg?style=for-the-badge&logo=github&logoColor=white)
-![GitHub Pages](https://img.shields.io/badge/github%20pages-121013?style=for-the-badge&logo=github&logoColor=white)
 ![Markdown](https://img.shields.io/badge/markdown-%23000000.svg?style=for-the-badge&logo=markdown&logoColor=white)
-![Dependabot](https://img.shields.io/badge/dependabot-025E8C?style=for-the-badge&logo=dependabot&logoColor=white)
-  
-- Node.js 18
-- Vue 2 (Vue CLI + Vue Router + Vuex)
-- JavaScript (ES6)
-- ESLint (Airbnb) + Vue.js Style Guide (Recommended)
-- Axios
-- Bootstrap 4
-- RWD
-- SCSS
+
+- **框架**: Next.js 16 (App Router) + React 19
+- **語言**: TypeScript 5.9
+- **UI 框架**: Material-UI (MUI) 7
+- **狀態管理**: React Context API
+- **HTTP 客戶端**: Axios
+- **樣式**: MUI sx prop + SCSS
+- **輪播**: Swiper 12
+- **程式碼品質**: ESLint + Prettier + TypeScript
+- **RWD**: 響應式設計
 
 ## :pushpin: Plugins | 使用套件
 
-- [vue-loading-overlay](https://github.com/ankurk91/vue-loading-overlay)
-- [swiper v6](https://swiperjs.com/)
-- [vue-awesome-swiper](https://github.com/surmon-china/vue-awesome-swiper)
-- [Vue I18n v8.x](https://github.com/kazupon/vue-i18n)
-- [vee-validate v3](https://logaretm.github.io/vee-validate/)
+- [Next.js 16](https://nextjs.org/) - React 全端框架
+- [Material-UI (MUI) 7](https://mui.com/) - React UI 組件庫
+- [Swiper 12](https://swiperjs.com/) - 輪播組件
+- [Axios](https://axios-http.com/) - HTTP 客戶端
+- [TypeScript](https://www.typescriptlang.org/) - 型別安全
+- [ESLint](https://eslint.org/) - 程式碼檢查
+- [Prettier](https://prettier.io/) - 程式碼格式化
 
 ## :mag: Introduction | 前端畫面介紹
 
@@ -131,17 +140,65 @@
 
 - 網站名稱：MapleStory Shop
 - 網站描述：楓之谷電子商務網站
-- 網站網址：<https://sealman234.github.io/maplestory-shop/>
-- 網站狀態：維護階段
+<!-- - 網站網址：<https://sealman234.github.io/maplestory-shop/> -->
+- 網站狀態：開發中（已遷移到 Next.js + React）
+
+## :rocket: Getting Started | 快速開始
+
+### 環境需求
+
+- Node.js 18+
+- npm 或 yarn
+
+### 安裝步驟
+
+1. 複製專案
+
+```bash
+git clone https://github.com/sealman234/maplestory-shop.git
+cd maplestory-shop
+```
+
+2. 安裝依賴
+
+```bash
+npm install
+```
+
+3. 設定環境變數
+
+創建 `.env.local` 檔案：
+
+```env
+NEXT_PUBLIC_APIPATH=
+NEXT_PUBLIC_CUSTOMPATH=
+```
+
+4. 啟動開發伺服器
+
+```bash
+npm run dev
+```
+
+5. 開啟瀏覽器訪問 <http://localhost:3000>
+
+### 可用指令
+
+- `npm run dev` - 啟動開發伺服器
+- `npm run build` - 建置生產版本
+- `npm run start` - 啟動生產伺服器
+- `npm run lint` - 執行 ESLint 檢查
+- `npm run typecheck` - 執行 TypeScript 型別檢查
+- `npm run format` - 格式化程式碼
 
 ## :hamburger: About Author | 關於作者
 
-- 暱稱：海豹人 Sealman
+- 暱稱：Sean Huang
 - 描述：你不需要很厲害才能開始，但你需要開始才會很厲害
 - 狀態：前端菜鳥一枚
 - 專業：前端開發與資訊管理
-- 網站：[海豹人的第一個家](https://www.sealman.dev/)
-- 信箱：[sealman.dev@gmail.com](mailto:sealman.dev@gmail.com)
+<!-- - 網站：[海豹人的第一個家](https://www.sealman.dev/) -->
+- 信箱：[castle2668@gmail.com](mailto:castle2668@gmail.com)
 
 ## :paperclip: Statement | 聲明
 
