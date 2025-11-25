@@ -117,6 +117,7 @@ export default function Category() {
                     alt={cat.label}
                     width={50}
                     height={50}
+                    style={{ width: '50px', height: 'auto' }}
                   />
                   <Typography sx={{ ml: { md: 2 }, fontWeight: 'bold' }}>
                     {cat.label}
