@@ -10,9 +10,7 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky",
-    "seed:products": "tsx scripts/seed-products.ts",
-    "seed:coupons": "tsx scripts/seed-coupons.ts"
+    "prepare": "husky"
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx}": [
