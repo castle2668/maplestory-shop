@@ -27,7 +27,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 import { formatCurrency } from '@/utils/currency'
@@ -41,9 +41,12 @@ const Cart = () => {
   const [couponCode, setCouponCode] = useState('')
 
   // 防止 hydration 錯誤：只在客戶端才顯示購物車數量
-  // 使用 useState 的 lazy initialization，確保服務端和客戶端初始值一致
-  // 在服務端 window 是 undefined，所以始終為 false
-  const isClient = typeof window !== 'undefined'
+  // 使用 useSyncExternalStore 確保服務端和客戶端初始渲染一致
+  const isMounted = useSyncExternalStore(
+    () => () => {}, // subscribe (no-op)
+    () => true, // getSnapshot (client)
+    () => false // getServerSnapshot (server)
+  )
 
   const handleOpen = () => setOpen(true)
   const handleClose = () => setOpen(false)
@@ -100,7 +103,7 @@ const Cart = () => {
           },
         }}
       >
-        {isClient && state.cart.carts.length > 0 ? (
+        {isMounted && state.cart.carts.length > 0 ? (
           <Badge
             badgeContent={state.cart.carts.length}
             color="error"
