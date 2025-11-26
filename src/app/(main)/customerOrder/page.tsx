@@ -20,7 +20,7 @@ import TableRow from '@mui/material/TableRow'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiCreateOrder } from '@/lib/api'
@@ -48,12 +48,6 @@ const CustomerOrder = () => {
     message: '',
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
-
-  useEffect(() => {
-    if (!state.cart?.carts || state.cart.carts.length === 0) {
-      // Redirect if cart is empty
-    }
-  }, [state.cart?.carts])
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {}
