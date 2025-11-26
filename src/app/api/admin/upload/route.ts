@@ -6,7 +6,7 @@ import { join } from 'path'
 import { withAuth } from '@/lib/firebase/middleware'
 
 export async function POST(request: NextRequest) {
-  return withAuth(request, async () => {
+  return withAuth(request, async (_request, _auth) => {
     try {
       const formData = await request.formData()
       const file = formData.get('file') as File

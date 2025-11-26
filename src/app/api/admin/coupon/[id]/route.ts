@@ -13,7 +13,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
-  return withAuth(request, async () => {
+  return withAuth(request, async (_request, _auth) => {
     try {
       // Next.js 16 中 params 可能是 Promise
       const resolvedParams = params instanceof Promise ? await params : params
@@ -47,7 +47,7 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
-  return withAuth(request, async () => {
+  return withAuth(request, async (_request, _auth) => {
     try {
       // Next.js 16 中 params 可能是 Promise
       const resolvedParams = params instanceof Promise ? await params : params
@@ -84,7 +84,7 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
-  return withAuth(request, async () => {
+  return withAuth(request, async (_request, _auth) => {
     try {
       // Next.js 16 中 params 可能是 Promise
       const resolvedParams = params instanceof Promise ? await params : params

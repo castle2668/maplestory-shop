@@ -6,7 +6,7 @@ import { withAuth } from '@/lib/firebase/middleware'
 const COLLECTION_NAME = 'orders'
 
 export async function GET(request: NextRequest) {
-  return withAuth(request, async () => {
+  return withAuth(request, async (_request, _auth) => {
     try {
       const searchParams = request.nextUrl.searchParams
       const page = parseInt(searchParams.get('page') || '1', 10)
