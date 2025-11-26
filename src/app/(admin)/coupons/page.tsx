@@ -223,17 +223,30 @@ export default function AdminCoupons() {
             type="datetime-local"
             value={
               currentCoupon.due_date
-                ? new Date(currentCoupon.due_date * 1000)
-                    .toISOString()
-                    .slice(0, 16)
+                ? (() => {
+                    // 將 UTC timestamp 轉換為本地時間字串
+                    const date = new Date(currentCoupon.due_date * 1000)
+                    const year = date.getFullYear()
+                    const month = String(date.getMonth() + 1).padStart(2, '0')
+                    const day = String(date.getDate()).padStart(2, '0')
+                    const hours = String(date.getHours()).padStart(2, '0')
+                    const minutes = String(date.getMinutes()).padStart(2, '0')
+                    return `${year}-${month}-${day}T${hours}:${minutes}`
+                  })()
                 : ''
             }
-            onChange={e =>
+            onChange={e => {
+              // datetime-local 輸入的是本地時間字串 (例如: "2024-12-31T23:59")
+              // new Date() 會自動將本地時間轉換為 UTC timestamp
+              // 我們需要儲存 UTC timestamp (秒)
+              const localDate = new Date(e.target.value)
+              // 轉換為 UTC timestamp (秒)
+              const utcTimestamp = Math.floor(localDate.getTime() / 1000)
               setCurrentCoupon({
                 ...currentCoupon,
-                due_date: Math.floor(new Date(e.target.value).getTime() / 1000),
+                due_date: utcTimestamp,
               })
-            }
+            }}
             InputLabelProps={{ shrink: true }}
             sx={{ mb: 2 }}
           />

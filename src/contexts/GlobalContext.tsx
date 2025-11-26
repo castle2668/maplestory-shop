@@ -126,9 +126,27 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
     try {
       updateLoading(true)
       const response = await apiGetCart()
-      dispatch({ type: 'SET_CART', payload: response.data.data })
+      const cartData = response.data.data || { carts: [] }
+      // 確保資料結構完整，包含 total 和 final_total
+      dispatch({
+        type: 'SET_CART',
+        payload: {
+          carts: cartData.carts || [],
+          total: cartData.total || 0,
+          final_total: cartData.final_total || cartData.total || 0,
+        },
+      })
     } catch (error) {
       console.error('Failed to get cart:', error)
+      // 發生錯誤時，重置為空購物車
+      dispatch({
+        type: 'SET_CART',
+        payload: {
+          carts: [],
+          total: 0,
+          final_total: 0,
+        },
+      })
     } finally {
       updateLoading(false)
     }
@@ -144,7 +162,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       } else {
         updateMessage('Oops！出現錯誤了！', 'danger')
       }
-    } catch (error) {
+    } catch {
       updateMessage('Oops！出現錯誤了！', 'danger')
     } finally {
       updateLoading(false)
@@ -161,13 +179,13 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
         },
       }
       const response = await apiAddCart(cart)
-      if (response.data.message === '已加入購物車') {
+      if (response.data.success && response.data.message) {
         updateMessage('產品加入購物車成功', 'success')
         await getCart()
       } else {
         updateMessage('Oops！出現錯誤了！', 'danger')
       }
-    } catch (error) {
+    } catch {
       updateMessage('Oops！出現錯誤了！', 'danger')
     } finally {
       updateLoading(false)
@@ -184,14 +202,14 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
         },
       }
       const response = await apiAddCart(cart)
-      if (response.data.message === '已加入購物車') {
+      if (response.data.success && response.data.message) {
         updateMessage('產品加入購物車成功', 'success')
         await getCart()
         router.push('/customerOrder')
       } else {
         updateMessage('Oops！出現錯誤了！', 'danger')
       }
-    } catch (error) {
+    } catch {
       updateMessage('Oops！出現錯誤了！', 'danger')
     } finally {
       updateLoading(false)
@@ -218,7 +236,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       } else {
         updateMessage('Oops！出現錯誤了！', 'danger')
       }
-    } catch (error) {
+    } catch {
       updateMessage('Oops！出現錯誤了！', 'danger')
     } finally {
       updateLoading(false)
@@ -249,7 +267,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       } else {
         updateMessage('Oops！出現錯誤了！', 'danger')
       }
-    } catch (error) {
+    } catch {
       updateMessage('Oops！出現錯誤了！', 'danger')
     } finally {
       updateLoading(false)
@@ -273,7 +291,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       } else if (response.data.message === '優惠券無法無法使用或已過期') {
         updateMessage('優惠券無法無法使用或已過期', 'danger')
       }
-    } catch (error) {
+    } catch {
       updateMessage('Oops！出現錯誤了！', 'danger')
     } finally {
       updateLoading(false)

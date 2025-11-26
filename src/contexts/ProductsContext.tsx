@@ -42,7 +42,7 @@ type ProductsAction =
   | { type: 'SET_PRODUCTS'; payload: Product[] }
   | {
       type: 'SET_ALL_PRODUCTS'
-      payload: { products: Product[]; pagination: Pagination }
+      payload: { products: Product[]; pagination: Pagination | null }
     }
 
 const initialState: ProductsState = {
@@ -87,9 +87,13 @@ const ProductsProvider = ({ children }: { children: ReactNode }) => {
     try {
       updateLoading(true)
       const response = await apiGetAllProducts()
-      dispatch({ type: 'SET_PRODUCTS', payload: response.data.products })
+      // 確保 products 是陣列，避免 undefined 錯誤
+      const products = response.data?.products || []
+      dispatch({ type: 'SET_PRODUCTS', payload: products })
     } catch (error) {
       console.error('Failed to get products:', error)
+      // 發生錯誤時，重置為空陣列
+      dispatch({ type: 'SET_PRODUCTS', payload: [] })
     } finally {
       updateLoading(false)
     }
@@ -100,15 +104,26 @@ const ProductsProvider = ({ children }: { children: ReactNode }) => {
       try {
         updateLoading(true)
         const response = await apiGetPageProducts(page)
+        // 確保資料結構正確，避免 undefined 錯誤
+        const products = response.data?.products || []
+        const pagination = response.data?.pagination || null
         dispatch({
           type: 'SET_ALL_PRODUCTS',
           payload: {
-            products: response.data.products,
-            pagination: response.data.pagination,
+            products,
+            pagination,
           },
         })
       } catch (error) {
         console.error('Failed to get all products:', error)
+        // 發生錯誤時，重置為空陣列
+        dispatch({
+          type: 'SET_ALL_PRODUCTS',
+          payload: {
+            products: [],
+            pagination: null,
+          },
+        })
       } finally {
         updateLoading(false)
       }

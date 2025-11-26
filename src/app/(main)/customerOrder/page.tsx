@@ -50,10 +50,10 @@ const CustomerOrder = () => {
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
-    if (state.cart.carts.length === 0) {
+    if (!state.cart?.carts || state.cart.carts.length === 0) {
       // Redirect if cart is empty
     }
-  }, [state.cart.carts.length])
+  }, [state.cart?.carts?.length])
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {}
@@ -128,7 +128,7 @@ const CustomerOrder = () => {
           </Typography>
         </Box>
 
-        {state.cart.carts.length !== 0 ? (
+        {state.cart?.carts && state.cart.carts.length !== 0 ? (
           <Box sx={{ mb: 5 }}>
             <TableContainer component={Paper}>
               <Table>
@@ -141,7 +141,7 @@ const CustomerOrder = () => {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {state.cart.carts.map(item => (
+                  {state.cart?.carts?.map(item => (
                     <TableRow key={item.id}>
                       <TableCell>
                         <IconButton
@@ -215,10 +215,10 @@ const CustomerOrder = () => {
                       <Typography fontWeight="bold">總金額</Typography>
                     </TableCell>
                     <TableCell align="right">
-                      {formatCurrency(state.cart.total)}
+                      {formatCurrency(state.cart?.total || 0)}
                     </TableCell>
                   </TableRow>
-                  {state.cart.total !== state.cart.final_total && (
+                  {state.cart?.total !== state.cart?.final_total && (
                     <TableRow>
                       <TableCell colSpan={3} align="right">
                         <Typography fontWeight="bold" color="success.main">
@@ -226,7 +226,7 @@ const CustomerOrder = () => {
                         </Typography>
                       </TableCell>
                       <TableCell align="right" sx={{ color: 'success.main' }}>
-                        {formatCurrency(state.cart.final_total)}
+                        {formatCurrency(state.cart?.final_total || 0)}
                       </TableCell>
                     </TableRow>
                   )}
@@ -303,7 +303,7 @@ const CustomerOrder = () => {
             error={!!errors.email}
             helperText={errors.email}
             required
-            disabled={state.cart.carts.length === 0}
+            disabled={!state.cart?.carts || state.cart.carts.length === 0}
             sx={{ mb: 2 }}
           />
 
@@ -317,7 +317,7 @@ const CustomerOrder = () => {
             error={!!errors.name}
             helperText={errors.name}
             required
-            disabled={state.cart.carts.length === 0}
+            disabled={!state.cart?.carts || state.cart.carts.length === 0}
             sx={{ mb: 2 }}
           />
 
@@ -332,7 +332,7 @@ const CustomerOrder = () => {
             error={!!errors.tel}
             helperText={errors.tel}
             required
-            disabled={state.cart.carts.length === 0}
+            disabled={!state.cart?.carts || state.cart.carts.length === 0}
             sx={{ mb: 2 }}
           />
 
@@ -349,7 +349,7 @@ const CustomerOrder = () => {
             error={!!errors.address}
             helperText={errors.address}
             required
-            disabled={state.cart.carts.length === 0}
+            disabled={!state.cart?.carts || state.cart.carts.length === 0}
             sx={{ mb: 2 }}
           />
 
@@ -360,7 +360,7 @@ const CustomerOrder = () => {
             rows={4}
             value={form.message}
             onChange={e => setForm({ ...form, message: e.target.value })}
-            disabled={state.cart.carts.length === 0}
+            disabled={!state.cart?.carts || state.cart.carts.length === 0}
             sx={{ mb: 2 }}
           />
 
@@ -370,7 +370,7 @@ const CustomerOrder = () => {
               variant="contained"
               color="primary"
               size="large"
-              disabled={state.cart.carts.length === 0}
+              disabled={!state.cart?.carts || state.cart.carts.length === 0}
             >
               送出訂單
             </Button>

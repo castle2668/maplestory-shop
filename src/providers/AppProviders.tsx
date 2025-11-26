@@ -1,6 +1,5 @@
 'use client'
 
-import { StyledEngineProvider } from '@mui/material/styles'
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter'
 
 import LoadingOverlay from '@/components/shared/LoadingOverlay'
@@ -18,12 +17,10 @@ const AppProviders = ({ children }: AppProvidersProps) => {
     <GlobalProvider>
       <ProductsProvider>
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
-          <StyledEngineProvider injectFirst>
-            <ThemeProvider>
-              {children}
-              <LoadingOverlay />
-            </ThemeProvider>
-          </StyledEngineProvider>
+          <ThemeProvider>
+            {children}
+            <LoadingOverlay />
+          </ThemeProvider>
         </AppRouterCacheProvider>
       </ProductsProvider>
     </GlobalProvider>

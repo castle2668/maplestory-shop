@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "seed:products": "tsx scripts/seed-products.ts"
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx}": [
@@ -31,6 +32,8 @@
     "@mui/material-nextjs": "^7.3.5",
     "@mui/system": "^7.3.5",
     "axios": "^1.13.2",
+    "firebase": "^12.6.0",
+    "firebase-admin": "^13.6.0",
     "next": "^16.0.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -46,6 +49,7 @@
     "@typescript-eslint/eslint-plugin": "^8.48.0",
     "@typescript-eslint/parser": "^8.48.0",
     "commitlint": "^20.1.0",
+    "dotenv": "^17.2.3",
     "eslint": "^9.39.1",
     "eslint-config-next": "^16.0.4",
     "eslint-config-prettier": "^10.1.8",
@@ -56,6 +60,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "prettier": "^3.6.2",
+    "tsx": "^4.20.6",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.48.0"
   }

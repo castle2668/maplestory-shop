@@ -31,6 +31,7 @@ const LoadingOverlay = () => {
           height={200}
           style={{ objectFit: 'contain' }}
           unoptimized
+          loading="eager"
         />
       </Box>
     </Backdrop>

@@ -103,7 +103,7 @@ const Cart = () => {
           },
         }}
       >
-        {isMounted && state.cart.carts.length > 0 ? (
+        {isMounted && state.cart?.carts && state.cart.carts.length > 0 ? (
           <Badge
             badgeContent={state.cart.carts.length}
             color="error"
@@ -137,7 +137,7 @@ const Cart = () => {
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
         <DialogTitle>購物車</DialogTitle>
         <DialogContent>
-          {state.cart.carts.length !== 0 ? (
+          {state.cart?.carts && state.cart.carts.length !== 0 ? (
             <Box>
               <TableContainer component={Paper} sx={{ mb: 2 }}>
                 <Table>
@@ -302,7 +302,7 @@ const Cart = () => {
           )}
         </DialogContent>
         <DialogActions>
-          {state.cart.carts.length !== 0 ? (
+          {state.cart?.carts && state.cart.carts.length !== 0 ? (
             <>
               <Button onClick={handleClose}>再逛逛</Button>
               <Button

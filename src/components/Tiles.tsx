@@ -4,9 +4,6 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 
 const Tiles = () => {
-  const startYear = 2020
-  const currentYear = new Date().getFullYear()
-
   return (
     <Box
       sx={{
@@ -36,7 +33,7 @@ const Tiles = () => {
           opacity: 0.9,
         }}
       >
-        Copyright © {startYear}-{currentYear} Sean Huang.
+        Copyright © 2020-2025 Sean Huang.
         <br />
         All images and other contents related to MapleStory are the property of
         Nexon.

@@ -42,8 +42,10 @@ const Category = () => {
 
   const activeProducts =
     tempCategory === ''
-      ? productsState.allProducts
-      : productsState.products.filter(item => item.category === tempCategory)
+      ? productsState.allProducts || []
+      : (productsState.products || []).filter(
+          item => item.category === tempCategory
+        )
 
   const getBadgeColor = (category: string) => {
     if (category === '熱銷商品') return 'error'
