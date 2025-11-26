@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box'
-import CircularProgress from '@mui/material/CircularProgress'
+import Image from 'next/image'
 
-export default function Loading() {
+const Loading = () => {
   return (
     <Box
       sx={{
@@ -11,7 +11,16 @@ export default function Loading() {
         minHeight: '100vh',
       }}
     >
-      <CircularProgress />
+      <Image
+        src="/images/GIFs/KingSlime.gif"
+        alt="Loading"
+        width={200}
+        height={200}
+        style={{ objectFit: 'contain' }}
+        unoptimized
+      />
     </Box>
   )
 }
+
+export default Loading

@@ -61,7 +61,10 @@ const initialState: GlobalState = {
   messages: [],
 }
 
-function globalReducer(state: GlobalState, action: GlobalAction): GlobalState {
+const globalReducer = (
+  state: GlobalState,
+  action: GlobalAction
+): GlobalState => {
   switch (action.type) {
     case 'SET_LOADING':
       return { ...state, isLoading: action.payload }
@@ -90,24 +93,28 @@ function globalReducer(state: GlobalState, action: GlobalAction): GlobalState {
 
 interface GlobalContextType {
   state: GlobalState
-  updateLoading: (status: boolean) => void
+  updateLoading: (_status: boolean) => void
   getCart: () => Promise<void>
-  removeCart: (id: string) => Promise<void>
-  addToCart: (id: string, qty: number) => Promise<void>
-  buyNow: (id: string, qty: number) => Promise<void>
-  updateQty: (cid: string, pid: string, newQty: number) => Promise<void>
-  updateQtyBySelect: (cid: string, pid: string, newQty: number) => Promise<void>
-  addCouponCode: (couponCode: string) => Promise<void>
+  removeCart: (_id: string) => Promise<void>
+  addToCart: (_id: string, _qty: number) => Promise<void>
+  buyNow: (_id: string, _qty: number) => Promise<void>
+  updateQty: (_cid: string, _pid: string, _newQty: number) => Promise<void>
+  updateQtyBySelect: (
+    _cid: string,
+    _pid: string,
+    _newQty: number
+  ) => Promise<void>
+  addCouponCode: (_couponCode: string) => Promise<void>
   updateMessage: (
-    message: string,
-    status: 'success' | 'danger' | 'warning' | 'info'
+    _message: string,
+    _status: 'success' | 'danger' | 'warning' | 'info'
   ) => void
-  removeMessage: (timestamp: number) => void
+  removeMessage: (_timestamp: number) => void
 }
 
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined)
 
-export function GlobalProvider({ children }: { children: ReactNode }) {
+const GlobalProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(globalReducer, initialState)
   const router = useRouter()
 
@@ -313,10 +320,12 @@ export function GlobalProvider({ children }: { children: ReactNode }) {
   )
 }
 
-export function useGlobal() {
+export const useGlobal = () => {
   const context = useContext(GlobalContext)
   if (context === undefined) {
     throw new Error('useGlobal must be used within a GlobalProvider')
   }
   return context
 }
+
+export default GlobalProvider

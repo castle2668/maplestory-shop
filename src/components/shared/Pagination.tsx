@@ -11,13 +11,10 @@ interface PaginationProps {
     has_pre: boolean
     has_next: boolean
   }
-  onChange: (page: number) => void
+  onChange: (_page: number) => void
 }
 
-export default function CustomPagination({
-  pagination,
-  onChange,
-}: PaginationProps) {
+const CustomPagination = ({ pagination, onChange }: PaginationProps) => {
   const handleChange = (_event: React.ChangeEvent<unknown>, value: number) => {
     onChange(value)
   }
@@ -35,3 +32,5 @@ export default function CustomPagination({
     </Box>
   )
 }
+
+export default CustomPagination

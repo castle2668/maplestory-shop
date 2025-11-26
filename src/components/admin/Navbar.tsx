@@ -31,7 +31,7 @@ const navItems = [
   { href: '/admin/coupons', label: '優惠券列表', icon: <LocalOfferIcon /> },
 ]
 
-export default function AdminNavbar() {
+const AdminNavbar = () => {
   const pathname = usePathname()
   const router = useRouter()
   const theme = useTheme()
@@ -202,7 +202,9 @@ export default function AdminNavbar() {
           {drawer}
         </Drawer>
       </Box>
-      <Toolbar /> {/* Spacer for fixed AppBar */}
+      <Toolbar />
     </>
   )
 }
+
+export default AdminNavbar

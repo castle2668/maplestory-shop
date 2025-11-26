@@ -16,6 +16,7 @@ import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
 import ListItemButton from '@mui/material/ListItemButton'
 import ListItemText from '@mui/material/ListItemText'
+import Stack from '@mui/material/Stack'
 import { useTheme } from '@mui/material/styles'
 import Toolbar from '@mui/material/Toolbar'
 import useMediaQuery from '@mui/material/useMediaQuery'
@@ -36,7 +37,7 @@ const navItems = [
   { href: '/login', label: '登入', icon: <LoginIcon /> },
 ]
 
-export default function Header() {
+const Header = () => {
   const pathname = usePathname()
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
@@ -50,7 +51,7 @@ export default function Header() {
     <Box onClick={handleDrawerToggle} sx={{ textAlign: 'center' }}>
       <List>
         {navItems.map(item => (
-          <ListItem key={item.href} disablePadding>
+          <ListItem key={item.href}>
             <ListItemButton
               component={item.external ? 'a' : Link}
               href={item.href}
@@ -66,8 +67,10 @@ export default function Header() {
                 },
               }}
             >
-              <Box sx={{ mr: 1 }}>{item.icon}</Box>
-              <ListItemText primary={item.label} />
+              <Stack direction="row" spacing={1}>
+                {item.icon}
+                <ListItemText primary={item.label} />
+              </Stack>
             </ListItemButton>
           </ListItem>
         ))}
@@ -107,7 +110,7 @@ export default function Header() {
                 backgroundSize: 'contain',
                 backgroundRepeat: 'no-repeat',
                 backgroundPosition: 'left top',
-                width: '129.802699896px',
+                width: '130px',
                 height: '50px',
                 display: 'block',
                 textIndent: '101%',
@@ -119,7 +122,7 @@ export default function Header() {
               MapleStory
             </Box>
             {!isMobile && (
-              <Box sx={{ display: 'flex', gap: 1 }}>
+              <Box sx={{ display: 'flex', gap: 2 }}>
                 {navItems.map(item => (
                   <Button
                     key={item.href}
@@ -180,7 +183,9 @@ export default function Header() {
           {drawer}
         </Drawer>
       </Box>
-      <Toolbar /> {/* Spacer for fixed AppBar */}
+      <Toolbar />
     </>
   )
 }
+
+export default Header

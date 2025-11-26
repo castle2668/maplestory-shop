@@ -3,7 +3,7 @@ import './globals.css'
 import type { Metadata } from 'next'
 import { Roboto } from 'next/font/google'
 
-import { AppProviders } from '@/providers/AppProviders'
+import AppProviders from '@/providers/AppProviders'
 
 const roboto = Roboto({
   weight: ['300', '400', '500', '700'],
@@ -19,11 +19,13 @@ export const metadata: Metadata = {
   description: '楓之谷商店',
 }
 
-export default function RootLayout({
-  children,
-}: {
+interface RootLayoutProps {
   children: React.ReactNode
-}) {
+}
+
+const RootLayout = (props: RootLayoutProps) => {
+  const { children } = props
+
   return (
     <html lang="zh-TW">
       <body className={roboto.className}>
@@ -32,3 +34,5 @@ export default function RootLayout({
     </html>
   )
 }
+
+export default RootLayout

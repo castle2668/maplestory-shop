@@ -26,7 +26,7 @@ import { useGlobal } from '@/contexts/GlobalContext'
 import { apiCreateOrder } from '@/lib/api'
 import { formatCurrency } from '@/utils/currency'
 
-export default function CustomerOrder() {
+const CustomerOrder = () => {
   const router = useRouter()
   const {
     state,
@@ -244,6 +244,7 @@ export default function CustomerOrder() {
                 variant="outlined"
                 color="primary"
                 onClick={() => addCouponCode(couponCode)}
+                sx={{ whiteSpace: 'nowrap' }}
               >
                 套用優惠碼
               </Button>
@@ -290,7 +291,7 @@ export default function CustomerOrder() {
         >
           <TextField
             fullWidth
-            label="Email (*)"
+            label="Email"
             type="email"
             value={form.user.email}
             onChange={e =>
@@ -308,7 +309,7 @@ export default function CustomerOrder() {
 
           <TextField
             fullWidth
-            label="收件人姓名 (*)"
+            label="收件人姓名"
             value={form.user.name}
             onChange={e =>
               setForm({ ...form, user: { ...form.user, name: e.target.value } })
@@ -322,7 +323,7 @@ export default function CustomerOrder() {
 
           <TextField
             fullWidth
-            label="收件人電話 (*)"
+            label="收件人電話"
             type="tel"
             value={form.user.tel}
             onChange={e =>
@@ -337,7 +338,7 @@ export default function CustomerOrder() {
 
           <TextField
             fullWidth
-            label="收件人地址 (*)"
+            label="收件人地址"
             value={form.user.address}
             onChange={e =>
               setForm({
@@ -379,3 +380,5 @@ export default function CustomerOrder() {
     </>
   )
 }
+
+export default CustomerOrder

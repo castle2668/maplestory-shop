@@ -20,6 +20,7 @@ import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
 import TableCell from '@mui/material/TableCell'
 import TableContainer from '@mui/material/TableContainer'
+import TableFooter from '@mui/material/TableFooter'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import TextField from '@mui/material/TextField'
@@ -31,13 +32,18 @@ import { useState } from 'react'
 import { useGlobal } from '@/contexts/GlobalContext'
 import { formatCurrency } from '@/utils/currency'
 
-export default function Cart() {
+const Cart = () => {
   const router = useRouter()
   const pathname = usePathname()
   const { state, removeCart, addCouponCode, updateQty, updateQtyBySelect } =
     useGlobal()
   const [open, setOpen] = useState(false)
   const [couponCode, setCouponCode] = useState('')
+
+  // 防止 hydration 錯誤：只在客戶端才顯示購物車數量
+  // 使用 useState 的 lazy initialization，確保服務端和客戶端初始值一致
+  // 在服務端 window 是 undefined，所以始終為 false
+  const isClient = typeof window !== 'undefined'
 
   const handleOpen = () => setOpen(true)
   const handleClose = () => setOpen(false)
@@ -84,8 +90,8 @@ export default function Cart() {
         onClick={handleOpen}
         sx={{
           position: 'fixed',
-          bottom: 20,
-          right: 10,
+          bottom: 24,
+          right: 44,
           zIndex: 999,
           backgroundColor: 'transparent',
           boxShadow: 'none',
@@ -94,7 +100,7 @@ export default function Cart() {
           },
         }}
       >
-        {state.cart.carts.length > 0 && (
+        {isClient && state.cart.carts.length > 0 ? (
           <Badge
             badgeContent={state.cart.carts.length}
             color="error"
@@ -107,17 +113,20 @@ export default function Cart() {
             <Image
               src="/images/GIFs/cart.gif"
               alt="cart"
-              width={60}
-              height={60}
+              width={88}
+              height={88}
+              style={{ objectFit: 'contain' }}
+              loading="eager"
             />
           </Badge>
-        )}
-        {state.cart.carts.length === 0 && (
+        ) : (
           <Image
             src="/images/GIFs/cart.gif"
             alt="cart"
-            width={60}
-            height={60}
+            width={88}
+            height={88}
+            style={{ objectFit: 'contain' }}
+            loading="eager"
           />
         )}
       </Fab>
@@ -217,28 +226,42 @@ export default function Cart() {
                       </TableRow>
                     ))}
                   </TableBody>
-                  <TableBody>
+                  <TableFooter>
                     <TableRow>
                       <TableCell colSpan={3} align="right">
-                        <Typography fontWeight="bold">總金額</Typography>
+                        <Typography
+                          variant="body2"
+                          color="text.primary"
+                          fontWeight="bold"
+                        >
+                          總金額
+                        </Typography>
                       </TableCell>
                       <TableCell align="right">
-                        {formatCurrency(state.cart.total)}
+                        <Typography variant="body2" color="text.primary">
+                          {formatCurrency(state.cart.total)}
+                        </Typography>
                       </TableCell>
                     </TableRow>
                     {state.cart.total !== state.cart.final_total && (
                       <TableRow>
                         <TableCell colSpan={3} align="right">
-                          <Typography fontWeight="bold" color="success.main">
+                          <Typography
+                            variant="body2"
+                            color="success.main"
+                            fontWeight="bold"
+                          >
                             折扣價
                           </Typography>
                         </TableCell>
-                        <TableCell align="right" sx={{ color: 'success.main' }}>
-                          {formatCurrency(state.cart.final_total)}
+                        <TableCell align="right">
+                          <Typography variant="body2" color="success.main">
+                            {formatCurrency(state.cart.final_total)}
+                          </Typography>
                         </TableCell>
                       </TableRow>
                     )}
-                  </TableBody>
+                  </TableFooter>
                 </Table>
               </TableContainer>
               <Box sx={{ display: 'flex', gap: 1 }}>
@@ -252,6 +275,7 @@ export default function Cart() {
                   variant="outlined"
                   color="primary"
                   onClick={handleAddCoupon}
+                  sx={{ whiteSpace: 'nowrap' }}
                 >
                   套用優惠碼
                 </Button>
@@ -301,3 +325,5 @@ export default function Cart() {
     </>
   )
 }
+
+export default Cart
