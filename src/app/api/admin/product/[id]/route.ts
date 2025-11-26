@@ -10,10 +10,12 @@ const COLLECTION_NAME = 'products'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
   try {
-    const product = await getDocument(COLLECTION_NAME, params.id)
+    // Next.js 16 中 params 可能是 Promise
+    const resolvedParams = params instanceof Promise ? await params : params
+    const product = await getDocument(COLLECTION_NAME, resolvedParams.id)
 
     if (!product) {
       return NextResponse.json(
@@ -40,9 +42,11 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
   try {
+    // Next.js 16 中 params 可能是 Promise
+    const resolvedParams = params instanceof Promise ? await params : params
     const body = await request.json()
     const { data } = body
 
@@ -53,7 +57,7 @@ export async function PUT(
       )
     }
 
-    await updateDocument(COLLECTION_NAME, params.id, data)
+    await updateDocument(COLLECTION_NAME, resolvedParams.id, data)
 
     return NextResponse.json({
       success: true,
@@ -73,10 +77,12 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
   try {
-    await deleteDocument(COLLECTION_NAME, params.id)
+    // Next.js 16 中 params 可能是 Promise
+    const resolvedParams = params instanceof Promise ? await params : params
+    await deleteDocument(COLLECTION_NAME, resolvedParams.id)
 
     return NextResponse.json({
       success: true,

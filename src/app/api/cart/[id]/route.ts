@@ -4,43 +4,24 @@ import { getDocument, updateDocument } from '@/lib/firebase/firestore'
 
 const COLLECTION_NAME = 'cart'
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
-  try {
-    const cart = await getDocument(COLLECTION_NAME, params.id)
-
-    if (!cart) {
-      return NextResponse.json({
-        success: true,
-        cart: { id: params.id, products: [] },
-      })
-    }
-
-    return NextResponse.json({
-      success: true,
-      cart,
-    })
-  } catch (error: any) {
-    console.error('Get cart error:', error)
-    return NextResponse.json(
-      {
-        success: false,
-        message: error.message || '取得購物車失敗',
-      },
-      { status: 500 }
-    )
-  }
+// 簡化版：使用固定使用者 ID，實際應用中應該從認證中取得
+const getUserId = (_request: NextRequest): string => {
+  return 'default-user'
 }
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
   try {
-    // 從購物車中移除特定商品
-    const cart = await getDocument(COLLECTION_NAME, params.id)
+    // Next.js 16 中 params 可能是 Promise
+    const resolvedParams = params instanceof Promise ? await params : params
+    // params.id 是購物車項目的 product_id
+    const productId = resolvedParams.id
+    const userId = getUserId(request)
+
+    // 取得購物車
+    const cart = await getDocument(COLLECTION_NAME, userId)
 
     if (!cart) {
       return NextResponse.json(
@@ -49,24 +30,19 @@ export async function DELETE(
       )
     }
 
-    const body = await request.json()
-    const { productId } = body
-
-    if (!productId) {
-      return NextResponse.json(
-        { success: false, message: '缺少商品 ID' },
-        { status: 400 }
-      )
-    }
-
     const products = (cart as any).products || []
+    // 移除對應的商品
     const updatedProducts = products.filter(
       (item: any) => item.product_id !== productId
     )
 
-    await updateDocument(COLLECTION_NAME, params.id, {
-      products: updatedProducts,
-    })
+    // 如果購物車變空，清除優惠券
+    const updateData: any = { products: updatedProducts }
+    if (updatedProducts.length === 0) {
+      updateData.coupon = null
+    }
+
+    await updateDocument(COLLECTION_NAME, userId, updateData)
 
     return NextResponse.json({
       success: true,

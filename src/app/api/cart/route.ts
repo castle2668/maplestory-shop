@@ -30,6 +30,7 @@ export async function GET(request: NextRequest) {
           carts: [],
           total: 0,
           final_total: 0,
+          coupon: null,
         },
       })
     }

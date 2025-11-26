@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-    "seed:products": "tsx scripts/seed-products.ts"
+    "seed:products": "tsx scripts/seed-products.ts",
+    "seed:coupons": "tsx scripts/seed-coupons.ts"
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx}": [

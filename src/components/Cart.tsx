@@ -267,21 +267,45 @@ const Cart = () => {
                   </TableFooter>
                 </Table>
               </TableContainer>
-              <Box sx={{ display: 'flex', gap: 1 }}>
-                <TextField
-                  fullWidth
-                  placeholder="請輸入優惠碼"
-                  value={couponCode}
-                  onChange={e => setCouponCode(e.target.value)}
-                />
-                <Button
-                  variant="outlined"
-                  color="primary"
-                  onClick={handleAddCoupon}
-                  sx={{ whiteSpace: 'nowrap' }}
-                >
-                  套用優惠碼
-                </Button>
+              <Box>
+                <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
+                  <TextField
+                    fullWidth
+                    placeholder="請輸入優惠碼"
+                    value={couponCode}
+                    onChange={e => setCouponCode(e.target.value)}
+                    onKeyPress={e => {
+                      if (e.key === 'Enter') {
+                        handleAddCoupon()
+                      }
+                    }}
+                  />
+                  <Button
+                    variant="outlined"
+                    color="primary"
+                    onClick={handleAddCoupon}
+                    sx={{ whiteSpace: 'nowrap' }}
+                  >
+                    套用優惠碼
+                  </Button>
+                </Box>
+                {state.cart?.coupon && (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      p: 1,
+                      bgcolor: 'success.light',
+                      borderRadius: 1,
+                    }}
+                  >
+                    <Typography variant="body2" color="success.dark">
+                      已套用優惠券：{state.cart.coupon.code} (
+                      {state.cart.coupon.percent}% 折扣)
+                    </Typography>
+                  </Box>
+                )}
               </Box>
             </Box>
           ) : (

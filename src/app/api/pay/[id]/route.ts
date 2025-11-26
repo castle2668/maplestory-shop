@@ -6,10 +6,12 @@ const COLLECTION_NAME = 'orders'
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
   try {
-    await updateDocument(COLLECTION_NAME, params.id, {
+    // Next.js 16 中 params 可能是 Promise
+    const resolvedParams = params instanceof Promise ? await params : params
+    await updateDocument(COLLECTION_NAME, resolvedParams.id, {
       is_paid: true,
       status: 'paid',
       paidAt: new Date().toISOString(),

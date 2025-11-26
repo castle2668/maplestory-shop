@@ -53,7 +53,7 @@ const CustomerOrder = () => {
     if (!state.cart?.carts || state.cart.carts.length === 0) {
       // Redirect if cart is empty
     }
-  }, [state.cart?.carts?.length])
+  }, [state.cart?.carts])
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {}
@@ -88,7 +88,7 @@ const CustomerOrder = () => {
       if (response.data.success) {
         router.push(`/customerCheckout/${response.data.orderId}`)
       }
-    } catch (error) {
+    } catch {
       updateMessage('訂單建立失敗', 'danger')
     } finally {
       updateLoading(false)
@@ -233,21 +233,49 @@ const CustomerOrder = () => {
                 </TableBody>
               </Table>
             </TableContainer>
-            <Box sx={{ display: 'flex', gap: 1, mt: 2 }}>
-              <TextField
-                fullWidth
-                placeholder="請輸入優惠碼"
-                value={couponCode}
-                onChange={e => setCouponCode(e.target.value)}
-              />
-              <Button
-                variant="outlined"
-                color="primary"
-                onClick={() => addCouponCode(couponCode)}
-                sx={{ whiteSpace: 'nowrap' }}
-              >
-                套用優惠碼
-              </Button>
+            <Box sx={{ mt: 2 }}>
+              <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
+                <TextField
+                  fullWidth
+                  placeholder="請輸入優惠碼"
+                  value={couponCode}
+                  onChange={e => setCouponCode(e.target.value)}
+                  onKeyPress={e => {
+                    if (e.key === 'Enter') {
+                      addCouponCode(couponCode)
+                      setCouponCode('')
+                    }
+                  }}
+                />
+                <Button
+                  variant="outlined"
+                  color="primary"
+                  onClick={() => {
+                    addCouponCode(couponCode)
+                    setCouponCode('')
+                  }}
+                  sx={{ whiteSpace: 'nowrap' }}
+                >
+                  套用優惠碼
+                </Button>
+              </Box>
+              {state.cart?.coupon && (
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                    p: 1,
+                    bgcolor: 'success.light',
+                    borderRadius: 1,
+                  }}
+                >
+                  <Typography variant="body2" color="success.dark">
+                    已套用優惠券：{state.cart.coupon.code} (
+                    {state.cart.coupon.percent}% 折扣)
+                  </Typography>
+                </Box>
+              )}
             </Box>
           </Box>
         ) : (

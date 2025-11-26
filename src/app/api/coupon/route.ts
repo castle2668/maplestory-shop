@@ -70,10 +70,31 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // 將優惠券套用到購物車
+    const userId = getUserId(request)
+    const cart = await getDocument(CART_COLLECTION, userId)
+
+    if (cart) {
+      // 更新購物車的優惠券資訊
+      await updateDocument(CART_COLLECTION, userId, {
+        coupon: {
+          id: coupon.id,
+          code: coupon.code,
+          title: coupon.title,
+          percent: coupon.percent,
+        },
+      })
+    }
+
     return NextResponse.json({
       success: true,
       message: '優惠券使用成功',
-      coupon,
+      coupon: {
+        id: coupon.id,
+        code: coupon.code,
+        title: coupon.title,
+        percent: coupon.percent,
+      },
     })
   } catch (error: any) {
     console.error('Use coupon error:', error)

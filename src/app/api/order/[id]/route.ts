@@ -6,10 +6,12 @@ const COLLECTION_NAME = 'orders'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
   try {
-    const order = await getDocument(COLLECTION_NAME, params.id)
+    // Next.js 16 中 params 可能是 Promise
+    const resolvedParams = params instanceof Promise ? await params : params
+    const order = await getDocument(COLLECTION_NAME, resolvedParams.id)
 
     if (!order) {
       return NextResponse.json(
