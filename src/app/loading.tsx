@@ -1,5 +1,5 @@
 import Box from '@mui/material/Box'
-import CircularProgress from '@mui/material/CircularProgress'
+import Image from 'next/image'
 
 const Loading = () => {
   return (
@@ -11,7 +11,14 @@ const Loading = () => {
         minHeight: '100vh',
       }}
     >
-      <CircularProgress />
+      <Image
+        src="/images/GIFs/KingSlime.gif"
+        alt="Loading"
+        width={200}
+        height={200}
+        style={{ objectFit: 'contain' }}
+        unoptimized
+      />
     </Box>
   )
 }
