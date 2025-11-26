@@ -44,21 +44,45 @@
 在專案根目錄建立 `.env.local` 檔案：
 
 ```env
+# Firebase Client SDK 設定（前端使用）
 NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
 NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
 NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
+
+# Firebase Admin SDK 設定（後端 API 驗證使用）
+# 方式 1: 使用服務帳號 JSON（推薦，用於 Vercel 等平台）
+# 將服務帳號 JSON 轉為單行字串後設定
+FIREBASE_ADMIN_SERVICE_ACCOUNT={"type":"service_account","project_id":"...","private_key":"...","client_email":"..."}
+
+# 方式 2: 使用個別環境變數
+FIREBASE_ADMIN_PROJECT_ID=your_project_id
+FIREBASE_ADMIN_CLIENT_EMAIL=firebase-adminsdk-xxxxx@your-project.iam.gserviceaccount.com
+FIREBASE_ADMIN_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+
+# 方式 3: 使用應用程式預設憑證（本地開發）
+# 設定 GOOGLE_APPLICATION_CREDENTIALS 環境變數指向服務帳號 JSON 檔案路徑
+# GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account-key.json
 ```
 
-### 6. 安裝 Firebase SDK
+### 6. 取得 Firebase Admin SDK 服務帳號金鑰
+
+1. 在 Firebase Console 中，進入「專案設定」
+2. 點擊「服務帳號」標籤
+3. 點擊「產生新的私密金鑰」
+4. 下載 JSON 檔案
+5. 將 JSON 內容轉為單行字串（移除換行）並設定到 `FIREBASE_ADMIN_SERVICE_ACCOUNT`
+   - 或使用個別環境變數設定 `FIREBASE_ADMIN_PROJECT_ID`、`FIREBASE_ADMIN_CLIENT_EMAIL`、`FIREBASE_ADMIN_PRIVATE_KEY`
+
+### 7. 安裝 Firebase SDK
 
 ```bash
-npm install firebase
+npm install firebase firebase-admin
 ```
 
-### 7. 設定 Firestore 安全規則（開發階段）
+### 8. 設定 Firestore 安全規則（開發階段）
 
 在 Firestore Console 中，進入「規則」標籤，使用以下規則：
 
@@ -77,7 +101,7 @@ service cloud.firestore {
 
 **注意**：這是開發階段的規則，生產環境需要更嚴格的規則。
 
-### 8. 建立上傳資料夾
+### 9. 建立上傳資料夾
 
 確保 `public/uploads` 資料夾存在（圖片上傳 API 會自動建立）。
 
@@ -184,4 +208,8 @@ service cloud.firestore {
 1. **免費額度**：Firebase 有免費額度，對於小型專案通常足夠使用
 2. **安全規則**：生產環境務必設定適當的 Firestore 安全規則
 3. **圖片存儲**：目前使用本地存儲，生產環境可能需要考慮其他方案
-4. **認證**：目前使用 Firebase Auth，登入後會產生 token 存儲在 cookie 中
+4. **認證**：
+   - 前端使用 Firebase Auth 進行登入
+   - Token 自動由 Firebase Auth 管理（存在 IndexedDB）
+   - 後端 API 使用 Firebase Admin SDK 驗證 ID Token
+   - 所有 `/api/admin/*` 路由都需要有效的 Firebase ID Token 才能存取

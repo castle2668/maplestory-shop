@@ -1,5 +1,7 @@
 import { NextRequest } from 'next/server'
 
+import { getAdminAuth } from './admin'
+
 /**
  * 從請求中取得 Firebase ID Token
  */
@@ -15,39 +17,50 @@ export const getTokenFromRequest = (request: NextRequest): string | null => {
 
 /**
  * 驗證 Firebase ID Token
- * 注意：這需要在伺服器端使用 Firebase Admin SDK
- * 目前簡化版本，實際應用中應該使用 Admin SDK 驗證
+ * 使用 Firebase Admin SDK 驗證 token
  */
 export const verifyToken = async (
-  _token: string
+  token: string
 ): Promise<{ valid: boolean; uid?: string; email?: string }> => {
-  // 在客戶端，Firebase Auth 會自動管理 token
-  // 在伺服器端，應該使用 Firebase Admin SDK 來驗證 token
-  // 這裡簡化處理，實際應該使用 admin.auth().verifyIdToken(_token)
+  try {
+    const adminAuth = getAdminAuth()
+    const decodedToken = await adminAuth.verifyIdToken(token)
 
-  // 暫時返回 true，實際應用中應該使用 Admin SDK
-  // TODO: 實作 Firebase Admin SDK token 驗證
-  return { valid: true }
+    return {
+      valid: true,
+      uid: decodedToken.uid,
+      email: decodedToken.email || undefined,
+    }
+  } catch (error) {
+    console.error('Token verification failed:', error)
+    return { valid: false }
+  }
 }
 
 /**
  * 檢查請求是否已認證
- * 簡化版本：檢查是否有 token，實際應用中應該驗證 token
+ * 驗證 Firebase ID Token
  */
 export const requireAuth = async (
   request: NextRequest
-): Promise<{ authenticated: boolean; token?: string }> => {
+): Promise<
+  | { authenticated: true; uid: string; email?: string }
+  | { authenticated: false; error?: string }
+> => {
   const token = getTokenFromRequest(request)
 
   if (!token) {
-    return { authenticated: false }
+    return { authenticated: false, error: '缺少認證 token' }
   }
 
-  // 在實際應用中，這裡應該驗證 token
-  // const verification = await verifyToken(token)
-  // return { authenticated: verification.valid, token }
+  const verification = await verifyToken(token)
+  if (!verification.valid || !verification.uid) {
+    return { authenticated: false, error: '無效的 token' }
+  }
 
-  // 簡化版本：有 token 就認為已認證
-  // 實際應該使用 Firebase Admin SDK 驗證
-  return { authenticated: true, token }
+  return {
+    authenticated: true,
+    uid: verification.uid,
+    email: verification.email,
+  }
 }
