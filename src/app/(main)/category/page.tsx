@@ -1,11 +1,11 @@
 'use client'
 
-import Badge from '@mui/material/Badge'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardActions from '@mui/material/CardActions'
 import CardContent from '@mui/material/CardContent'
+import Chip from '@mui/material/Chip'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 import Image from 'next/image'
@@ -30,7 +30,7 @@ const categories = [
   },
 ]
 
-export default function Category() {
+const Category = () => {
   const { state: productsState, getAllProducts, getProducts } = useProducts()
   const { addToCart } = useGlobal()
   const [tempCategory, setTempCategory] = useState('')
@@ -99,7 +99,7 @@ export default function Category() {
                     borderRadius: '5px',
                     border: '0.5px solid #ccc',
                     transition: 'all 0.5s',
-                    width: { xs: '32%', sm: '49%', lg: '100%' },
+                    width: { xs: '100%', sm: '30%', lg: '100%' },
                     flexDirection: 'row',
                     justifyContent: 'flex-start',
                     '&:hover': {
@@ -117,7 +117,7 @@ export default function Category() {
                     alt={cat.label}
                     width={50}
                     height={50}
-                    style={{ width: '50px', height: 'auto' }}
+                    style={{ objectFit: 'contain' }}
                   />
                   <Typography sx={{ ml: { md: 2 }, fontWeight: 'bold' }}>
                     {cat.label}
@@ -172,8 +172,8 @@ export default function Category() {
                       borderBottom: '1px solid #dee2e6',
                     }}
                   >
-                    <Badge
-                      badgeContent={item.category}
+                    <Chip
+                      label={item.category}
                       color={getBadgeColor(item.category)}
                       sx={{
                         position: 'absolute',
@@ -288,3 +288,5 @@ export default function Category() {
     </>
   )
 }
+
+export default Category

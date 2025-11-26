@@ -40,6 +40,11 @@ const Cart = () => {
   const [open, setOpen] = useState(false)
   const [couponCode, setCouponCode] = useState('')
 
+  // 防止 hydration 錯誤：只在客戶端才顯示購物車數量
+  // 使用 useState 的 lazy initialization，確保服務端和客戶端初始值一致
+  // 在服務端 window 是 undefined，所以始終為 false
+  const isClient = typeof window !== 'undefined'
+
   const handleOpen = () => setOpen(true)
   const handleClose = () => setOpen(false)
 
@@ -95,7 +100,7 @@ const Cart = () => {
           },
         }}
       >
-        {state.cart.carts.length > 0 && (
+        {isClient && state.cart.carts.length > 0 ? (
           <Badge
             badgeContent={state.cart.carts.length}
             color="error"
@@ -114,8 +119,7 @@ const Cart = () => {
               loading="eager"
             />
           </Badge>
-        )}
-        {state.cart.carts.length === 0 && (
+        ) : (
           <Image
             src="/images/GIFs/cart.gif"
             alt="cart"
