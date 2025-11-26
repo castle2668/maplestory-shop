@@ -31,7 +31,7 @@ export default function Login() {
     setIsSubmitting(true)
     try {
       // 直接在客戶端使用 Firebase Auth 登入
-      // 這樣 AuthContext 會自動偵測到狀態變化
+      // Token 會自動由 Firebase Auth 管理，API 請求時會自動取得
       await adminSignIn(formData.username, formData.password)
       updateMessage('登入成功', 'success')
       // AuthContext 會自動偵測到登入狀態變化，useEffect 會處理重定向

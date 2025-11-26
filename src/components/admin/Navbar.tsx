@@ -46,10 +46,8 @@ const AdminNavbar = () => {
   const handleSignout = async () => {
     try {
       // 直接使用 Firebase Auth 登出
+      // Firebase Auth 會自動清除 token，不需要手動清除 cookie
       await adminSignOut()
-      // 清除 cookie 中的 token（如果存在）
-      document.cookie =
-        'hexToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
       // AuthContext 會自動偵測到登出狀態變化
       router.push('/login')
     } catch {

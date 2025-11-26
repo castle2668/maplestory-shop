@@ -1,19 +1,13 @@
 import { NextRequest } from 'next/server'
 
 /**
- * 從請求中取得 token
+ * 從請求中取得 Firebase ID Token
  */
 export const getTokenFromRequest = (request: NextRequest): string | null => {
-  // 從 Authorization header 取得
+  // 從 Authorization header 取得（API 請求會自動帶上）
   const authHeader = request.headers.get('authorization')
   if (authHeader) {
     return authHeader
-  }
-
-  // 從 cookie 取得
-  const cookies = request.cookies.get('hexToken')
-  if (cookies) {
-    return cookies.value
   }
 
   return null
