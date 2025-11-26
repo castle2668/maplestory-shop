@@ -72,14 +72,14 @@ function productsReducer(
 interface ProductsContextType {
   state: ProductsState
   getProducts: () => Promise<void>
-  getAllProducts: (page?: number) => Promise<void>
+  getAllProducts: (_page?: number) => Promise<void>
 }
 
 const ProductsContext = createContext<ProductsContextType | undefined>(
   undefined
 )
 
-export function ProductsProvider({ children }: { children: ReactNode }) {
+const ProductsProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(productsReducer, initialState)
   const { updateLoading } = useGlobal()
 
@@ -129,10 +129,12 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   )
 }
 
-export function useProducts() {
+export const useProducts = () => {
   const context = useContext(ProductsContext)
   if (context === undefined) {
     throw new Error('useProducts must be used within a ProductsProvider')
   }
   return context
 }
+
+export default ProductsProvider

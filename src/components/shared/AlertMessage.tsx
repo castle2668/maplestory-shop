@@ -7,7 +7,7 @@ import IconButton from '@mui/material/IconButton'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 
-export default function AlertMessage() {
+const AlertMessage = () => {
   const { state, removeMessage } = useGlobal()
 
   return (
@@ -51,3 +51,5 @@ export default function AlertMessage() {
     </Box>
   )
 }
+
+export default AlertMessage

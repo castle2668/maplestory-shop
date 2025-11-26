@@ -3,8 +3,8 @@
 import { StyledEngineProvider } from '@mui/material/styles'
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter'
 
-import { GlobalProvider } from '@/contexts/GlobalContext'
-import { ProductsProvider } from '@/contexts/ProductsContext'
+import GlobalProvider from '@/contexts/GlobalContext'
+import ProductsProvider from '@/contexts/ProductsContext'
 
 import { ThemeProvider } from '../theme/ThemeProvider'
 
@@ -12,7 +12,7 @@ interface AppProvidersProps {
   children: React.ReactNode
 }
 
-export const AppProviders = ({ children }: AppProvidersProps) => {
+const AppProviders = ({ children }: AppProvidersProps) => {
   return (
     <GlobalProvider>
       <ProductsProvider>
@@ -25,3 +25,5 @@ export const AppProviders = ({ children }: AppProvidersProps) => {
     </GlobalProvider>
   )
 }
+
+export default AppProviders

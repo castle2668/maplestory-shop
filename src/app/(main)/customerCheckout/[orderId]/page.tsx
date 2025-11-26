@@ -12,45 +12,79 @@ import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import Link from 'next/link'
+import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiGetOrder, apiPayOrder } from '@/lib/api'
 import { formatCurrency } from '@/utils/currency'
 
-export default function CustomerCheckout({
-  params,
-}: {
-  params: { orderId: string }
-}) {
+const CustomerCheckout = () => {
+  const params = useParams()
   const { updateLoading, updateMessage } = useGlobal()
   const [order, setOrder] = useState<any>({ user: {}, products: [] })
 
   useEffect(() => {
+    const orderId = params?.orderId as string
+    if (!orderId) return
+
     const fetchOrder = async () => {
       try {
         updateLoading(true)
-        const response = await apiGetOrder(params.orderId)
-        setOrder(response.data.order)
-      } catch (_error) {
-        console.error('Failed to fetch order:', _error)
+        const response = await apiGetOrder(orderId)
+        const orderData = response.data.order || {}
+        // 將 products 物件轉換為陣列
+        let productsArray = []
+        if (Array.isArray(orderData.products)) {
+          productsArray = orderData.products
+        } else if (
+          orderData.products &&
+          typeof orderData.products === 'object'
+        ) {
+          productsArray = Object.values(orderData.products)
+        }
+        setOrder({
+          ...orderData,
+          products: productsArray,
+          user: orderData.user || {},
+        })
+      } catch (error) {
+        console.error('Failed to fetch order:', error)
       } finally {
         updateLoading(false)
       }
     }
     fetchOrder()
-  }, [params.orderId, updateLoading])
+  }, [params?.orderId, updateLoading])
 
   const handlePayOrder = async () => {
+    const orderId = params?.orderId as string
+    if (!orderId) return
+
     try {
       updateLoading(true)
-      const response = await apiPayOrder(params.orderId)
+      const response = await apiPayOrder(orderId)
       if (response.data.success) {
-        const orderResponse = await apiGetOrder(params.orderId)
-        setOrder(orderResponse.data.order)
+        const orderResponse = await apiGetOrder(orderId)
+        const orderData = orderResponse.data.order || {}
+        // 將 products 物件轉換為陣列
+        let productsArray = []
+        if (Array.isArray(orderData.products)) {
+          productsArray = orderData.products
+        } else if (
+          orderData.products &&
+          typeof orderData.products === 'object'
+        ) {
+          productsArray = Object.values(orderData.products)
+        }
+        setOrder({
+          ...orderData,
+          products: productsArray,
+          user: orderData.user || {},
+        })
         updateMessage('已完成付款！', 'success')
       }
-    } catch (_error) {
+    } catch {
       updateMessage('付款失敗', 'danger')
     } finally {
       updateLoading(false)
@@ -125,17 +159,19 @@ export default function CustomerCheckout({
                 </TableRow>
               </TableHead>
               <TableBody>
-                {order.products?.map((item: any) => (
-                  <TableRow key={item.id}>
-                    <TableCell>{item.product.title}</TableCell>
-                    <TableCell>
-                      {item.qty}/{item.product.unit}
-                    </TableCell>
-                    <TableCell align="right">
-                      {formatCurrency(item.final_total)}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {Array.isArray(order.products) &&
+                  order.products.length > 0 &&
+                  order.products.map((item: any) => (
+                    <TableRow key={item.id}>
+                      <TableCell>{item.product?.title}</TableCell>
+                      <TableCell>
+                        {item.qty}/{item.product?.unit}
+                      </TableCell>
+                      <TableCell align="right">
+                        {formatCurrency(item.final_total)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
               </TableBody>
               <TableBody>
                 <TableRow>
@@ -257,3 +293,5 @@ export default function CustomerCheckout({
     </Container>
   )
 }
+
+export default CustomerCheckout

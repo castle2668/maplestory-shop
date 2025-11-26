@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box'
 import CircularProgress from '@mui/material/CircularProgress'
 
-export default function Loading() {
+const Loading = () => {
   return (
     <Box
       sx={{
@@ -15,3 +15,5 @@ export default function Loading() {
     </Box>
   )
 }
+
+export default Loading

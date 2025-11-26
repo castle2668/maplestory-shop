@@ -17,22 +17,27 @@ import TableContainer from '@mui/material/TableContainer'
 import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import Link from 'next/link'
+import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiGetProductDetail } from '@/lib/api'
 import { formatCurrency } from '@/utils/currency'
 
-export default function Detail({ params }: { params: { id: string } }) {
+const Detail = () => {
+  const params = useParams()
   const { addToCart, updateLoading } = useGlobal()
   const [product, setProduct] = useState<any>({ num: 0 })
   const [selectedQty, setSelectedQty] = useState<number>(0)
 
   useEffect(() => {
+    const id = params?.id as string
+    if (!id) return
+
     const fetchProduct = async () => {
       try {
         updateLoading(true)
-        const response = await apiGetProductDetail(params.id)
+        const response = await apiGetProductDetail(id)
         setProduct({ ...response.data.product, num: 0 })
       } catch (error) {
         console.error('Failed to fetch product:', error)
@@ -41,7 +46,7 @@ export default function Detail({ params }: { params: { id: string } }) {
       }
     }
     fetchProduct()
-  }, [params.id, updateLoading])
+  }, [params?.id, updateLoading])
 
   const handleAddToCart = () => {
     if (selectedQty > 0) {
@@ -275,3 +280,5 @@ export default function Detail({ params }: { params: { id: string } }) {
     </Container>
   )
 }
+
+export default Detail

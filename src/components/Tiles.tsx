@@ -3,7 +3,10 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 
-export default function Tiles() {
+const Tiles = () => {
+  const startYear = 2020
+  const currentYear = new Date().getFullYear()
+
   return (
     <Box
       sx={{
@@ -33,11 +36,13 @@ export default function Tiles() {
           opacity: 0.9,
         }}
       >
-        Copyright © 2020-2024 Sean Huang.
+        Copyright © {startYear}-{currentYear} Sean Huang.
         <br />
-        All images and other content related to MapleStory are owned by Nexon
-        Corporation.
+        All images and other contents related to MapleStory are the property of
+        Nexon.
       </Typography>
     </Box>
   )
 }
+
+export default Tiles

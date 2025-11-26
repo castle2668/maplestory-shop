@@ -4,18 +4,18 @@ import 'swiper/css'
 import 'swiper/css/navigation'
 import 'swiper/css/pagination'
 
-import Badge from '@mui/material/Badge'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardActions from '@mui/material/CardActions'
 import CardContent from '@mui/material/CardContent'
+import Chip from '@mui/material/Chip'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect } from 'react'
-import { Autoplay, Navigation, Pagination } from 'swiper/modules'
+import { Autoplay, Navigation } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
 
 import { useGlobal } from '@/contexts/GlobalContext'
@@ -36,7 +36,7 @@ const jobImages = [
   '/images/Job/archer.jpg',
 ]
 
-export default function Home() {
+const Home = () => {
   const { state: productsState, getProducts } = useProducts()
   const { buyNow } = useGlobal()
 
@@ -135,7 +135,7 @@ export default function Home() {
       </Container>
 
       {/* Best Seller */}
-      <Box sx={{ backgroundColor: '#ededed', pt: 5, pb: 4 }}>
+      <Box sx={{ backgroundColor: '#ededed', py: 5 }}>
         <Container sx={{ pb: 5, textAlign: 'center' }}>
           <Typography
             variant="h3"
@@ -151,7 +151,7 @@ export default function Home() {
           </Typography>
           {hotProducts.length > 0 && (
             <Swiper
-              modules={[Navigation, Pagination, Autoplay]}
+              modules={[Navigation, Autoplay]}
               spaceBetween={30}
               slidesPerView={4}
               autoplay={{ delay: 3000, disableOnInteraction: false }}
@@ -180,8 +180,8 @@ export default function Home() {
                         borderBottom: '1px solid #dee2e6',
                       }}
                     >
-                      <Badge
-                        badgeContent="熱銷商品"
+                      <Chip
+                        label="熱銷商品"
                         color="error"
                         sx={{
                           position: 'absolute',
@@ -290,7 +290,7 @@ export default function Home() {
       </Box>
 
       {/* Comment */}
-      <Box sx={{ backgroundColor: '#ededed', pt: 5 }}>
+      <Box sx={{ backgroundColor: '#ededed', py: 5 }}>
         <Container sx={{ textAlign: 'center' }}>
           <Typography
             variant="h3"
@@ -370,7 +370,7 @@ export default function Home() {
       </Box>
 
       {/* Job Swiper */}
-      <Box sx={{ py: 5, mt: 3, mb: 5, textAlign: 'center' }}>
+      <Container sx={{ py: 5, textAlign: 'center' }}>
         <Typography
           variant="h3"
           sx={{
@@ -387,7 +387,7 @@ export default function Home() {
           我們為不同的職業提供裝備上的選擇。
         </Typography>
         <Swiper
-          modules={[Navigation, Pagination, Autoplay]}
+          modules={[Navigation, Autoplay]}
           spaceBetween={30}
           slidesPerView={4}
           centeredSlides
@@ -420,7 +420,9 @@ export default function Home() {
             </SwiperSlide>
           ))}
         </Swiper>
-      </Box>
+      </Container>
     </>
   )
 }
+
+export default Home
