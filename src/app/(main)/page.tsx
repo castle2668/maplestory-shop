@@ -156,7 +156,6 @@ const Home = () => {
               slidesPerView={4}
               autoplay={{ delay: 3000, disableOnInteraction: false }}
               loop
-              pagination={{ clickable: true }}
               navigation
               breakpoints={{
                 320: { slidesPerView: 1 },
@@ -393,7 +392,6 @@ const Home = () => {
           centeredSlides
           autoplay={{ delay: 5000, disableOnInteraction: false }}
           loop
-          pagination={{ clickable: true }}
           navigation
           breakpoints={{
             320: { slidesPerView: 1, spaceBetween: 10 },
