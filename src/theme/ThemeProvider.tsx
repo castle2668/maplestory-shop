@@ -10,7 +10,7 @@ interface ThemeProviderProps {
 export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   return (
     <MuiThemeProvider defaultMode="light" theme={theme}>
-      <CssBaseline enableColorScheme />
+      <CssBaseline />
       {children}
     </MuiThemeProvider>
   )

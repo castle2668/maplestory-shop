@@ -23,7 +23,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { useGlobal } from '@/contexts/GlobalContext'
-import { apiLogout } from '@/lib/api'
+import { adminSignOut } from '@/lib/firebase/auth'
 
 const navItems = [
   { href: '/admin/products', label: '產品列表', icon: <InventoryIcon /> },
@@ -45,11 +45,12 @@ const AdminNavbar = () => {
 
   const handleSignout = async () => {
     try {
-      const response = await apiLogout()
-      if (response.data.success) {
-        router.push('/login')
-      }
-    } catch (error) {
+      // 直接使用 Firebase Auth 登出
+      // Firebase Auth 會自動清除 token，不需要手動清除 cookie
+      await adminSignOut()
+      // AuthContext 會自動偵測到登出狀態變化
+      router.push('/login')
+    } catch {
       updateMessage('登出失敗', 'danger')
     }
   }

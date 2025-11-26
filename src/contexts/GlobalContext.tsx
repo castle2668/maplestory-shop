@@ -30,6 +30,12 @@ interface Cart {
   carts: CartItem[]
   total: number
   final_total: number
+  coupon?: {
+    id: string
+    code: string
+    title: string
+    percent: number
+  } | null
 }
 
 interface Message {
@@ -126,9 +132,29 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
     try {
       updateLoading(true)
       const response = await apiGetCart()
-      dispatch({ type: 'SET_CART', payload: response.data.data })
+      const cartData = response.data.data || { carts: [] }
+      // 確保資料結構完整，包含 total、final_total 和 coupon
+      dispatch({
+        type: 'SET_CART',
+        payload: {
+          carts: cartData.carts || [],
+          total: cartData.total || 0,
+          final_total: cartData.final_total || cartData.total || 0,
+          coupon: cartData.coupon || null,
+        },
+      })
     } catch (error) {
       console.error('Failed to get cart:', error)
+      // 發生錯誤時，重置為空購物車
+      dispatch({
+        type: 'SET_CART',
+        payload: {
+          carts: [],
+          total: 0,
+          final_total: 0,
+          coupon: null,
+        },
+      })
     } finally {
       updateLoading(false)
     }
@@ -144,7 +170,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       } else {
         updateMessage('Oops！出現錯誤了！', 'danger')
       }
-    } catch (error) {
+    } catch {
       updateMessage('Oops！出現錯誤了！', 'danger')
     } finally {
       updateLoading(false)
@@ -161,13 +187,13 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
         },
       }
       const response = await apiAddCart(cart)
-      if (response.data.message === '已加入購物車') {
+      if (response.data.success && response.data.message) {
         updateMessage('產品加入購物車成功', 'success')
         await getCart()
       } else {
         updateMessage('Oops！出現錯誤了！', 'danger')
       }
-    } catch (error) {
+    } catch {
       updateMessage('Oops！出現錯誤了！', 'danger')
     } finally {
       updateLoading(false)
@@ -184,14 +210,14 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
         },
       }
       const response = await apiAddCart(cart)
-      if (response.data.message === '已加入購物車') {
+      if (response.data.success && response.data.message) {
         updateMessage('產品加入購物車成功', 'success')
         await getCart()
         router.push('/customerOrder')
       } else {
         updateMessage('Oops！出現錯誤了！', 'danger')
       }
-    } catch (error) {
+    } catch {
       updateMessage('Oops！出現錯誤了！', 'danger')
     } finally {
       updateLoading(false)
@@ -218,7 +244,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       } else {
         updateMessage('Oops！出現錯誤了！', 'danger')
       }
-    } catch (error) {
+    } catch {
       updateMessage('Oops！出現錯誤了！', 'danger')
     } finally {
       updateLoading(false)
@@ -249,7 +275,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       } else {
         updateMessage('Oops！出現錯誤了！', 'danger')
       }
-    } catch (error) {
+    } catch {
       updateMessage('Oops！出現錯誤了！', 'danger')
     } finally {
       updateLoading(false)
@@ -257,24 +283,30 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const addCouponCode = async (couponCode: string) => {
+    if (!couponCode || couponCode.trim() === '') {
+      updateMessage('請輸入優惠券代碼', 'warning')
+      return
+    }
+
     try {
       updateLoading(true)
       const coupon = {
         data: {
-          code: couponCode,
+          code: couponCode.trim(),
         },
       }
       const response = await apiAddCoupon(coupon)
       if (response.data.success) {
         updateMessage('優惠碼套用成功', 'success')
         await getCart()
-      } else if (response.data.message === '找不到優惠券!') {
-        updateMessage('沒有這張優惠卷', 'danger')
-      } else if (response.data.message === '優惠券無法無法使用或已過期') {
-        updateMessage('優惠券無法無法使用或已過期', 'danger')
+      } else {
+        // 處理 API 返回的錯誤訊息
+        const errorMessage = response.data.message || '優惠券套用失敗'
+        updateMessage(errorMessage, 'danger')
       }
-    } catch (error) {
-      updateMessage('Oops！出現錯誤了！', 'danger')
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || '優惠券套用失敗'
+      updateMessage(errorMessage, 'danger')
     } finally {
       updateLoading(false)
     }

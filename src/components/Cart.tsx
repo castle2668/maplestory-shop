@@ -27,7 +27,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 import { formatCurrency } from '@/utils/currency'
@@ -41,9 +41,12 @@ const Cart = () => {
   const [couponCode, setCouponCode] = useState('')
 
   // 防止 hydration 錯誤：只在客戶端才顯示購物車數量
-  // 使用 useState 的 lazy initialization，確保服務端和客戶端初始值一致
-  // 在服務端 window 是 undefined，所以始終為 false
-  const isClient = typeof window !== 'undefined'
+  // 使用 useSyncExternalStore 確保服務端和客戶端初始渲染一致
+  const isMounted = useSyncExternalStore(
+    () => () => {}, // subscribe (no-op)
+    () => true, // getSnapshot (client)
+    () => false // getServerSnapshot (server)
+  )
 
   const handleOpen = () => setOpen(true)
   const handleClose = () => setOpen(false)
@@ -100,7 +103,7 @@ const Cart = () => {
           },
         }}
       >
-        {isClient && state.cart.carts.length > 0 ? (
+        {isMounted && state.cart?.carts && state.cart.carts.length > 0 ? (
           <Badge
             badgeContent={state.cart.carts.length}
             color="error"
@@ -134,7 +137,7 @@ const Cart = () => {
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
         <DialogTitle>購物車</DialogTitle>
         <DialogContent>
-          {state.cart.carts.length !== 0 ? (
+          {state.cart?.carts && state.cart.carts.length !== 0 ? (
             <Box>
               <TableContainer component={Paper} sx={{ mb: 2 }}>
                 <Table>
@@ -264,21 +267,45 @@ const Cart = () => {
                   </TableFooter>
                 </Table>
               </TableContainer>
-              <Box sx={{ display: 'flex', gap: 1 }}>
-                <TextField
-                  fullWidth
-                  placeholder="請輸入優惠碼"
-                  value={couponCode}
-                  onChange={e => setCouponCode(e.target.value)}
-                />
-                <Button
-                  variant="outlined"
-                  color="primary"
-                  onClick={handleAddCoupon}
-                  sx={{ whiteSpace: 'nowrap' }}
-                >
-                  套用優惠碼
-                </Button>
+              <Box>
+                <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
+                  <TextField
+                    fullWidth
+                    placeholder="請輸入優惠碼"
+                    value={couponCode}
+                    onChange={e => setCouponCode(e.target.value)}
+                    onKeyPress={e => {
+                      if (e.key === 'Enter') {
+                        handleAddCoupon()
+                      }
+                    }}
+                  />
+                  <Button
+                    variant="outlined"
+                    color="primary"
+                    onClick={handleAddCoupon}
+                    sx={{ whiteSpace: 'nowrap' }}
+                  >
+                    套用優惠碼
+                  </Button>
+                </Box>
+                {state.cart?.coupon && (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      p: 1,
+                      bgcolor: 'success.light',
+                      borderRadius: 1,
+                    }}
+                  >
+                    <Typography variant="body2" color="success.dark">
+                      已套用優惠券：{state.cart.coupon.code} (
+                      {state.cart.coupon.percent}% 折扣)
+                    </Typography>
+                  </Box>
+                )}
               </Box>
             </Box>
           ) : (
@@ -299,7 +326,7 @@ const Cart = () => {
           )}
         </DialogContent>
         <DialogActions>
-          {state.cart.carts.length !== 0 ? (
+          {state.cart?.carts && state.cart.carts.length !== 0 ? (
             <>
               <Button onClick={handleClose}>再逛逛</Button>
               <Button

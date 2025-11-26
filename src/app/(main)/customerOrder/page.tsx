@@ -20,7 +20,7 @@ import TableRow from '@mui/material/TableRow'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiCreateOrder } from '@/lib/api'
@@ -48,12 +48,6 @@ const CustomerOrder = () => {
     message: '',
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
-
-  useEffect(() => {
-    if (state.cart.carts.length === 0) {
-      // Redirect if cart is empty
-    }
-  }, [state.cart.carts.length])
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {}
@@ -88,7 +82,7 @@ const CustomerOrder = () => {
       if (response.data.success) {
         router.push(`/customerCheckout/${response.data.orderId}`)
       }
-    } catch (error) {
+    } catch {
       updateMessage('訂單建立失敗', 'danger')
     } finally {
       updateLoading(false)
@@ -128,7 +122,7 @@ const CustomerOrder = () => {
           </Typography>
         </Box>
 
-        {state.cart.carts.length !== 0 ? (
+        {state.cart?.carts && state.cart.carts.length !== 0 ? (
           <Box sx={{ mb: 5 }}>
             <TableContainer component={Paper}>
               <Table>
@@ -141,7 +135,7 @@ const CustomerOrder = () => {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {state.cart.carts.map(item => (
+                  {state.cart?.carts?.map(item => (
                     <TableRow key={item.id}>
                       <TableCell>
                         <IconButton
@@ -215,10 +209,10 @@ const CustomerOrder = () => {
                       <Typography fontWeight="bold">總金額</Typography>
                     </TableCell>
                     <TableCell align="right">
-                      {formatCurrency(state.cart.total)}
+                      {formatCurrency(state.cart?.total || 0)}
                     </TableCell>
                   </TableRow>
-                  {state.cart.total !== state.cart.final_total && (
+                  {state.cart?.total !== state.cart?.final_total && (
                     <TableRow>
                       <TableCell colSpan={3} align="right">
                         <Typography fontWeight="bold" color="success.main">
@@ -226,28 +220,56 @@ const CustomerOrder = () => {
                         </Typography>
                       </TableCell>
                       <TableCell align="right" sx={{ color: 'success.main' }}>
-                        {formatCurrency(state.cart.final_total)}
+                        {formatCurrency(state.cart?.final_total || 0)}
                       </TableCell>
                     </TableRow>
                   )}
                 </TableBody>
               </Table>
             </TableContainer>
-            <Box sx={{ display: 'flex', gap: 1, mt: 2 }}>
-              <TextField
-                fullWidth
-                placeholder="請輸入優惠碼"
-                value={couponCode}
-                onChange={e => setCouponCode(e.target.value)}
-              />
-              <Button
-                variant="outlined"
-                color="primary"
-                onClick={() => addCouponCode(couponCode)}
-                sx={{ whiteSpace: 'nowrap' }}
-              >
-                套用優惠碼
-              </Button>
+            <Box sx={{ mt: 2 }}>
+              <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
+                <TextField
+                  fullWidth
+                  placeholder="請輸入優惠碼"
+                  value={couponCode}
+                  onChange={e => setCouponCode(e.target.value)}
+                  onKeyPress={e => {
+                    if (e.key === 'Enter') {
+                      addCouponCode(couponCode)
+                      setCouponCode('')
+                    }
+                  }}
+                />
+                <Button
+                  variant="outlined"
+                  color="primary"
+                  onClick={() => {
+                    addCouponCode(couponCode)
+                    setCouponCode('')
+                  }}
+                  sx={{ whiteSpace: 'nowrap' }}
+                >
+                  套用優惠碼
+                </Button>
+              </Box>
+              {state.cart?.coupon && (
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                    p: 1,
+                    bgcolor: 'success.light',
+                    borderRadius: 1,
+                  }}
+                >
+                  <Typography variant="body2" color="success.dark">
+                    已套用優惠券：{state.cart.coupon.code} (
+                    {state.cart.coupon.percent}% 折扣)
+                  </Typography>
+                </Box>
+              )}
             </Box>
           </Box>
         ) : (
@@ -303,7 +325,7 @@ const CustomerOrder = () => {
             error={!!errors.email}
             helperText={errors.email}
             required
-            disabled={state.cart.carts.length === 0}
+            disabled={!state.cart?.carts || state.cart.carts.length === 0}
             sx={{ mb: 2 }}
           />
 
@@ -317,7 +339,7 @@ const CustomerOrder = () => {
             error={!!errors.name}
             helperText={errors.name}
             required
-            disabled={state.cart.carts.length === 0}
+            disabled={!state.cart?.carts || state.cart.carts.length === 0}
             sx={{ mb: 2 }}
           />
 
@@ -332,7 +354,7 @@ const CustomerOrder = () => {
             error={!!errors.tel}
             helperText={errors.tel}
             required
-            disabled={state.cart.carts.length === 0}
+            disabled={!state.cart?.carts || state.cart.carts.length === 0}
             sx={{ mb: 2 }}
           />
 
@@ -349,7 +371,7 @@ const CustomerOrder = () => {
             error={!!errors.address}
             helperText={errors.address}
             required
-            disabled={state.cart.carts.length === 0}
+            disabled={!state.cart?.carts || state.cart.carts.length === 0}
             sx={{ mb: 2 }}
           />
 
@@ -360,7 +382,7 @@ const CustomerOrder = () => {
             rows={4}
             value={form.message}
             onChange={e => setForm({ ...form, message: e.target.value })}
-            disabled={state.cart.carts.length === 0}
+            disabled={!state.cart?.carts || state.cart.carts.length === 0}
             sx={{ mb: 2 }}
           />
 
@@ -370,7 +392,7 @@ const CustomerOrder = () => {
               variant="contained"
               color="primary"
               size="large"
-              disabled={state.cart.carts.length === 0}
+              disabled={!state.cart?.carts || state.cart.carts.length === 0}
             >
               送出訂單
             </Button>

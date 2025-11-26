@@ -44,7 +44,7 @@ const Home = () => {
     getProducts()
   }, [getProducts])
 
-  const hotProducts = productsState.products.filter(
+  const hotProducts = (productsState.products || []).filter(
     item => item.category === '熱銷商品'
   )
 
@@ -163,126 +163,127 @@ const Home = () => {
                 992: { slidesPerView: 3 },
               }}
             >
-              {hotProducts.map(item => (
-                <SwiperSlide key={item.id}>
-                  <Card
-                    sx={{
-                      height: '100%',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      boxShadow: '0px 4px 16px rgba(0, 0, 0, 0.16)',
-                    }}
-                  >
-                    <Box
+              {hotProducts.length > 0 &&
+                hotProducts.map(item => (
+                  <SwiperSlide key={item.id}>
+                    <Card
                       sx={{
-                        position: 'relative',
-                        borderBottom: '1px solid #dee2e6',
+                        height: '100%',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        boxShadow: '0px 4px 16px rgba(0, 0, 0, 0.16)',
                       }}
                     >
-                      <Chip
-                        label="熱銷商品"
-                        color="error"
-                        sx={{
-                          position: 'absolute',
-                          top: 8,
-                          right: 8,
-                          zIndex: 1,
-                        }}
-                      />
                       <Box
                         sx={{
-                          height: { xs: 100, sm: 120 },
-                          backgroundImage: `url(${item.imageUrl})`,
-                          backgroundSize: 'contain',
-                          backgroundRepeat: 'no-repeat',
-                          backgroundPosition: 'center',
-                          mt: 4,
-                          mb: 4,
-                        }}
-                      />
-                    </Box>
-                    <CardContent sx={{ flexGrow: 1 }}>
-                      <Typography
-                        variant="h6"
-                        component="div"
-                        textAlign="center"
-                        fontWeight="bold"
-                      >
-                        {item.title}
-                      </Typography>
-                      <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        textAlign="center"
-                        sx={{
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
+                          position: 'relative',
+                          borderBottom: '1px solid #dee2e6',
                         }}
                       >
-                        {item.content}
-                      </Typography>
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'center',
-                          alignItems: 'flex-end',
-                          mt: 2,
-                        }}
-                      >
-                        {!item.price ? (
-                          <Typography variant="h5">
-                            {formatCurrency(item.origin_price)}
-                          </Typography>
-                        ) : (
-                          <>
-                            <Typography
-                              variant="h6"
-                              component="del"
-                              color="text.secondary"
-                              sx={{ pr: 1 }}
-                            >
+                        <Chip
+                          label="熱銷商品"
+                          color="error"
+                          sx={{
+                            position: 'absolute',
+                            top: 8,
+                            right: 8,
+                            zIndex: 1,
+                          }}
+                        />
+                        <Box
+                          sx={{
+                            height: { xs: 100, sm: 120 },
+                            backgroundImage: `url(${item.imageUrl})`,
+                            backgroundSize: 'contain',
+                            backgroundRepeat: 'no-repeat',
+                            backgroundPosition: 'center',
+                            mt: 4,
+                            mb: 4,
+                          }}
+                        />
+                      </Box>
+                      <CardContent sx={{ flexGrow: 1 }}>
+                        <Typography
+                          variant="h6"
+                          component="div"
+                          textAlign="center"
+                          fontWeight="bold"
+                        >
+                          {item.title}
+                        </Typography>
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          textAlign="center"
+                          sx={{
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {item.content}
+                        </Typography>
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            justifyContent: 'center',
+                            alignItems: 'flex-end',
+                            mt: 2,
+                          }}
+                        >
+                          {!item.price ? (
+                            <Typography variant="h5">
                               {formatCurrency(item.origin_price)}
                             </Typography>
-                            <Typography
-                              variant="h5"
-                              color="primary"
-                              fontWeight="bold"
-                            >
-                              {formatCurrency(item.price)}
-                            </Typography>
-                          </>
-                        )}
-                      </Box>
-                    </CardContent>
-                    <CardActions
-                      sx={{
-                        flexDirection: { xs: 'column', xl: 'row' },
-                        gap: 1,
-                        p: 2,
-                      }}
-                    >
-                      <Button
-                        component={Link}
-                        href={`/detail/${item.id}`}
-                        variant="outlined"
-                        color="secondary"
-                        fullWidth
+                          ) : (
+                            <>
+                              <Typography
+                                variant="h6"
+                                component="del"
+                                color="text.secondary"
+                                sx={{ pr: 1 }}
+                              >
+                                {formatCurrency(item.origin_price)}
+                              </Typography>
+                              <Typography
+                                variant="h5"
+                                color="primary"
+                                fontWeight="bold"
+                              >
+                                {formatCurrency(item.price)}
+                              </Typography>
+                            </>
+                          )}
+                        </Box>
+                      </CardContent>
+                      <CardActions
+                        sx={{
+                          flexDirection: { xs: 'column', xl: 'row' },
+                          gap: 1,
+                          p: 2,
+                        }}
                       >
-                        查看更多
-                      </Button>
-                      <Button
-                        variant="outlined"
-                        color="primary"
-                        fullWidth
-                        onClick={() => buyNow(item.id, 1)}
-                      >
-                        立即購買
-                      </Button>
-                    </CardActions>
-                  </Card>
-                </SwiperSlide>
-              ))}
+                        <Button
+                          component={Link}
+                          href={`/detail/${item.id}`}
+                          variant="outlined"
+                          color="secondary"
+                          fullWidth
+                        >
+                          查看更多
+                        </Button>
+                        <Button
+                          variant="outlined"
+                          color="primary"
+                          fullWidth
+                          onClick={() => buyNow(item.id, 1)}
+                        >
+                          立即購買
+                        </Button>
+                      </CardActions>
+                    </Card>
+                  </SwiperSlide>
+                ))}
             </Swiper>
           )}
         </Container>
@@ -413,6 +414,7 @@ const Home = () => {
                   alt={`Job ${index + 1}`}
                   fill
                   style={{ objectFit: 'contain' }}
+                  unoptimized
                 />
               </Box>
             </SwiperSlide>

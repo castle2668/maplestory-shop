@@ -1,40 +1,45 @@
 import axios from 'axios'
 
-// 確保環境變數正確讀取（客戶端和伺服器端）
-const NEXT_PUBLIC_APIPATH =
-  process.env.NEXT_PUBLIC_APIPATH || 'https://vue-course-api.hexschool.io'
-const NEXT_PUBLIC_CUSTOMPATH = process.env.NEXT_PUBLIC_CUSTOMPATH || 'sealman'
+import { auth } from '@/lib/firebase/config'
 
-// 從 cookie 讀取 token
-const getCookie = (name: string): string => {
-  if (typeof document === 'undefined') return ''
-  const value = `; ${document.cookie}`
-  const parts = value.split(`; ${name}=`)
-  if (parts.length === 2) return parts.pop()?.split(';').shift() || ''
-  return ''
-}
+// 使用本地 API 路由（連接 Firebase）
+// 空字串表示使用相對路徑，在伺服器端會使用內部路由，在客戶端會使用當前域名
+const baseURL = ''
 
-const myCookie = getCookie('hexToken')
-axios.defaults.headers.common.Authorization = myCookie
-
-const shopRequest = axios.create({
-  baseURL: `${NEXT_PUBLIC_APIPATH}/api/${NEXT_PUBLIC_CUSTOMPATH}`,
+// 建立 axios 實例
+const apiRequest = axios.create({
+  baseURL,
   headers: {
     'Content-Type': 'application/json',
   },
   withCredentials: true,
 })
 
-const userRequest = axios.create({
-  baseURL: `${NEXT_PUBLIC_APIPATH}`,
-  headers: {
-    'Content-Type': 'application/json',
+// 請求攔截器：自動加入 Firebase ID Token
+apiRequest.interceptors.request.use(
+  async config => {
+    // 只在客戶端執行
+    if (typeof window !== 'undefined' && auth.currentUser) {
+      try {
+        // 直接從 Firebase Auth 取得最新的 ID Token
+        const token = await auth.currentUser.getIdToken()
+        if (token) {
+          config.headers.Authorization = token
+        }
+      } catch (error) {
+        // Token 取得失敗時不中斷請求，讓後端處理
+        console.error('Failed to get Firebase ID token:', error)
+      }
+    }
+    return config
   },
-  withCredentials: true,
-})
+  error => {
+    return Promise.reject(error)
+  }
+)
 
 const uploadFileRequest = axios.create({
-  baseURL: `${NEXT_PUBLIC_APIPATH}/api/${NEXT_PUBLIC_CUSTOMPATH}`,
+  baseURL,
   headers: {
     'Content-Type': 'multipart/form-data',
   },
@@ -43,51 +48,52 @@ const uploadFileRequest = axios.create({
 
 // 登入與驗證
 export const apiSignin = (json: { username: string; password: string }) =>
-  userRequest.post('/admin/signin', json)
-export const apiLogout = () => userRequest.post('/logout')
-export const apiUserCheck = () => userRequest.post('/api/user/check')
+  apiRequest.post('/api/admin/signin', json)
+export const apiLogout = () => apiRequest.post('/api/logout')
+export const apiUserCheck = () => apiRequest.post('/api/user/check')
 
 // 前台 Cart
-export const apiGetCart = () => shopRequest.get('/cart')
-export const apiRemoveCart = (id: string) => shopRequest.delete(`/cart/${id}`)
+export const apiGetCart = () => apiRequest.get('/api/cart')
+export const apiRemoveCart = (id: string) =>
+  apiRequest.delete(`/api/cart/${id}`)
 export const apiAddCart = (json: {
   data: { product_id: string; qty: number }
-}) => shopRequest.post('/cart', json)
+}) => apiRequest.post('/api/cart', json)
 // 前台 Coupon
 export const apiAddCoupon = (json: { data: { code: string } }) =>
-  shopRequest.post('/coupon', json)
+  apiRequest.post('/api/coupon', json)
 // 前台 Product
-export const apiGetAllProducts = () => shopRequest.get('/products/all')
+export const apiGetAllProducts = () => apiRequest.get('/api/products/all')
 export const apiGetPageProducts = (page: number) =>
-  shopRequest.get(`/products?page=${page}`)
+  apiRequest.get(`/api/products?page=${page}`)
 export const apiGetProductDetail = (id: string) =>
-  shopRequest.get(`/product/${id}`)
+  apiRequest.get(`/api/product/${id}`)
 // 前台 Order
-export const apiCreateOrder = (json: any) => shopRequest.post('/order', json)
-export const apiGetOrder = (id: string) => shopRequest.get(`/order/${id}`)
-export const apiPayOrder = (id: string) => shopRequest.post(`/pay/${id}`)
+export const apiCreateOrder = (json: any) => apiRequest.post('/api/order', json)
+export const apiGetOrder = (id: string) => apiRequest.get(`/api/order/${id}`)
+export const apiPayOrder = (id: string) => apiRequest.post(`/api/pay/${id}`)
 
 // 後台 Product
 export const apiAdminGetProducts = (page: number) =>
-  shopRequest.get(`/admin/products?page=${page}`)
+  apiRequest.get(`/api/admin/products?page=${page}`)
 export const apiAdminAddProduct = (json: any) =>
-  shopRequest.post('/admin/product', json)
+  apiRequest.post('/api/admin/products', json)
 export const apiAdminUpdateProduct = (id: string, json: any) =>
-  shopRequest.put(`/admin/product/${id}`, json)
+  apiRequest.put(`/api/admin/product/${id}`, json)
 export const apiAdminDeleteProduct = (id: string) =>
-  shopRequest.delete(`/admin/product/${id}`)
+  apiRequest.delete(`/api/admin/product/${id}`)
 // 後台 Coupon
 export const apiAdminGetCoupon = (page: number) =>
-  shopRequest.get(`/admin/coupons?page=${page}`)
+  apiRequest.get(`/api/admin/coupons?page=${page}`)
 export const apiAdminAddCoupon = (json: any) =>
-  shopRequest.post('/admin/coupon', json)
+  apiRequest.post('/api/admin/coupons', json)
 export const apiAdminUpdateCoupon = (id: string, json: any) =>
-  shopRequest.put(`/admin/coupon/${id}`, json)
+  apiRequest.put(`/api/admin/coupon/${id}`, json)
 export const apiAdminDeleteCoupon = (id: string) =>
-  shopRequest.delete(`/admin/coupon/${id}`)
+  apiRequest.delete(`/api/admin/coupon/${id}`)
 // 後台 Order
 export const apiAdminGetOrder = (page: number) =>
-  shopRequest.get(`/admin/orders?page=${page}`)
+  apiRequest.get(`/api/admin/orders?page=${page}`)
 // 後台 Upload
 export const apiAdminUploadFile = (formData: FormData) =>
-  uploadFileRequest.post('/admin/upload', formData)
+  uploadFileRequest.post('/api/admin/upload', formData)
