@@ -5,35 +5,46 @@ import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
 import Paper from '@mui/material/Paper'
 import TextField from '@mui/material/TextField'
-import { usePathname, useRouter } from 'next/navigation'
-import { FormEvent, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { FormEvent, useEffect, useState } from 'react'
 
+import { useAuth } from '@/contexts/AuthContext'
 import { useGlobal } from '@/contexts/GlobalContext'
-import { apiSignin } from '@/lib/api'
+import { adminSignIn } from '@/lib/firebase/auth'
 
 export default function Login() {
   const router = useRouter()
-  const pathname = usePathname()
   const { updateMessage } = useGlobal()
-  const [user, setUser] = useState({ username: '', password: '' })
+  const { user, loading } = useAuth()
+  const [formData, setFormData] = useState({ username: '', password: '' })
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  // 如果已經登入，重定向到 admin 頁面
+  useEffect(() => {
+    if (!loading && user) {
+      router.push('/admin/products')
+    }
+  }, [user, loading, router])
 
   const handleSignin = async (e: FormEvent) => {
     e.preventDefault()
+    setIsSubmitting(true)
     try {
-      const response = await apiSignin(user)
-      if (response.data.success) {
-        const { token, expired } = response.data
-        document.cookie = `hexToken=${token}; expires=${new Date(expired)}`
-        if (pathname !== '/admin/products') {
-          router.push('/admin/products')
-        }
-        updateMessage(response.data.message, 'success')
-      } else {
-        updateMessage(response.data.message, 'danger')
-      }
-    } catch {
-      updateMessage('登入失敗', 'danger')
+      // 直接在客戶端使用 Firebase Auth 登入
+      // 這樣 AuthContext 會自動偵測到狀態變化
+      await adminSignIn(formData.username, formData.password)
+      updateMessage('登入成功', 'success')
+      // AuthContext 會自動偵測到登入狀態變化，useEffect 會處理重定向
+    } catch (error: any) {
+      updateMessage(error.message || '登入失敗', 'danger')
+    } finally {
+      setIsSubmitting(false)
     }
+  }
+
+  // 載入中或已登入時不顯示表單
+  if (loading || user) {
+    return null
   }
 
   return (
@@ -81,8 +92,10 @@ export default function Login() {
             fullWidth
             label="帳號"
             type="email"
-            value={user.username}
-            onChange={e => setUser({ ...user, username: e.target.value })}
+            value={formData.username}
+            onChange={e =>
+              setFormData({ ...formData, username: e.target.value })
+            }
             placeholder="Email address"
             required
             autoFocus
@@ -92,8 +105,10 @@ export default function Login() {
             fullWidth
             label="密碼"
             type="password"
-            value={user.password}
-            onChange={e => setUser({ ...user, password: e.target.value })}
+            value={formData.password}
+            onChange={e =>
+              setFormData({ ...formData, password: e.target.value })
+            }
             placeholder="Password"
             required
             sx={{ mb: 2 }}
@@ -104,8 +119,9 @@ export default function Login() {
               variant="contained"
               color="primary"
               size="large"
+              disabled={isSubmitting}
             >
-              登入
+              {isSubmitting ? '登入中...' : '登入'}
             </Button>
           </Box>
         </Paper>

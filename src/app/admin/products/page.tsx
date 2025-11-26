@@ -32,7 +32,7 @@ import {
 } from '@/lib/api'
 import { formatCurrency } from '@/utils/currency'
 
-export default function AdminProducts() {
+const AdminProducts = () => {
   const { updateLoading, updateMessage } = useGlobal()
   const [products, setProducts] = useState<any[]>([])
   const [pagination, setPagination] = useState<any>(null)
@@ -325,3 +325,5 @@ export default function AdminProducts() {
     </Container>
   )
 }
+
+export default AdminProducts
