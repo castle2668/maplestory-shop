@@ -1,7 +1,8 @@
 'use client'
 
 import Backdrop from '@mui/material/Backdrop'
-import CircularProgress from '@mui/material/CircularProgress'
+import Box from '@mui/material/Box'
+import Image from 'next/image'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 
@@ -16,7 +17,22 @@ const LoadingOverlay = () => {
       }}
       open={state.isLoading}
     >
-      <CircularProgress color="inherit" />
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <Image
+          src="/images/GIFs/KingSlime.gif"
+          alt="Loading"
+          width={200}
+          height={200}
+          style={{ objectFit: 'contain' }}
+          unoptimized
+        />
+      </Box>
     </Backdrop>
   )
 }
