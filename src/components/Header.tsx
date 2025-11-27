@@ -19,7 +19,6 @@ import ListItemText from '@mui/material/ListItemText'
 import Stack from '@mui/material/Stack'
 import { useTheme } from '@mui/material/styles'
 import Toolbar from '@mui/material/Toolbar'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
@@ -40,7 +39,6 @@ const navItems = [
 const Header = () => {
   const pathname = usePathname()
   const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'))
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const handleDrawerToggle = () => {
@@ -87,21 +85,26 @@ const Header = () => {
           color: 'inherit',
           borderBottom: '3px solid #d3d3d3',
           boxShadow: '0 3px 10px rgba(0, 0, 0, 0.15)',
+          minHeight: 64,
         }}
       >
         <Container maxWidth="lg">
-          <Toolbar sx={{ justifyContent: 'space-between' }}>
-            {isMobile && (
-              <IconButton
-                color="inherit"
-                aria-label="open drawer"
-                edge="start"
-                onClick={handleDrawerToggle}
-                sx={{ mr: 2 }}
-              >
-                <MenuIcon />
-              </IconButton>
-            )}
+          <Stack
+            height={64}
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+          >
+            {/* Menu Button */}
+            <IconButton
+              color="inherit"
+              aria-label="open drawer"
+              onClick={handleDrawerToggle}
+              sx={{ display: { xs: 'flex', md: 'none' } }}
+            >
+              <MenuIcon />
+            </IconButton>
+            {/* Logo */}
             <Box
               component={Link}
               href="/"
@@ -116,55 +119,55 @@ const Header = () => {
                 textIndent: '101%',
                 overflow: 'hidden',
                 whiteSpace: 'nowrap',
-                mx: isMobile ? 'auto' : 0,
+                mx: { xs: 'auto', md: 0 },
+                textAlign: { xs: 'center', md: 'left' },
               }}
             >
               MapleStory
             </Box>
-            {!isMobile && (
-              <Box sx={{ display: 'flex', gap: 2 }}>
-                {navItems.map(item => (
-                  <Button
-                    key={item.href}
-                    component={item.external ? 'a' : Link}
-                    href={item.href}
-                    target={item.external ? '_blank' : undefined}
-                    rel={item.external ? 'noopener noreferrer' : undefined}
-                    startIcon={item.icon}
-                    sx={{
-                      color:
-                        pathname === item.href
-                          ? theme.palette.primary.main
-                          : 'inherit',
-                      fontWeight: 'bold',
-                      position: 'relative',
-                      '&:hover': {
-                        color: theme.palette.primary.main,
-                        '&::after': {
-                          content: '""',
-                          position: 'absolute',
-                          width: '100%',
-                          bottom: '-5px',
-                          borderBottom: '3px solid #c1170c',
-                        },
+            {/* Navigation Buttons */}
+            <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 2 }}>
+              {navItems.map(item => (
+                <Button
+                  key={item.href}
+                  component={item.external ? 'a' : Link}
+                  href={item.href}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener noreferrer' : undefined}
+                  startIcon={item.icon}
+                  sx={{
+                    color:
+                      pathname === item.href
+                        ? theme.palette.primary.main
+                        : 'inherit',
+                    fontWeight: 'bold',
+                    position: 'relative',
+                    '&:hover': {
+                      color: theme.palette.primary.main,
+                      '&::after': {
+                        content: '""',
+                        position: 'absolute',
+                        width: '100%',
+                        bottom: '-4px',
+                        borderBottom: '3px solid #c1170c',
                       },
-                      ...(pathname === item.href && {
-                        '&::after': {
-                          content: '""',
-                          position: 'absolute',
-                          width: '100%',
-                          bottom: '-5px',
-                          borderBottom: '3px solid #c1170c',
-                        },
-                      }),
-                    }}
-                  >
-                    {item.label}
-                  </Button>
-                ))}
-              </Box>
-            )}
-          </Toolbar>
+                    },
+                    ...(pathname === item.href && {
+                      '&::after': {
+                        content: '""',
+                        position: 'absolute',
+                        width: '100%',
+                        bottom: '-4px',
+                        borderBottom: '3px solid #c1170c',
+                      },
+                    }),
+                  }}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </Box>
+          </Stack>
         </Container>
       </AppBar>
       <Box component="nav">
@@ -172,18 +175,16 @@ const Header = () => {
           variant="temporary"
           open={mobileOpen}
           onClose={handleDrawerToggle}
-          ModalProps={{
-            keepMounted: true,
-          }}
+          ModalProps={{ keepMounted: true }}
           sx={{
             display: { xs: 'block', md: 'none' },
-            '& .MuiDrawer-paper': { boxSizing: 'border-box', width: 240 },
+            '& .MuiDrawer-paper': { width: 240 },
           }}
         >
           {drawer}
         </Drawer>
       </Box>
-      <Toolbar />
+      <Box height={64} />
     </>
   )
 }
