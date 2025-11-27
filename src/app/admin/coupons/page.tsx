@@ -16,6 +16,7 @@ import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import TextField from '@mui/material/TextField'
+import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 
 import Pagination from '@/components/shared/Pagination'
@@ -27,7 +28,7 @@ import {
   apiAdminUpdateCoupon,
 } from '@/lib/api'
 
-export default function AdminCoupons() {
+const AdminCoupons = () => {
   const { updateLoading, updateMessage } = useGlobal()
   const [coupons, setCoupons] = useState<any[]>([])
   const [pagination, setPagination] = useState<any>(null)
@@ -43,6 +44,8 @@ export default function AdminCoupons() {
 
   useEffect(() => {
     getCoupons(1)
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const getCoupons = async (page = 1) => {
@@ -142,7 +145,9 @@ export default function AdminCoupons() {
                 <TableCell>{coupon.code}</TableCell>
                 <TableCell>{coupon.percent}%</TableCell>
                 <TableCell>
-                  {new Date(coupon.due_date * 1000).toLocaleDateString('zh-TW')}
+                  {coupon.due_date
+                    ? dayjs(coupon.due_date).format('YYYY-MM-DD HH:mm:ss')
+                    : '-'}
                 </TableCell>
                 <TableCell>
                   <Chip
@@ -187,6 +192,7 @@ export default function AdminCoupons() {
         <DialogTitle>{isEdit ? '編輯優惠券' : '建立新優惠券'}</DialogTitle>
         <DialogContent>
           <TextField
+            id="title"
             fullWidth
             label="標題"
             value={currentCoupon.title}
@@ -196,6 +202,7 @@ export default function AdminCoupons() {
             sx={{ mb: 2, mt: 2 }}
           />
           <TextField
+            id="code"
             fullWidth
             label="優惠碼"
             value={currentCoupon.code}
@@ -205,6 +212,7 @@ export default function AdminCoupons() {
             sx={{ mb: 2 }}
           />
           <TextField
+            id="percent"
             fullWidth
             label="折扣 (%)"
             type="number"
@@ -218,21 +226,13 @@ export default function AdminCoupons() {
             sx={{ mb: 2 }}
           />
           <TextField
+            id="due_date"
             fullWidth
             label="到期日"
             type="datetime-local"
             value={
               currentCoupon.due_date
-                ? (() => {
-                    // 將 UTC timestamp 轉換為本地時間字串
-                    const date = new Date(currentCoupon.due_date * 1000)
-                    const year = date.getFullYear()
-                    const month = String(date.getMonth() + 1).padStart(2, '0')
-                    const day = String(date.getDate()).padStart(2, '0')
-                    const hours = String(date.getHours()).padStart(2, '0')
-                    const minutes = String(date.getMinutes()).padStart(2, '0')
-                    return `${year}-${month}-${day}T${hours}:${minutes}`
-                  })()
+                ? dayjs(currentCoupon.due_date).format('YYYY-MM-DDTHH:mm')
                 : ''
             }
             onChange={e => {
@@ -247,7 +247,9 @@ export default function AdminCoupons() {
                 due_date: utcTimestamp,
               })
             }}
-            InputLabelProps={{ shrink: true }}
+            slotProps={{
+              inputLabel: { shrink: true },
+            }}
             sx={{ mb: 2 }}
           />
         </DialogContent>
@@ -261,3 +263,5 @@ export default function AdminCoupons() {
     </Container>
   )
 }
+
+export default AdminCoupons

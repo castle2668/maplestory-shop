@@ -10,6 +10,7 @@ import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
+import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 
 import Pagination from '@/components/shared/Pagination'
@@ -87,7 +88,9 @@ export default function AdminOrders() {
                   />
                 </TableCell>
                 <TableCell>
-                  {new Date(order.create_at * 1000).toLocaleString('zh-TW')}
+                  {order.createdAt
+                    ? dayjs(order.createdAt).format('YYYY-MM-DD HH:mm:ss')
+                    : '-'}
                 </TableCell>
               </TableRow>
             ))}

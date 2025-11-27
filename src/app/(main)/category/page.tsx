@@ -121,7 +121,7 @@ const Category = () => {
                     height={50}
                     style={{ objectFit: 'contain' }}
                   />
-                  <Typography sx={{ ml: { md: 2 }, fontWeight: 'bold' }}>
+                  <Typography sx={{ ml: 2, fontWeight: 'bold' }}>
                     {cat.label}
                   </Typography>
                 </Button>

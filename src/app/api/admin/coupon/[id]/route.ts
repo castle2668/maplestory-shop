@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import {
   deleteDocument,
   getDocument,
+  toFirestoreTimestamp,
   updateDocument,
 } from '@/lib/firebase/firestore'
 import { withAuth } from '@/lib/firebase/middleware'
@@ -61,7 +62,18 @@ export async function PUT(
         )
       }
 
-      await updateDocument(COLLECTION_NAME, resolvedParams.id, data)
+      // 轉換 due_date 為 Firestore Timestamp
+      const updateData = { ...data }
+      if (updateData.due_date) {
+        const timestamp = toFirestoreTimestamp(updateData.due_date)
+        if (timestamp) {
+          updateData.due_date = timestamp
+        } else {
+          delete updateData.due_date
+        }
+      }
+
+      await updateDocument(COLLECTION_NAME, resolvedParams.id, updateData)
 
       return NextResponse.json({
         success: true,

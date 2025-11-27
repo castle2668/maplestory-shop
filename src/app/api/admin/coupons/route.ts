@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { addDocument, getPaginatedDocuments } from '@/lib/firebase/firestore'
+import {
+  addDocument,
+  getPaginatedDocuments,
+  toFirestoreTimestamp,
+} from '@/lib/firebase/firestore'
 import { withAuth } from '@/lib/firebase/middleware'
 
 const COLLECTION_NAME = 'coupons'
@@ -49,9 +53,20 @@ export async function POST(request: NextRequest) {
         )
       }
 
+      // 轉換 due_date 為 Firestore Timestamp
+      const couponData = { ...data }
+      if (couponData.due_date) {
+        const timestamp = toFirestoreTimestamp(couponData.due_date)
+        if (timestamp) {
+          couponData.due_date = timestamp
+        } else {
+          delete couponData.due_date
+        }
+      }
+
       const couponId = await addDocument(COLLECTION_NAME, {
-        ...data,
-        is_enabled: data.is_enabled ?? true,
+        ...couponData,
+        is_enabled: couponData.is_enabled ?? true,
       })
 
       return NextResponse.json({
