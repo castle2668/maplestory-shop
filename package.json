@@ -1,6 +1,6 @@
 {
   "name": "maplestory-shop",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": "Sean Huang<castle2668@gmail.com>",
   "scripts": {
     "dev": "next dev",
