@@ -140,12 +140,16 @@ const AdminProducts = () => {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>分類</TableCell>
-              <TableCell>品名</TableCell>
-              <TableCell align="right">原價</TableCell>
-              <TableCell align="right">售價</TableCell>
-              <TableCell>狀態</TableCell>
-              <TableCell>編輯</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>分類</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>品名</TableCell>
+              <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                原價
+              </TableCell>
+              <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                售價
+              </TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>狀態</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>編輯</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>

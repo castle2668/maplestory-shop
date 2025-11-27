@@ -143,10 +143,14 @@ const Cart = () => {
                 <Table>
                   <TableHead>
                     <TableRow>
-                      <TableCell></TableCell>
-                      <TableCell>商品名稱</TableCell>
-                      <TableCell>數量</TableCell>
-                      <TableCell align="right">小計</TableCell>
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}></TableCell>
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                        商品名稱
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}>數量</TableCell>
+                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                        小計
+                      </TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>

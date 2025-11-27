@@ -59,6 +59,8 @@ export const apiRemoveCart = (id: string) =>
 export const apiAddCart = (json: {
   data: { product_id: string; qty: number }
 }) => apiRequest.post('/api/cart', json)
+export const apiUpdateCartQty = (id: string, qty: number) =>
+  apiRequest.put(`/api/cart/${id}`, { qty })
 // 前台 Coupon
 export const apiAddCoupon = (json: { data: { code: string } }) =>
   apiRequest.post('/api/coupon', json)

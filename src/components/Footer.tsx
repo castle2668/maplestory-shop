@@ -40,6 +40,7 @@ const Footer = () => {
             width={70}
             height={70}
             style={{ objectFit: 'contain' }}
+            unoptimized
           />
         </Box>
         <Box
@@ -56,6 +57,7 @@ const Footer = () => {
             width={70}
             height={70}
             style={{ objectFit: 'contain' }}
+            unoptimized
           />
         </Box>
         <Box

@@ -153,9 +153,11 @@ const CustomerCheckout = () => {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>商品名稱</TableCell>
-                  <TableCell>數量</TableCell>
-                  <TableCell align="right">單價</TableCell>
+                  <TableCell sx={{ whiteSpace: 'nowrap' }}>商品名稱</TableCell>
+                  <TableCell sx={{ whiteSpace: 'nowrap' }}>數量</TableCell>
+                  <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                    單價
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>

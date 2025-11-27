@@ -16,6 +16,73 @@ import {
 
 import { db } from './config'
 
+/**
+ * 將各種日期格式轉換為 Firestore Timestamp
+ * 支援：ISO 字串、Unix timestamp (秒/毫秒)、Date 物件
+ */
+export const toFirestoreTimestamp = (date: any): Timestamp | null => {
+  if (!date) return null
+  // 如果已經是 Firestore Timestamp，直接返回
+  if (date.seconds !== undefined && date.nanoseconds !== undefined) {
+    return date
+  }
+  // 如果是 ISO 字串
+  if (typeof date === 'string') {
+    return Timestamp.fromDate(new Date(date))
+  }
+  // 如果是數字（Unix timestamp）
+  if (typeof date === 'number') {
+    // 判斷是秒還是毫秒：如果小於 1e12，假設是秒
+    const milliseconds = date < 1e12 ? date * 1000 : date
+    return Timestamp.fromDate(new Date(milliseconds))
+  }
+  // 如果是 Date 物件
+  if (date instanceof Date) {
+    return Timestamp.fromDate(date)
+  }
+  return null
+}
+
+/**
+ * 將 Firestore Timestamp 轉換為 ISO 8601 字串 (UTC, 結尾有 Z)
+ */
+const convertTimestamp = (timestamp: any): string | null => {
+  if (!timestamp) return null
+  // 如果是 Firestore Timestamp 物件
+  if (timestamp.seconds !== undefined) {
+    // 轉換為 ISO 8601 字串 (UTC)
+    return new Date(timestamp.seconds * 1000).toISOString()
+  }
+  // 如果已經是數字（Unix timestamp 秒）
+  if (typeof timestamp === 'number') {
+    return new Date(timestamp * 1000).toISOString()
+  }
+  // 如果已經是 ISO 字串，直接返回
+  if (typeof timestamp === 'string') {
+    return timestamp
+  }
+  return null
+}
+
+/**
+ * 轉換文件中的 Timestamp 欄位為 ISO 8601 字串 (UTC)
+ */
+const convertDocumentTimestamps = (doc: any): any => {
+  const converted = { ...doc }
+  // 轉換常見的 timestamp 欄位
+  const timestampFields = ['createdAt', 'updatedAt', 'paidAt']
+  timestampFields.forEach(field => {
+    if (converted[field]) {
+      converted[field] = convertTimestamp(converted[field])
+    }
+  })
+  // 特別處理 due_date：可能是 Firestore Timestamp 或 Unix timestamp (秒)
+  if (converted.due_date) {
+    converted.due_date = convertTimestamp(converted.due_date)
+  }
+  return converted
+}
+
 // 分頁輔助函數
 export interface PaginationOptions {
   page: number
@@ -41,10 +108,9 @@ export const getAllDocuments = async <T>(
   collectionName: string
 ): Promise<T[]> => {
   const snapshot = await getDocs(collection(db, collectionName))
-  return snapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data(),
-  })) as T[]
+  return snapshot.docs.map(doc =>
+    convertDocumentTimestamps({ id: doc.id, ...doc.data() })
+  ) as T[]
 }
 
 /**
@@ -57,7 +123,10 @@ export const getDocument = async <T>(
   const docRef = doc(db, collectionName, docId)
   const docSnap = await getDoc(docRef)
   if (docSnap.exists()) {
-    return { id: docSnap.id, ...docSnap.data() } as T
+    return convertDocumentTimestamps({
+      id: docSnap.id,
+      ...docSnap.data(),
+    }) as T
   }
   return null
 }
@@ -156,10 +225,9 @@ export const getPaginatedDocuments = async <T>(
   const allDocs = snapshot.docs
   const pageDocs = allDocs.slice(skip, skip + pageSize)
 
-  const data = pageDocs.map(doc => ({
-    id: doc.id,
-    ...doc.data(),
-  })) as T[]
+  const data = pageDocs.map(doc =>
+    convertDocumentTimestamps({ id: doc.id, ...doc.data() })
+  ) as T[]
 
   return {
     data,
@@ -186,8 +254,7 @@ export const queryDocuments = async <T>(
   })
 
   const snapshot = await getDocs(q)
-  return snapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data(),
-  })) as T[]
+  return snapshot.docs.map(doc =>
+    convertDocumentTimestamps({ id: doc.id, ...doc.data() })
+  ) as T[]
 }

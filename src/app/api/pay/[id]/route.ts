@@ -1,3 +1,4 @@
+import { Timestamp } from 'firebase/firestore'
 import { NextRequest, NextResponse } from 'next/server'
 
 import { updateDocument } from '@/lib/firebase/firestore'
@@ -14,7 +15,7 @@ export async function POST(
     await updateDocument(COLLECTION_NAME, resolvedParams.id, {
       is_paid: true,
       status: 'paid',
-      paidAt: new Date().toISOString(),
+      paidAt: Timestamp.now(),
     })
 
     return NextResponse.json({

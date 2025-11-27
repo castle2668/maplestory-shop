@@ -46,11 +46,14 @@ export async function POST(request: NextRequest) {
     const now = Date.now() // 毫秒級 UTC timestamp
 
     if (coupon.due_date) {
-      // 處理 Firestore Timestamp 或 Unix timestamp
+      // 處理各種日期格式：Firestore Timestamp、ISO 字串、Unix timestamp
       let dueDateTimestamp: number
       if (coupon.due_date.seconds !== undefined) {
         // Firestore Timestamp 物件
         dueDateTimestamp = coupon.due_date.seconds * 1000
+      } else if (typeof coupon.due_date === 'string') {
+        // ISO 字串（經過 convertDocumentTimestamps 轉換）
+        dueDateTimestamp = new Date(coupon.due_date).getTime()
       } else if (typeof coupon.due_date === 'number') {
         // Unix timestamp (秒) 或 (毫秒)
         // 判斷是秒還是毫秒：如果小於 1e12，假設是秒

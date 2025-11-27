@@ -1,6 +1,6 @@
 {
   "name": "maplestory-shop",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": "Sean Huang<castle2668@gmail.com>",
   "scripts": {
     "dev": "next dev",
@@ -31,16 +31,17 @@
     "@mui/material-nextjs": "^7.3.5",
     "@mui/system": "^7.3.5",
     "axios": "^1.13.2",
+    "dayjs": "^1.11.19",
     "firebase": "^12.6.0",
     "firebase-admin": "^13.6.0",
-    "next": "^16.0.4",
+    "next": "^16.0.5",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "swiper": "^12.0.3"
   },
   "devDependencies": {
     "@commitlint/config-conventional": "^20.0.0",
-    "@eslint/compat": "^1.4.1",
+    "@eslint/compat": "^2.0.0",
     "@eslint/js": "^9.39.1",
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.7",
@@ -50,7 +51,7 @@
     "commitlint": "^20.1.0",
     "dotenv": "^17.2.3",
     "eslint": "^9.39.1",
-    "eslint-config-next": "^16.0.4",
+    "eslint-config-next": "^16.0.5",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",
     "eslint-plugin-react": "^7.37.5",
