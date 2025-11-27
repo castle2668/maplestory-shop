@@ -10,7 +10,13 @@ import {
   useReducer,
 } from 'react'
 
-import { apiAddCart, apiAddCoupon, apiGetCart, apiRemoveCart } from '@/lib/api'
+import {
+  apiAddCart,
+  apiAddCoupon,
+  apiGetCart,
+  apiRemoveCart,
+  apiUpdateCartQty,
+} from '@/lib/api'
 
 interface CartItem {
   id: string
@@ -230,14 +236,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
     }
     try {
       updateLoading(true)
-      const cart = {
-        data: {
-          product_id: pid,
-          qty: newQty,
-        },
-      }
-      await apiAddCart(cart)
-      const response = await apiRemoveCart(cid)
+      const response = await apiUpdateCartQty(pid, newQty)
       if (response.data.success) {
         updateMessage('產品數量已更新', 'success')
         await getCart()
@@ -261,14 +260,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
     }
     try {
       updateLoading(true)
-      const cart = {
-        data: {
-          product_id: pid,
-          qty: newQty,
-        },
-      }
-      await apiAddCart(cart)
-      const response = await apiRemoveCart(cid)
+      const response = await apiUpdateCartQty(pid, newQty)
       if (response.data.success) {
         updateMessage('產品數量已更新', 'success')
         await getCart()
