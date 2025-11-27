@@ -1,5 +1,3 @@
-'use client'
-
 import { AuthProvider } from '@/contexts/AuthContext'
 import GlobalProvider from '@/contexts/GlobalContext'
 import ProductsProvider from '@/contexts/ProductsContext'

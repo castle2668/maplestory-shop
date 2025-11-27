@@ -12,7 +12,7 @@ interface MuiProviderProps {
 
 const MuiProvider = ({ children }: MuiProviderProps) => {
   return (
-    <AppRouterCacheProvider options={{ enableCssLayer: true }}>
+    <AppRouterCacheProvider>
       <ThemeProvider defaultMode="light" theme={theme}>
         <CssBaseline />
         {children}

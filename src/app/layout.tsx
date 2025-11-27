@@ -29,8 +29,8 @@ const RootLayout = (props: RootLayoutProps) => {
   const { children } = props
 
   return (
-    <html lang="zh-TW">
-      <body className={roboto.className}>
+    <html lang="zh-TW" className={roboto.variable}>
+      <body>
         <AppProvider>
           <MuiProvider>
             {children}
