@@ -2,7 +2,6 @@
 
 [![CodeQL](https://github.com/sealman234/maplestory-shop/actions/workflows/github-code-scanning/codeql/badge.svg?branch=master)](https://github.com/sealman234/maplestory-shop/actions/workflows/github-code-scanning/codeql)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=castle2668_maplestory-shop&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=castle2668_maplestory-shop)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=castle2668_maplestory-shop&metric=coverage)](https://sonarcloud.io/summary/new_code?id=castle2668_maplestory-shop)
 [![Bugs](https://sonarcloud.io/api/project_badges/measure?project=castle2668_maplestory-shop&metric=bugs)](https://sonarcloud.io/summary/new_code?id=castle2668_maplestory-shop)
 [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=castle2668_maplestory-shop&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=castle2668_maplestory-shop)
 
