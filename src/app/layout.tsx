@@ -3,7 +3,9 @@ import './globals.css'
 import type { Metadata } from 'next'
 import { Roboto } from 'next/font/google'
 
-import AppProviders from '@/providers/AppProviders'
+import LoadingOverlay from '@/components/shared/LoadingOverlay'
+import AppProvider from '@/providers/AppProvider'
+import MuiProvider from '@/providers/MuiProvider'
 
 const roboto = Roboto({
   weight: ['300', '400', '500', '700'],
@@ -29,7 +31,12 @@ const RootLayout = (props: RootLayoutProps) => {
   return (
     <html lang="zh-TW">
       <body className={roboto.className}>
-        <AppProviders>{children}</AppProviders>
+        <AppProvider>
+          <MuiProvider>
+            {children}
+            <LoadingOverlay />
+          </MuiProvider>
+        </AppProvider>
       </body>
     </html>
   )
