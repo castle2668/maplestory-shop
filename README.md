@@ -1,8 +1,10 @@
 # 楓之谷商城 (MapleStory Shop)
 
-[![pages-build-deployment](https://github.com/sealman234/maplestory-shop/actions/workflows/pages/pages-build-deployment/badge.svg?branch=gh-pages)](https://github.com/sealman234/maplestory-shop/actions/workflows/pages/pages-build-deployment)
 [![CodeQL](https://github.com/sealman234/maplestory-shop/actions/workflows/github-code-scanning/codeql/badge.svg?branch=master)](https://github.com/sealman234/maplestory-shop/actions/workflows/github-code-scanning/codeql)
-[![Known Vulnerabilities](https://snyk.io/test/github/sealman234/maplestory-shop/badge.svg)](https://snyk.io/test/github/sealman234/maplestory-shop)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=castle2668_maplestory-shop&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=castle2668_maplestory-shop)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=castle2668_maplestory-shop&metric=coverage)](https://sonarcloud.io/summary/new_code?id=castle2668_maplestory-shop)
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=castle2668_maplestory-shop&metric=bugs)](https://sonarcloud.io/summary/new_code?id=castle2668_maplestory-shop)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=castle2668_maplestory-shop&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=castle2668_maplestory-shop)
 
 歡迎來到楓之谷商城，這是我的電商網站作品，從 Vue.js 遷移到 Next.js + React，裡面充滿著我對前端開發與 MapleStory 的熱愛 🍁
 
@@ -143,75 +145,12 @@
 - 網站網址：<https://maplestory-shop.vercel.app/>
 - 網站狀態：開發中（已遷移到 Next.js + React）
 
-## :rocket: Getting Started | 快速開始
-
-### 環境需求
-
-- Node.js 18+
-- npm 或 yarn
-
-### SonarCloud 設定
-
-專案已整合 SonarCloud 進行程式碼品質分析。設定步驟：
-
-1. 前往 [SonarCloud](https://sonarcloud.io/) 並使用 GitHub 帳號登入
-2. 建立新的專案，選擇 GitHub 組織 `castle2668` 和專案 `maplestory-shop`
-3. 在 SonarCloud 專案設定中取得 `SONAR_TOKEN`
-4. 在 GitHub 專案的 Settings > Secrets and variables > Actions 中新增 Secret：
-   - Name: `SONAR_TOKEN`
-   - Value: 從 SonarCloud 取得的 token
-5. 更新 `sonar-project.properties` 中的 `sonar.projectKey` 和 `sonar.organization`（如果需要）
-
-完成設定後，每次 push 或建立 PR 時會自動執行程式碼品質掃描。
-
-### 安裝步驟
-
-1. 複製專案
-
-```bash
-git clone https://github.com/sealman234/maplestory-shop.git
-cd maplestory-shop
-```
-
-2. 安裝依賴
-
-```bash
-npm install
-```
-
-3. 設定環境變數
-
-創建 `.env.local` 檔案：
-
-```env
-NEXT_PUBLIC_APIPATH=
-NEXT_PUBLIC_CUSTOMPATH=
-```
-
-4. 啟動開發伺服器
-
-```bash
-npm run dev
-```
-
-5. 開啟瀏覽器訪問 <http://localhost:3000>
-
-### 可用指令
-
-- `npm run dev` - 啟動開發伺服器
-- `npm run build` - 建置生產版本
-- `npm run start` - 啟動生產伺服器
-- `npm run lint` - 執行 ESLint 檢查
-- `npm run typecheck` - 執行 TypeScript 型別檢查
-- `npm run format` - 格式化程式碼
-
 ## :hamburger: About Author | 關於作者
 
 - 暱稱：Sean Huang
 - 描述：你不需要很厲害才能開始，但你需要開始才會很厲害
 - 狀態：前端菜鳥一枚
 - 專業：前端開發與資訊管理
-<!-- - 網站：[海豹人的第一個家](https://www.sealman.dev/) -->
 - 信箱：[castle2668@gmail.com](mailto:castle2668@gmail.com)
 
 ## :paperclip: Statement | 聲明
