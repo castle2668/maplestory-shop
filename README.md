@@ -150,6 +150,20 @@
 - Node.js 18+
 - npm 或 yarn
 
+### SonarCloud 設定
+
+專案已整合 SonarCloud 進行程式碼品質分析。設定步驟：
+
+1. 前往 [SonarCloud](https://sonarcloud.io/) 並使用 GitHub 帳號登入
+2. 建立新的專案，選擇 GitHub 組織 `castle2668` 和專案 `maplestory-shop`
+3. 在 SonarCloud 專案設定中取得 `SONAR_TOKEN`
+4. 在 GitHub 專案的 Settings > Secrets and variables > Actions 中新增 Secret：
+   - Name: `SONAR_TOKEN`
+   - Value: 從 SonarCloud 取得的 token
+5. 更新 `sonar-project.properties` 中的 `sonar.projectKey` 和 `sonar.organization`（如果需要）
+
+完成設定後，每次 push 或建立 PR 時會自動執行程式碼品質掃描。
+
 ### 安裝步驟
 
 1. 複製專案
