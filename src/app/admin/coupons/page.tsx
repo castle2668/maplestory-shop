@@ -127,12 +127,12 @@ export default function AdminCoupons() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>標題</TableCell>
-              <TableCell>優惠碼</TableCell>
-              <TableCell>折扣</TableCell>
-              <TableCell>到期日</TableCell>
-              <TableCell>狀態</TableCell>
-              <TableCell>編輯</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>標題</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>優惠碼</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>折扣</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>到期日</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>狀態</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>編輯</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>

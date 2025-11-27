@@ -58,12 +58,14 @@ export default function AdminOrders() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>訂單編號</TableCell>
-              <TableCell>購買人</TableCell>
-              <TableCell>購買品項</TableCell>
-              <TableCell align="right">訂單金額</TableCell>
-              <TableCell>付款狀態</TableCell>
-              <TableCell>建立時間</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>訂單編號</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>購買人</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>購買品項</TableCell>
+              <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                訂單金額
+              </TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>付款狀態</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>建立時間</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
