@@ -120,6 +120,7 @@ const Cart = () => {
               height={88}
               style={{ objectFit: 'contain' }}
               loading="eager"
+              unoptimized
             />
           </Badge>
         ) : (
@@ -130,6 +131,7 @@ const Cart = () => {
             height={88}
             style={{ objectFit: 'contain' }}
             loading="eager"
+            unoptimized
           />
         )}
       </Fab>

@@ -2,7 +2,8 @@
 node_modules
 /dist
 
-# local env files
+# 環境變數檔案
+.env
 .env.local
 .env.*.local
 
