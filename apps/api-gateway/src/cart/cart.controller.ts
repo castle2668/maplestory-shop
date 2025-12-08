@@ -1,18 +1,22 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpException,
   HttpStatus,
   Inject,
   Logger,
+  Param,
   Post,
+  Put,
 } from '@nestjs/common'
 import { ClientProxy } from '@nestjs/microservices'
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
+import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger'
 import { catchError, firstValueFrom, timeout } from 'rxjs'
 
 import { AddToCartRequestDto } from './dto/add-to-cart.dto'
+import { UpdateCartItemRequestDto } from './dto/update-cart-item.dto'
 
 @ApiTags('cart')
 @Controller('cart')
@@ -206,6 +210,127 @@ export class CartController {
         {
           success: false,
           message: '加入購物車失敗',
+          error: error instanceof Error ? error.message : '未知錯誤',
+        },
+        HttpStatus.INTERNAL_SERVER_ERROR
+      )
+    }
+  }
+
+  @Put(':id')
+  @ApiOperation({
+    summary: '更新購物車商品數量',
+    description: '更新購物車中指定商品的數量',
+  })
+  @ApiParam({
+    name: 'id',
+    description: '產品 ID',
+    example: 'nGaukUI48F94H6l3pyBU',
+  })
+  @ApiResponse({
+    status: 200,
+    description: '成功更新商品數量',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true },
+        message: { type: 'string', example: '商品數量已更新' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 400,
+    description: '請求參數錯誤',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '請求參數錯誤' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: '購物車項目不存在',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '購物車項目不存在' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 500,
+    description: '伺服器錯誤',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '更新購物車失敗' },
+        error: { type: 'string', example: '服務連接失敗' },
+      },
+    },
+  })
+  async updateCartItem(
+    @Param('id') productId: string,
+    @Body() updateCartItemRequestDto: UpdateCartItemRequestDto
+  ) {
+    try {
+      // 使用固定的 guest user ID（前台購物車不需要認證）
+      const userId = 'guest'
+
+      // 構建 updateCartItemDto（shop-service 需要 product_id 和 qty）
+      const updateCartItemDto = {
+        product_id: productId,
+        qty: updateCartItemRequestDto.qty,
+      }
+
+      // 調用 shop-service 更新購物車項目
+      const result = await firstValueFrom(
+        this.shopService
+          .send('cart.update', { userId, productId, updateCartItemDto })
+          .pipe(
+            timeout(5000),
+            catchError(error => {
+              this.logger.error('Shop Service 調用失敗:', error)
+              throw new HttpException(
+                {
+                  success: false,
+                  message: '無法連接到 Shop Service',
+                  error: error.message || '服務連接失敗',
+                },
+                HttpStatus.INTERNAL_SERVER_ERROR
+              )
+            })
+          )
+      )
+
+      // 如果更新失敗（例如商品不存在），返回適當的錯誤訊息
+      if (!result.success) {
+        throw new HttpException(
+          {
+            success: false,
+            message: result.message || '更新購物車失敗',
+          },
+          HttpStatus.NOT_FOUND
+        )
+      }
+
+      // 返回符合 Firebase 版本格式的回應
+      return {
+        success: true,
+        message: '商品數量已更新',
+      }
+    } catch (error) {
+      this.logger.error('updateCartItem 錯誤:', error)
+      if (error instanceof HttpException) {
+        throw error
+      }
+      throw new HttpException(
+        {
+          success: false,
+          message: '更新購物車失敗',
           error: error instanceof Error ? error.message : '未知錯誤',
         },
         HttpStatus.INTERNAL_SERVER_ERROR
