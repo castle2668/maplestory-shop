@@ -1,13 +1,14 @@
 {
   "name": "maplestory-shop",
   "version": "2.1.0",
+  "private": true,
   "author": "Sean Huang<castle2668@gmail.com>",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "start": "turbo run start",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky"
@@ -21,31 +22,11 @@
       "prettier --write"
     ]
   },
-  "dependencies": {
-    "@emotion/cache": "^11.14.0",
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@fontsource/roboto": "^5.2.9",
-    "@mui/icons-material": "^7.3.6",
-    "@mui/material": "^7.3.6",
-    "@mui/material-nextjs": "^7.3.6",
-    "@mui/system": "^7.3.6",
-    "axios": "^1.13.2",
-    "dayjs": "^1.11.19",
-    "firebase": "^12.6.0",
-    "firebase-admin": "^13.6.0",
-    "next": "^16.0.7",
-    "react": "^19.2.1",
-    "react-dom": "^19.2.1",
-    "swiper": "^12.0.3"
-  },
   "devDependencies": {
     "@commitlint/config-conventional": "^20.0.0",
     "@eslint/compat": "^2.0.0",
     "@eslint/js": "^9.39.1",
     "@types/node": "^24.10.1",
-    "@types/react": "^19.2.7",
-    "@types/react-dom": "^19.2.3",
     "commitlint": "^20.1.0",
     "dotenv": "^17.2.3",
     "eslint": "^9.39.1",
@@ -58,8 +39,13 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "prettier": "^3.7.4",
-    "tsx": "^4.21.0",
+    "turbo": "^2.0.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.48.1"
-  }
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@8.9.0"
 }
