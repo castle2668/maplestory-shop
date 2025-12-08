@@ -1,6 +1,7 @@
 .DS_Store
 node_modules
-/dist
+dist/
+**/dist/
 
 # 環境變數檔案
 .env
