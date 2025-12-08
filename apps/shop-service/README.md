@@ -49,11 +49,11 @@ pnpm build
 pnpm start
 ```
 
-服務會在 TCP 模式下啟動，預設端口為 `3003`。
+服務會在 TCP 模式下啟動，預設端口為 `2671`。
 
 ## 環境變數
 
-- `SHOP_SERVICE_PORT`: Shop Service TCP 端口（預設: `3003`）
+- `SHOP_SERVICE_PORT`: Shop Service TCP 端口（預設: `2671`）
 
 ## Message Patterns
 

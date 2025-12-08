@@ -10,11 +10,17 @@ async function bootstrap() {
     AppModule,
     {
       transport: Transport.TCP,
+      options: {
+        host: 'localhost',
+        port: process.env.AUTH_SERVICE_PORT
+          ? parseInt(process.env.AUTH_SERVICE_PORT, 10)
+          : 2670,
+      },
     }
   )
   await app.listen()
   const configService = app.get(ConfigService)
-  const port = configService.get<number>('AUTH_SERVICE_PORT') || 3002
+  const port = configService.get<number>('AUTH_SERVICE_PORT') || 2670
   Logger.log(`🚀 Auth Service is listening on port ${port} (TCP)`)
 }
 bootstrap()

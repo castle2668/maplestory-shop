@@ -13,13 +13,13 @@ services:
         - NEXT_PUBLIC_FIREBASE_APP_ID=${NEXT_PUBLIC_FIREBASE_APP_ID}
         - FIREBASE_ADMIN_SERVICE_ACCOUNT=${FIREBASE_ADMIN_SERVICE_ACCOUNT}
     ports:
-      - "3000:3000"
+      - "2668:2668"
     # 執行時也讀取 .env
     env_file:
       - .env
     environment:
       - NODE_ENV=production
-      - PORT=3000
+      - PORT=2668
       - HOSTNAME=0.0.0.0
     restart: unless-stopped
     container_name: maplestory-shop

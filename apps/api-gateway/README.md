@@ -10,7 +10,9 @@ API 閘道器，使用 NestJS 作為 HTTP 服務，連接各個 microservices。
 
 ## 環境變數
 
-- `PORT`: 服務端口（預設: `3001`）
+- `PORT`: 服務端口（預設: `2669`）
+- `AUTH_SERVICE_PORT`: Auth Service TCP 端口（預設: `2670`）
+- `AUTH_SERVICE_HOST`: Auth Service 主機地址（預設: `localhost`）
 
 ## 啟動服務
 
@@ -28,7 +30,7 @@ pnpm build
 pnpm start
 ```
 
-服務會在 `http://localhost:3001` 啟動。
+服務會在 `http://localhost:2669` 啟動。
 
 ## API 端點
 

@@ -120,6 +120,7 @@ const Category = () => {
                     width={50}
                     height={50}
                     style={{ objectFit: 'contain' }}
+                    unoptimized
                   />
                   <Typography sx={{ ml: 2, fontWeight: 'bold' }}>
                     {cat.label}

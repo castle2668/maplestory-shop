@@ -53,31 +53,21 @@ ENV NODE_ENV=production
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
-# 複製 package.json 和 package-lock.json
-COPY package.json package-lock.json ./
-
-# 只安裝生產環境依賴（不包含 devDependencies）
-# 使用 --ignore-scripts 跳過 prepare 腳本（husky 等開發工具）
-RUN npm ci --only=production --ignore-scripts && \
-    npm cache clean --force
-
-# 從建置階段複製建置結果
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/next.config.js ./
-
-# 設定正確的檔案擁有者
-RUN chown -R nextjs:nodejs /app
+# 從建置階段複製 standalone 輸出
+# standalone 模式已包含所有必要的依賴，無需安裝 node_modules
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
 # 切換到非 root 使用者
 USER nextjs
 
-# 暴露端口（Next.js 預設使用 3000）
-EXPOSE 3000
+# 暴露端口（Next.js 預設使用 2668）
+EXPOSE 2668
 
 # 設定環境變數
-ENV PORT=3000
+ENV PORT=2668
 ENV HOSTNAME="0.0.0.0"
 
-# 啟動 Next.js 應用程式
-CMD ["npm", "start"]
+# 啟動 Next.js 應用程式（使用 standalone 模式中的 node server.js）
+CMD ["node", "server.js"]

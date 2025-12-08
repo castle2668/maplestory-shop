@@ -10,6 +10,7 @@
 
 ## 環境變數
 
+- `AUTH_SERVICE_PORT`: Auth Service TCP 端口（預設: `2670`）
 - `JWT_SECRET`: JWT 密鑰（預設: `your-secret-key`）
 - `JWT_EXPIRES_IN`: JWT 過期時間（預設: `24h`）
 
@@ -29,7 +30,7 @@ pnpm build
 pnpm start
 ```
 
-服務會在 `localhost:3002` 啟動（TCP）。
+服務會在 `localhost:2670` 啟動（TCP）。
 
 ## 測試帳號
 

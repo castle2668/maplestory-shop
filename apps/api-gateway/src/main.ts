@@ -42,7 +42,7 @@ async function bootstrap() {
 
   // 從 ConfigService 取得配置
   const configService = app.get(ConfigService)
-  const port = configService.get<number>('PORT') || 3001
+  const port = configService.get<number>('PORT') || 2669
 
   await app.listen(port)
   Logger.log(`🚀 API Gateway is running on: http://localhost:${port}`)

@@ -14,13 +14,13 @@ async function bootstrap() {
         host: 'localhost',
         port: process.env.SHOP_SERVICE_PORT
           ? parseInt(process.env.SHOP_SERVICE_PORT, 10)
-          : 3003,
+          : 2671,
       },
     }
   )
   await app.listen()
   const configService = app.get(ConfigService)
-  const port = configService.get<number>('SHOP_SERVICE_PORT') || 3003
+  const port = configService.get<number>('SHOP_SERVICE_PORT') || 2671
   Logger.log(`🚀 Shop Service is listening on port ${port} (TCP)`)
 }
 bootstrap()

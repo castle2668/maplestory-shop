@@ -17,7 +17,7 @@ import { AuthController } from './auth/auth.controller'
           transport: Transport.TCP,
           options: {
             host: configService.get<string>('AUTH_SERVICE_HOST') || 'localhost',
-            port: configService.get<number>('AUTH_SERVICE_PORT') || 3002,
+            port: configService.get<number>('AUTH_SERVICE_PORT') || 2670,
           },
         }),
         inject: [ConfigService],

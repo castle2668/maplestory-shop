@@ -322,6 +322,7 @@ const Cart = () => {
                 width={150}
                 height={150}
                 style={{ marginBottom: '1rem' }}
+                unoptimized
               />
               <Typography variant="h5" color="text.secondary">
                 購物車空空的哦！
