@@ -1,31 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { getPaginatedDocuments } from '@/lib/firebase/firestore'
-
-const COLLECTION_NAME = 'products'
+// API Gateway URL（用於代理請求）
+const API_GATEWAY_URL = process.env.API_GATEWAY_URL || 'http://localhost:2669'
 
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams
-    const page = parseInt(searchParams.get('page') || '1', 10)
+    const page = searchParams.get('page') || '1'
+    const pageSize = searchParams.get('pageSize') || '10'
 
-    const result = await getPaginatedDocuments(COLLECTION_NAME, {
-      page,
-      pageSize: 10,
-      orderByField: 'createdAt',
-      orderByDirection: 'desc',
+    // 代理請求到 API Gateway
+    const url = new URL(`${API_GATEWAY_URL}/api/products`)
+    url.searchParams.set('page', page)
+    url.searchParams.set('pageSize', pageSize)
+
+    const response = await fetch(url.toString(), {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
     })
 
-    // 只回傳啟用的產品
-    const enabledProducts = result.data.filter(
-      (product: any) => product.is_enabled
-    )
+    if (!response.ok) {
+      throw new Error(`API Gateway 回應錯誤: ${response.status}`)
+    }
 
-    return NextResponse.json({
-      success: true,
-      products: enabledProducts,
-      pagination: result.pagination,
-    })
+    const data = await response.json()
+    return NextResponse.json(data)
   } catch (error: any) {
     console.error('Get products error:', error)
     return NextResponse.json(

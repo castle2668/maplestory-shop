@@ -2,7 +2,7 @@ import axios from 'axios'
 
 import { auth } from '@/lib/firebase/config'
 
-// 使用本地 API 路由（連接 Firebase）
+// 使用本地 API 路由（連接 Firebase 或作為 API Gateway 的代理）
 // 空字串表示使用相對路徑，在伺服器端會使用內部路由，在客戶端會使用當前域名
 const baseURL = ''
 
@@ -64,12 +64,12 @@ export const apiUpdateCartQty = (id: string, qty: number) =>
 // 前台 Coupon
 export const apiAddCoupon = (json: { data: { code: string } }) =>
   apiRequest.post('/api/coupon', json)
-// 前台 Product
+// 前台 Product（通過 Next.js API routes 代理到 API Gateway）
 export const apiGetAllProducts = () => apiRequest.get('/api/products/all')
 export const apiGetPageProducts = (page: number) =>
   apiRequest.get(`/api/products?page=${page}`)
 export const apiGetProductDetail = (id: string) =>
-  apiRequest.get(`/api/product/${id}`)
+  apiRequest.get(`/api/products/${id}`)
 // 前台 Order
 export const apiCreateOrder = (json: any) => apiRequest.post('/api/order', json)
 export const apiGetOrder = (id: string) => apiRequest.get(`/api/order/${id}`)

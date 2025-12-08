@@ -37,6 +37,26 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # 開發環境：pgAdmin 資料庫管理工具
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: maplestory-shop-pgadmin
+    profiles:
+      - dev
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "2673:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
   # 生產環境：前端應用
   app:
     build:
@@ -68,3 +88,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  pgadmin_data:

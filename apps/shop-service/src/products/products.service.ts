@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common'
+import { Injectable, NotFoundException, Optional } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { InjectRedis } from '@nestjs-modules/ioredis'
 import { Redis } from 'ioredis'
@@ -15,8 +15,15 @@ export class ProductsService {
   constructor(
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
-    @InjectRedis() private readonly redis: Redis
-  ) {}
+    @Optional() @InjectRedis() private readonly redis?: Redis
+  ) {
+    console.log('ProductsService 實例化中...')
+    console.log(
+      'ProductRepository:',
+      this.productRepository ? '已注入' : '未注入'
+    )
+    console.log('Redis:', this.redis ? '已注入' : '未注入（可選）')
+  }
 
   /**
    * 取得商品列表（分頁）
@@ -29,14 +36,17 @@ export class ProductsService {
       order: { createdAt: 'DESC' },
     })
 
+    const totalPages = Math.ceil(total / pageSize)
+
     return {
       success: true,
       products,
       pagination: {
-        page,
-        pageSize,
-        total,
-        totalPages: Math.ceil(total / pageSize),
+        total_pages: totalPages,
+        current_page: page,
+        has_pre: page > 1,
+        has_next: page < totalPages,
+        category: '', // 前端期望的欄位，目前不支援分類篩選
       },
     }
   }
@@ -45,31 +55,53 @@ export class ProductsService {
    * 取得所有商品（不分頁）
    */
   async findAllProducts() {
-    // 嘗試從 Redis 快取取得
-    const cached = await this.redis.get(this.CACHE_KEY_ALL_PRODUCTS)
-    if (cached) {
+    try {
+      // 嘗試從 Redis 快取取得
+      if (this.redis) {
+        try {
+          const cached = await this.redis.get(this.CACHE_KEY_ALL_PRODUCTS)
+          if (cached) {
+            return {
+              success: true,
+              products: JSON.parse(cached),
+            }
+          }
+        } catch (redisError) {
+          // Redis 錯誤不中斷流程，繼續從資料庫取得
+          console.warn('Redis 快取讀取失敗，從資料庫取得:', redisError)
+        }
+      }
+
+      // 從資料庫取得
+      const products = await this.productRepository.find({
+        where: { is_enabled: 1 },
+        order: { createdAt: 'DESC' },
+      })
+
+      // 存入 Redis 快取（失敗不影響返回）
+      if (this.redis) {
+        try {
+          await this.redis.setex(
+            this.CACHE_KEY_ALL_PRODUCTS,
+            this.CACHE_TTL,
+            JSON.stringify(products)
+          )
+        } catch (redisError) {
+          console.warn('Redis 快取寫入失敗:', redisError)
+        }
+      }
+
       return {
         success: true,
-        products: JSON.parse(cached),
+        products: products || [],
       }
-    }
-
-    // 從資料庫取得
-    const products = await this.productRepository.find({
-      where: { is_enabled: 1 },
-      order: { createdAt: 'DESC' },
-    })
-
-    // 存入 Redis 快取
-    await this.redis.setex(
-      this.CACHE_KEY_ALL_PRODUCTS,
-      this.CACHE_TTL,
-      JSON.stringify(products)
-    )
-
-    return {
-      success: true,
-      products,
+    } catch (error) {
+      console.error('findAllProducts 錯誤:', error)
+      return {
+        success: false,
+        products: [],
+        message: error instanceof Error ? error.message : '取得產品列表失敗',
+      }
     }
   }
 
@@ -173,6 +205,13 @@ export class ProductsService {
    * 清除快取
    */
   private async clearCache() {
-    await this.redis.del(this.CACHE_KEY_ALL_PRODUCTS)
+    if (!this.redis) {
+      return
+    }
+    try {
+      await this.redis.del(this.CACHE_KEY_ALL_PRODUCTS)
+    } catch (error) {
+      console.warn('清除 Redis 快取失敗:', error)
+    }
   }
 }

@@ -1,22 +1,24 @@
 import { NextResponse } from 'next/server'
 
-import { getAllDocuments } from '@/lib/firebase/firestore'
-
-const COLLECTION_NAME = 'products'
+// API Gateway URL（用於代理請求）
+const API_GATEWAY_URL = process.env.API_GATEWAY_URL || 'http://localhost:2669'
 
 export async function GET() {
   try {
-    const products = await getAllDocuments(COLLECTION_NAME)
-
-    // 只回傳啟用的產品
-    const enabledProducts = products.filter(
-      (product: any) => product.is_enabled
-    )
-
-    return NextResponse.json({
-      success: true,
-      products: enabledProducts,
+    // 代理請求到 API Gateway
+    const response = await fetch(`${API_GATEWAY_URL}/api/products/all`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
     })
+
+    if (!response.ok) {
+      throw new Error(`API Gateway 回應錯誤: ${response.status}`)
+    }
+
+    const data = await response.json()
+    return NextResponse.json(data)
   } catch (error: any) {
     console.error('Get all products error:', error)
     return NextResponse.json(
