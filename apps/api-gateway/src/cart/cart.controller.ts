@@ -337,4 +337,103 @@ export class CartController {
       )
     }
   }
+
+  @Delete(':id')
+  @ApiOperation({
+    summary: '刪除購物車商品',
+    description: '從購物車中移除指定商品',
+  })
+  @ApiParam({
+    name: 'id',
+    description: '產品 ID',
+    example: 'xQSTfhslr2YGcUyN8Yg7',
+  })
+  @ApiResponse({
+    status: 200,
+    description: '成功刪除商品',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true },
+        message: { type: 'string', example: '商品已從購物車移除' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: '購物車項目不存在',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '購物車項目不存在' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 500,
+    description: '伺服器錯誤',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '刪除購物車失敗' },
+        error: { type: 'string', example: '服務連接失敗' },
+      },
+    },
+  })
+  async deleteCartItem(@Param('id') productId: string) {
+    try {
+      // 使用固定的 guest user ID（前台購物車不需要認證）
+      const userId = 'guest'
+
+      // 調用 shop-service 刪除購物車項目
+      const result = await firstValueFrom(
+        this.shopService.send('cart.remove', { userId, productId }).pipe(
+          timeout(5000),
+          catchError(error => {
+            this.logger.error('Shop Service 調用失敗:', error)
+            throw new HttpException(
+              {
+                success: false,
+                message: '無法連接到 Shop Service',
+                error: error.message || '服務連接失敗',
+              },
+              HttpStatus.INTERNAL_SERVER_ERROR
+            )
+          })
+        )
+      )
+
+      // 如果刪除失敗（例如商品不存在），返回適當的錯誤訊息
+      if (!result.success) {
+        throw new HttpException(
+          {
+            success: false,
+            message: result.message || '購物車項目不存在',
+          },
+          HttpStatus.NOT_FOUND
+        )
+      }
+
+      // 返回符合 Firebase 版本格式的回應
+      return {
+        success: true,
+        message: '商品已從購物車移除',
+      }
+    } catch (error) {
+      this.logger.error('deleteCartItem 錯誤:', error)
+      if (error instanceof HttpException) {
+        throw error
+      }
+      throw new HttpException(
+        {
+          success: false,
+          message: '刪除購物車失敗',
+          error: error instanceof Error ? error.message : '未知錯誤',
+        },
+        HttpStatus.INTERNAL_SERVER_ERROR
+      )
+    }
+  }
 }
