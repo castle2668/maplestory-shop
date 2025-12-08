@@ -1,14 +1,18 @@
 import {
+  Body,
   Controller,
   Get,
   HttpException,
   HttpStatus,
   Inject,
   Logger,
+  Post,
 } from '@nestjs/common'
 import { ClientProxy } from '@nestjs/microservices'
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 import { catchError, firstValueFrom, timeout } from 'rxjs'
+
+import { AddToCartRequestDto } from './dto/add-to-cart.dto'
 
 @ApiTags('cart')
 @Controller('cart')
@@ -117,6 +121,91 @@ export class CartController {
         {
           success: false,
           message: '取得購物車失敗',
+          error: error instanceof Error ? error.message : '未知錯誤',
+        },
+        HttpStatus.INTERNAL_SERVER_ERROR
+      )
+    }
+  }
+
+  @Post()
+  @ApiOperation({
+    summary: '加入購物車',
+    description: '將商品加入購物車，如果商品已存在則增加數量',
+  })
+  @ApiResponse({
+    status: 200,
+    description: '成功加入購物車',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true },
+        message: { type: 'string', example: '商品已加入購物車' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 400,
+    description: '請求參數錯誤',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '請求參數錯誤' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 500,
+    description: '伺服器錯誤',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '加入購物車失敗' },
+        error: { type: 'string', example: '服務連接失敗' },
+      },
+    },
+  })
+  async addToCart(@Body() addToCartRequestDto: AddToCartRequestDto) {
+    try {
+      // 使用固定的 guest user ID（前台購物車不需要認證）
+      const userId = 'guest'
+
+      // 提取購物車項目資料
+      const addToCartDto = {
+        product_id: addToCartRequestDto.data.product_id,
+        qty: addToCartRequestDto.data.qty || 1,
+      }
+
+      // 調用 shop-service 加入購物車
+      const result = await firstValueFrom(
+        this.shopService.send('cart.add', { userId, addToCartDto }).pipe(
+          timeout(5000),
+          catchError(error => {
+            this.logger.error('Shop Service 調用失敗:', error)
+            throw new HttpException(
+              {
+                success: false,
+                message: '無法連接到 Shop Service',
+                error: error.message || '服務連接失敗',
+              },
+              HttpStatus.INTERNAL_SERVER_ERROR
+            )
+          })
+        )
+      )
+
+      return result
+    } catch (error) {
+      this.logger.error('addToCart 錯誤:', error)
+      if (error instanceof HttpException) {
+        throw error
+      }
+      throw new HttpException(
+        {
+          success: false,
+          message: '加入購物車失敗',
           error: error instanceof Error ? error.message : '未知錯誤',
         },
         HttpStatus.INTERNAL_SERVER_ERROR
