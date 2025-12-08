@@ -51,6 +51,7 @@ async function bootstrap() {
     .setVersion('2.1.0')
     .addTag('products', '商品相關 API')
     .addTag('auth', '認證相關 API')
+    .addTag('cart', '購物車相關 API')
     .build()
   const document = SwaggerModule.createDocument(app, config)
   SwaggerModule.setup('api/docs', app, document, {

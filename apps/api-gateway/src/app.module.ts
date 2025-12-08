@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config'
 import { ClientsModule, Transport } from '@nestjs/microservices'
 
 import { AuthController } from './auth/auth.controller'
+import { CartController } from './cart/cart.controller'
 import { ProductsController } from './products/products.controller'
 
 @Module({
@@ -36,6 +37,6 @@ import { ProductsController } from './products/products.controller'
       },
     ]),
   ],
-  controllers: [AuthController, ProductsController],
+  controllers: [AuthController, ProductsController, CartController],
 })
 export class AppModule {}

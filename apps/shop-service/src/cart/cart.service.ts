@@ -1,11 +1,14 @@
-import { Injectable } from '@nestjs/common'
+import { Injectable, NotFoundException } from '@nestjs/common'
 
+import { ProductsService } from '../products/products.service'
 import { AddToCartDto, UpdateCartItemDto } from './dto/cart.dto'
 
 @Injectable()
 export class CartService {
   // 暫時使用記憶體中的購物車資料，之後可以改為資料庫
   private carts: Map<string, any> = new Map()
+
+  constructor(private readonly productsService: ProductsService) {}
 
   /**
    * 取得購物車
@@ -17,8 +20,52 @@ export class CartService {
       coupon: null,
     }
 
+    // 取得每個購物車項目的完整產品資訊
+    const cartsWithProducts = await Promise.all(
+      cart.products.map(async (item: any) => {
+        try {
+          // 取得產品資訊
+          const productResult = await this.productsService.findOne(
+            item.product_id
+          )
+          const product = productResult.product
+
+          // 計算該項目的最終總價
+          const price = parseInt(product.price, 10)
+          const qty = item.qty || 1
+          const final_total = price * qty
+
+          // 返回符合 Firebase 版本格式的購物車項目
+          return {
+            id: item.product_id, // 使用 product_id 作為 id
+            product_id: item.product_id,
+            qty,
+            final_total,
+            product: {
+              id: product.id,
+              title: product.title,
+              imageUrl: product.imageUrl || '',
+              price: parseInt(product.price, 10),
+              origin_price: product.origin_price || null,
+              category: product.category || '',
+            },
+          }
+        } catch (error) {
+          // 如果產品不存在，跳過該項目
+          console.warn(
+            `產品 ${item.product_id} 不存在，已從購物車中移除`,
+            error
+          )
+          return null
+        }
+      })
+    )
+
+    // 過濾掉不存在的產品
+    const validCarts = cartsWithProducts.filter(item => item !== null)
+
     // 計算總金額
-    const total = cart.products.reduce((sum: number, item: any) => {
+    const total = validCarts.reduce((sum: number, item: any) => {
       return sum + (item.final_total || 0)
     }, 0)
 
@@ -32,7 +79,7 @@ export class CartService {
     return {
       success: true,
       data: {
-        carts: cart.products,
+        carts: validCarts,
         total,
         final_total,
         coupon: cart.coupon,
