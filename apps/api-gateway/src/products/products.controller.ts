@@ -9,9 +9,16 @@ import {
   Query,
 } from '@nestjs/common'
 import { ClientProxy } from '@nestjs/microservices'
+import {
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger'
 import { catchError, firstValueFrom, timeout } from 'rxjs'
-import { of } from 'rxjs'
 
+@ApiTags('products')
 @Controller('products')
 export class ProductsController {
   private readonly logger = new Logger(ProductsController.name)
@@ -21,6 +28,36 @@ export class ProductsController {
   ) {}
 
   @Get('all')
+  @ApiOperation({
+    summary: '取得所有商品',
+    description: '取得所有啟用的商品列表（不分頁）',
+  })
+  @ApiResponse({
+    status: 200,
+    description: '成功取得商品列表',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true },
+        products: {
+          type: 'array',
+          items: { $ref: '#/components/schemas/ProductDto' },
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 500,
+    description: '伺服器錯誤',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '取得產品列表失敗' },
+        error: { type: 'string', example: '服務連接失敗' },
+      },
+    },
+  })
   async getAllProducts() {
     try {
       const result = await firstValueFrom(
@@ -57,6 +94,60 @@ export class ProductsController {
   }
 
   @Get()
+  @ApiOperation({
+    summary: '取得商品列表（分頁）',
+    description: '取得啟用的商品列表，支援分頁查詢',
+  })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    description: '頁碼（從 1 開始）',
+    example: 1,
+  })
+  @ApiQuery({
+    name: 'pageSize',
+    required: false,
+    type: Number,
+    description: '每頁顯示數量',
+    example: 10,
+  })
+  @ApiResponse({
+    status: 200,
+    description: '成功取得商品列表',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true },
+        products: {
+          type: 'array',
+          items: { $ref: '#/components/schemas/ProductDto' },
+        },
+        pagination: {
+          type: 'object',
+          properties: {
+            total_pages: { type: 'number', example: 4 },
+            current_page: { type: 'number', example: 1 },
+            has_pre: { type: 'boolean', example: false },
+            has_next: { type: 'boolean', example: true },
+            category: { type: 'string', example: '' },
+          },
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 500,
+    description: '伺服器錯誤',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '取得產品列表失敗' },
+        error: { type: 'string', example: '服務連接失敗' },
+      },
+    },
+  })
   async getProducts(
     @Query('page') page?: string,
     @Query('pageSize') pageSize?: string
@@ -103,6 +194,49 @@ export class ProductsController {
   }
 
   @Get(':id')
+  @ApiOperation({
+    summary: '取得單一商品詳情',
+    description: '根據商品 ID 取得商品詳細資訊',
+  })
+  @ApiParam({
+    name: 'id',
+    description: '商品 ID',
+    example: 'AKjdp3K93J54sx64ylEw',
+  })
+  @ApiResponse({
+    status: 200,
+    description: '成功取得商品詳情',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true },
+        product: { $ref: '#/components/schemas/ProductDto' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: '商品不存在',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '商品不存在' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 500,
+    description: '伺服器錯誤',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '取得產品失敗' },
+        error: { type: 'string', example: '服務連接失敗' },
+      },
+    },
+  })
   async getProduct(@Param('id') id: string) {
     try {
       const result = await firstValueFrom(

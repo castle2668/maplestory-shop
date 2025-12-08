@@ -17,9 +17,6 @@ export class ProductsController {
 
   @MessagePattern('products.findAllProducts')
   async findAllProducts(@Payload() _data?: unknown) {
-    console.log('findAllProducts 被調用')
-    console.log('this.productsService:', this.productsService)
-    console.log('this:', this)
     try {
       if (!this.productsService) {
         console.error('ProductsService is undefined in findAllProducts')

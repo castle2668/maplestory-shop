@@ -1,6 +1,7 @@
 import { Logger, ValidationPipe } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { NestFactory } from '@nestjs/core'
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 import { json, urlencoded } from 'express'
 
 import { AppModule } from './app.module'
@@ -43,12 +44,27 @@ async function bootstrap() {
   // 設置全局前綴
   app.setGlobalPrefix('api')
 
+  // 設置 Swagger 文檔
+  const config = new DocumentBuilder()
+    .setTitle('MapleStory Shop API')
+    .setDescription('楓之谷電子商務網站 API 文檔')
+    .setVersion('2.1.0')
+    .addTag('products', '商品相關 API')
+    .addTag('auth', '認證相關 API')
+    .build()
+  const document = SwaggerModule.createDocument(app, config)
+  SwaggerModule.setup('api/docs', app, document, {
+    customSiteTitle: 'MapleStory Shop API 文檔',
+    customCss: '.swagger-ui .topbar { display: none }',
+  })
+
   // 從 ConfigService 取得配置
   const configService = app.get(ConfigService)
   const port = configService.get<number>('PORT') || 2669
 
   await app.listen(port)
   Logger.log(`🚀 API Gateway is running on: http://localhost:${port}`)
+  Logger.log(`📚 Swagger 文檔: http://localhost:${port}/api/docs`)
 }
 
 bootstrap()
