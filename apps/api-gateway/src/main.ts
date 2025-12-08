@@ -40,6 +40,9 @@ async function bootstrap() {
   app.use(json())
   app.use(urlencoded({ extended: true }))
 
+  // 設置全局前綴
+  app.setGlobalPrefix('api')
+
   // 從 ConfigService 取得配置
   const configService = app.get(ConfigService)
   const port = configService.get<number>('PORT') || 2669

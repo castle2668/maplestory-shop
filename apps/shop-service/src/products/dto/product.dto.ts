@@ -12,16 +12,28 @@ export class CreateProductDto {
   @IsOptional()
   imageUrl?: string
 
-  @IsNumber()
-  price!: number
+  @IsString()
+  price!: string
 
-  @IsNumber()
+  @IsString()
   @IsOptional()
-  origin_price?: number
+  origin_price?: string
 
   @IsString()
   @IsOptional()
   description?: string
+
+  @IsString()
+  @IsOptional()
+  content?: string
+
+  @IsNumber()
+  @IsOptional()
+  num?: number
+
+  @IsString()
+  @IsOptional()
+  unit?: string
 
   @IsBoolean()
   @IsOptional()
@@ -41,17 +53,29 @@ export class UpdateProductDto {
   @IsOptional()
   imageUrl?: string
 
-  @IsNumber()
+  @IsString()
   @IsOptional()
-  price?: number
+  price?: string
 
-  @IsNumber()
+  @IsString()
   @IsOptional()
-  origin_price?: number
+  origin_price?: string
 
   @IsString()
   @IsOptional()
   description?: string
+
+  @IsString()
+  @IsOptional()
+  content?: string
+
+  @IsNumber()
+  @IsOptional()
+  num?: number
+
+  @IsString()
+  @IsOptional()
+  unit?: string
 
   @IsBoolean()
   @IsOptional()

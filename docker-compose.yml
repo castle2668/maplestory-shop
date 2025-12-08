@@ -1,4 +1,43 @@
 services:
+  # 開發環境：PostgreSQL 資料庫
+  postgres:
+    image: postgres:16-alpine
+    container_name: maplestory-shop-postgres
+    profiles:
+      - dev
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: maplestory_shop
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # 開發環境：Redis 快取
+  redis:
+    image: redis:7-alpine
+    container_name: maplestory-shop-redis
+    profiles:
+      - dev
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # 生產環境：前端應用
   app:
     build:
       context: .
@@ -12,6 +51,8 @@ services:
         - NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID}
         - NEXT_PUBLIC_FIREBASE_APP_ID=${NEXT_PUBLIC_FIREBASE_APP_ID}
         - FIREBASE_ADMIN_SERVICE_ACCOUNT=${FIREBASE_ADMIN_SERVICE_ACCOUNT}
+    profiles:
+      - prod
     ports:
       - "2668:2668"
     # 執行時也讀取 .env
@@ -23,3 +64,7 @@ services:
       - HOSTNAME=0.0.0.0
     restart: unless-stopped
     container_name: maplestory-shop
+
+volumes:
+  postgres_data:
+  redis_data:
