@@ -3,10 +3,10 @@ import { mkdir, writeFile } from 'fs/promises'
 import { NextRequest, NextResponse } from 'next/server'
 import { join } from 'path'
 
-import { withAuth } from '@/lib/firebase/middleware'
+import { withNextAuth } from '@/lib/auth/middleware'
 
 export async function POST(request: NextRequest) {
-  return withAuth(request, async (_request, _auth) => {
+  return withNextAuth(request, async (_request, _auth) => {
     try {
       const formData = await request.formData()
       const file = formData.get('file') as File
