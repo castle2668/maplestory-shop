@@ -1,28 +1,45 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { addDocument, getPaginatedDocuments } from '@/lib/firebase/firestore'
-import { withAuth } from '@/lib/firebase/middleware'
+import { withNextAuth } from '@/lib/auth/middleware'
 
-const COLLECTION_NAME = 'products'
+// API Gateway URL（用於代理請求）
+const API_GATEWAY_URL = process.env.API_GATEWAY_URL || 'http://localhost:2669'
 
 export async function GET(request: NextRequest) {
-  return withAuth(request, async (_request, _auth) => {
+  return withNextAuth(request, async (_request, _auth) => {
     try {
       const searchParams = request.nextUrl.searchParams
-      const page = parseInt(searchParams.get('page') || '1', 10)
+      const page = searchParams.get('page') || '1'
+      const pageSize = searchParams.get('pageSize') || '10'
 
-      const result = await getPaginatedDocuments(COLLECTION_NAME, {
-        page,
-        pageSize: 10,
-        orderByField: 'createdAt',
-        orderByDirection: 'desc',
+      // 從 withNextAuth 取得的 accessToken
+      const accessToken = _auth.accessToken
+
+      // 代理請求到 API Gateway
+      const url = new URL(`${API_GATEWAY_URL}/api/products`)
+      url.searchParams.set('page', page)
+      url.searchParams.set('pageSize', pageSize)
+
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      }
+
+      // 傳遞 accessToken 給 API Gateway
+      if (accessToken) {
+        headers.Authorization = `Bearer ${accessToken}`
+      }
+
+      const response = await fetch(url.toString(), {
+        method: 'GET',
+        headers,
       })
 
-      return NextResponse.json({
-        success: true,
-        products: result.data,
-        pagination: result.pagination,
-      })
+      if (!response.ok) {
+        throw new Error(`API Gateway 回應錯誤: ${response.status}`)
+      }
+
+      const data = await response.json()
+      return NextResponse.json(data)
     } catch (error: any) {
       console.error('Get products error:', error)
       return NextResponse.json(
@@ -37,28 +54,45 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  return withAuth(request, async (_request, _auth) => {
+  return withNextAuth(request, async (_request, _auth) => {
     try {
       const body = await request.json()
-      const { data } = body
 
-      if (!data) {
+      if (!body.data) {
         return NextResponse.json(
           { success: false, message: '缺少產品資料' },
           { status: 400 }
         )
       }
 
-      const productId = await addDocument(COLLECTION_NAME, {
-        ...data,
-        is_enabled: data.is_enabled ?? true,
+      // 從 withNextAuth 取得的 accessToken
+      const accessToken = _auth.accessToken
+
+      // 代理請求到 API Gateway
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      }
+
+      // 傳遞 accessToken 給 API Gateway
+      if (accessToken) {
+        headers.Authorization = `Bearer ${accessToken}`
+      }
+
+      const response = await fetch(`${API_GATEWAY_URL}/api/products`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
       })
 
-      return NextResponse.json({
-        success: true,
-        message: '產品建立成功',
-        productId,
-      })
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(
+          errorData.message || `API Gateway 回應錯誤: ${response.status}`
+        )
+      }
+
+      const data = await response.json()
+      return NextResponse.json(data)
     } catch (error: any) {
       console.error('Add product error:', error)
       return NextResponse.json(
