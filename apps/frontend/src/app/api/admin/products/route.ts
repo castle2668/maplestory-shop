@@ -16,9 +16,11 @@ export async function GET(request: NextRequest) {
       const accessToken = _auth.accessToken
 
       // 代理請求到 API Gateway
+      // 後台需要看到所有產品（包括未啟用的），所以加上 includeDisabled=true
       const url = new URL(`${API_GATEWAY_URL}/api/products`)
       url.searchParams.set('page', page)
       url.searchParams.set('pageSize', pageSize)
+      url.searchParams.set('includeDisabled', 'true')
 
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',

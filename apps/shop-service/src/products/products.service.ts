@@ -28,9 +28,15 @@ export class ProductsService {
   /**
    * 取得商品列表（分頁）
    */
-  async findAll(page: number = 1, pageSize: number = 10) {
+  async findAll(
+    page: number = 1,
+    pageSize: number = 10,
+    includeDisabled: boolean = false
+  ) {
+    const whereCondition = includeDisabled ? {} : { is_enabled: 1 }
+
     const [products, total] = await this.productRepository.findAndCount({
-      where: { is_enabled: 1 },
+      where: whereCondition,
       skip: (page - 1) * pageSize,
       take: pageSize,
       order: { createdAt: 'DESC' },
@@ -127,7 +133,11 @@ export class ProductsService {
    * 建立商品
    */
   async create(createProductDto: CreateProductDto) {
+    // 生成唯一的產品 ID（使用時間戳 + 隨機字串）
+    const productId = `${Date.now()}${Math.random().toString(36).substring(2, 15)}`
+
     const newProduct = this.productRepository.create({
+      id: productId,
       ...createProductDto,
       is_enabled: createProductDto.is_enabled ? 1 : 0,
     })

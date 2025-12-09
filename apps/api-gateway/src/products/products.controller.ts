@@ -106,7 +106,8 @@ export class ProductsController {
   @Get()
   @ApiOperation({
     summary: '取得商品列表（分頁）',
-    description: '取得啟用的商品列表，支援分頁查詢',
+    description:
+      '取得商品列表，支援分頁。前台 API 只返回啟用的商品，後台 API 可選擇包含未啟用的商品',
   })
   @ApiQuery({
     name: 'page',
@@ -121,6 +122,13 @@ export class ProductsController {
     type: Number,
     description: '每頁顯示數量',
     example: 10,
+  })
+  @ApiQuery({
+    name: 'includeDisabled',
+    required: false,
+    type: Boolean,
+    description: '是否包含未啟用的商品（後台使用）',
+    example: true,
   })
   @ApiResponse({
     status: 200,
@@ -160,16 +168,20 @@ export class ProductsController {
   })
   async getProducts(
     @Query('page') page?: string,
-    @Query('pageSize') pageSize?: string
+    @Query('pageSize') pageSize?: string,
+    @Query('includeDisabled') includeDisabled?: string
   ) {
     try {
       const pageNum = page ? parseInt(page, 10) : 1
       const pageSizeNum = pageSize ? parseInt(pageSize, 10) : 10
+      const includeDisabledBool = includeDisabled === 'true' ? true : false
+
       const result = await firstValueFrom(
         this.shopService
           .send('products.findAll', {
             page: pageNum,
             pageSize: pageSizeNum,
+            includeDisabled: includeDisabledBool,
           })
           .pipe(
             timeout(5000),

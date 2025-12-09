@@ -11,8 +11,19 @@ export class ProductsController {
   ) {}
 
   @MessagePattern('products.findAll')
-  async findAll(@Payload() data: { page?: number; pageSize?: number }) {
-    return this.productsService.findAll(data.page, data.pageSize)
+  async findAll(
+    @Payload()
+    data: {
+      page?: number
+      pageSize?: number
+      includeDisabled?: boolean
+    }
+  ) {
+    return this.productsService.findAll(
+      data.page,
+      data.pageSize,
+      data.includeDisabled
+    )
   }
 
   @MessagePattern('products.findAllProducts')

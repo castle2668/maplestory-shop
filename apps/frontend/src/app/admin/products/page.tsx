@@ -49,9 +49,11 @@ const AdminProducts = () => {
     imageUrl: '',
     is_enabled: true,
   })
+  const [errors, setErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
     getProducts(1)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const getProducts = async (page = 1) => {
@@ -60,8 +62,11 @@ const AdminProducts = () => {
       const response = await apiAdminGetProducts(page)
       setProducts(response.data.products)
       setPagination(response.data.pagination)
-    } catch (error) {
-      updateMessage('取得產品列表失敗', 'danger')
+    } catch (error: any) {
+      // 從後端錯誤回應中提取具體的錯誤訊息
+      const errorMessage =
+        error?.response?.data?.message || error?.message || '取得產品列表失敗'
+      updateMessage(errorMessage, 'danger')
     } finally {
       updateLoading(false)
     }
@@ -69,6 +74,7 @@ const AdminProducts = () => {
 
   const handleOpen = (edit: boolean, product?: any) => {
     setIsEdit(edit)
+    setErrors({}) // 清除錯誤狀態
     if (edit && product) {
       setCurrentProduct(product)
     } else {
@@ -92,8 +98,31 @@ const AdminProducts = () => {
   }
 
   const handleSubmit = async () => {
+    // 驗證必填欄位
+    const newErrors: Record<string, string> = {}
+
+    if (!currentProduct.title?.trim()) {
+      newErrors.title = '請填寫產品名稱'
+    }
+    if (!currentProduct.category) {
+      newErrors.category = '請選擇產品分類'
+    }
+    if (!currentProduct.price || currentProduct.price <= 0) {
+      newErrors.price = '售價必須大於 0'
+    }
+
+    // 如果有驗證錯誤，設置錯誤狀態並停止提交
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors)
+      return
+    }
+
+    // 清除錯誤狀態
+    setErrors({})
+
     try {
       updateLoading(true)
+
       if (isEdit) {
         await apiAdminUpdateProduct(currentProduct.id, { data: currentProduct })
         updateMessage('產品更新成功', 'success')
@@ -103,10 +132,32 @@ const AdminProducts = () => {
       }
       handleClose()
       getProducts(pagination?.current_page || 1)
-    } catch (error) {
-      updateMessage('操作失敗', 'danger')
+    } catch (error: any) {
+      // 從後端錯誤回應中提取具體的錯誤訊息
+      let errorMessage =
+        error?.response?.data?.message ||
+        error?.message ||
+        (isEdit ? '產品更新失敗' : '產品建立失敗')
+
+      // 過濾掉技術性的資料庫錯誤訊息，轉換為使用者友善的訊息
+      if (
+        errorMessage.includes('invalid input syntax') ||
+        errorMessage.includes('timestamp') ||
+        errorMessage.includes('NaN')
+      ) {
+        errorMessage = '資料格式錯誤，請檢查輸入的資料'
+      }
+
+      updateMessage(errorMessage, 'danger')
     } finally {
       updateLoading(false)
+    }
+  }
+
+  // 清除特定欄位的錯誤狀態
+  const clearError = (field: string) => {
+    if (errors[field]) {
+      setErrors({ ...errors, [field]: '' })
     }
   }
 
@@ -117,8 +168,11 @@ const AdminProducts = () => {
       await apiAdminDeleteProduct(id)
       updateMessage('產品刪除成功', 'success')
       getProducts(pagination?.current_page || 1)
-    } catch (error) {
-      updateMessage('刪除失敗', 'danger')
+    } catch (error: any) {
+      // 從後端錯誤回應中提取具體的錯誤訊息
+      const errorMessage =
+        error?.response?.data?.message || error?.message || '產品刪除失敗'
+      updateMessage(errorMessage, 'danger')
     } finally {
       updateLoading(false)
     }
@@ -209,21 +263,31 @@ const AdminProducts = () => {
             fullWidth
             label="產品名稱"
             value={currentProduct.title}
-            onChange={e =>
+            onChange={e => {
               setCurrentProduct({ ...currentProduct, title: e.target.value })
-            }
+              clearError('title')
+            }}
+            error={!!errors.title}
+            helperText={errors.title}
+            required
             sx={{ mb: 2, mt: 2 }}
           />
-          <FormControl fullWidth sx={{ mb: 2 }}>
+          <FormControl
+            fullWidth
+            sx={{ mb: 2 }}
+            error={!!errors.category}
+            required
+          >
             <InputLabel>分類</InputLabel>
             <Select
               value={currentProduct.category}
-              onChange={e =>
+              onChange={e => {
                 setCurrentProduct({
                   ...currentProduct,
                   category: e.target.value,
                 })
-              }
+                clearError('category')
+              }}
               label="分類"
             >
               <MenuItem value="熱銷商品">熱銷商品</MenuItem>
@@ -232,6 +296,18 @@ const AdminProducts = () => {
               <MenuItem value="楓葉防具">楓葉防具</MenuItem>
               <MenuItem value="不速之客">不速之客</MenuItem>
             </Select>
+            {errors.category && (
+              <Box
+                sx={{
+                  color: 'error.main',
+                  fontSize: '0.75rem',
+                  mt: 0.5,
+                  ml: 1.75,
+                }}
+              >
+                {errors.category}
+              </Box>
+            )}
           </FormControl>
           <TextField
             fullWidth
@@ -251,12 +327,16 @@ const AdminProducts = () => {
             label="售價"
             type="number"
             value={currentProduct.price}
-            onChange={e =>
+            onChange={e => {
               setCurrentProduct({
                 ...currentProduct,
                 price: Number(e.target.value),
               })
-            }
+              clearError('price')
+            }}
+            error={!!errors.price}
+            helperText={errors.price}
+            required
             sx={{ mb: 2 }}
           />
           <TextField
