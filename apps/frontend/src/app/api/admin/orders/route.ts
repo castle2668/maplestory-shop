@@ -1,28 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { getPaginatedDocuments } from '@/lib/firebase/firestore'
-import { withAuth } from '@/lib/firebase/middleware'
+import { withNextAuth } from '@/lib/auth/middleware'
 
-const COLLECTION_NAME = 'orders'
+const API_GATEWAY_URL = process.env.API_GATEWAY_URL || 'http://localhost:2669'
 
 export async function GET(request: NextRequest) {
-  return withAuth(request, async (_request, _auth) => {
+  return withNextAuth(request, async (_request, _auth) => {
     try {
       const searchParams = request.nextUrl.searchParams
-      const page = parseInt(searchParams.get('page') || '1', 10)
+      const page = searchParams.get('page') || '1'
+      const pageSize = searchParams.get('pageSize') || '10'
 
-      const result = await getPaginatedDocuments(COLLECTION_NAME, {
-        page,
-        pageSize: 10,
-        orderByField: 'createdAt',
-        orderByDirection: 'desc',
-      })
+      const response = await fetch(
+        `${API_GATEWAY_URL}/api/admin/orders?page=${page}&pageSize=${pageSize}`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${_auth.accessToken}`,
+          },
+        }
+      )
 
-      return NextResponse.json({
-        success: true,
-        orders: result.data,
-        pagination: result.pagination,
-      })
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(
+          errorData.message || `API Gateway 回應錯誤: ${response.status}`
+        )
+      }
+
+      const data = await response.json()
+      return NextResponse.json(data)
     } catch (error: any) {
       console.error('Get orders error:', error)
       return NextResponse.json(

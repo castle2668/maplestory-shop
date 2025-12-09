@@ -8,6 +8,8 @@ import { AuthService } from './auth/auth.service'
 import { JwtStrategy } from './auth/strategies/jwt.strategy'
 import { LocalStrategy } from './auth/strategies/local.strategy'
 import { CartController } from './cart/cart.controller'
+import { AdminCouponsController } from './coupons/admin-coupons.controller'
+import { AdminOrdersController } from './orders/admin-orders.controller'
 import { OrdersController } from './orders/orders.controller'
 import { ProductsController } from './products/products.controller'
 
@@ -48,6 +50,8 @@ import { ProductsController } from './products/products.controller'
     ProductsController,
     CartController,
     OrdersController,
+    AdminOrdersController,
+    AdminCouponsController,
   ],
   providers: [AuthService, JwtStrategy, LocalStrategy],
 })

@@ -54,8 +54,11 @@ const AdminCoupons = () => {
       const response = await apiAdminGetCoupon(page)
       setCoupons(response.data.coupons)
       setPagination(response.data.pagination)
-    } catch (error) {
-      updateMessage('取得優惠券列表失敗', 'danger')
+    } catch (error: any) {
+      // 從後端錯誤回應中提取具體的錯誤訊息
+      const errorMessage =
+        error?.response?.data?.message || error?.message || '取得優惠券列表失敗'
+      updateMessage(errorMessage, 'danger')
     } finally {
       updateLoading(false)
     }
@@ -64,13 +67,23 @@ const AdminCoupons = () => {
   const handleOpen = (edit: boolean, coupon?: any) => {
     setIsEdit(edit)
     if (edit && coupon) {
-      setCurrentCoupon(coupon)
+      // 編輯模式：轉換日期格式
+      setCurrentCoupon({
+        ...coupon,
+        // 如果 due_date 存在且有效，轉換為 ISO 字串
+        due_date: coupon.due_date
+          ? dayjs(coupon.due_date).isValid()
+            ? dayjs(coupon.due_date).toISOString()
+            : null
+          : null,
+      })
     } else {
+      // 新建模式：初始化空值
       setCurrentCoupon({
         title: '',
         code: '',
         percent: 0,
-        due_date: '',
+        due_date: null,
         is_enabled: true,
       })
     }
@@ -84,17 +97,52 @@ const AdminCoupons = () => {
   const handleSubmit = async () => {
     try {
       updateLoading(true)
+
+      // 驗證必填欄位
+      if (!currentCoupon.title || !currentCoupon.code) {
+        updateMessage('請填寫標題和優惠碼', 'danger')
+        return
+      }
+
+      // 驗證折扣百分比
+      if (!currentCoupon.percent || currentCoupon.percent <= 0) {
+        updateMessage('折扣百分比必須大於 0', 'danger')
+        return
+      }
+
+      // 準備提交的資料，過濾掉空值
+      const submitData = {
+        ...currentCoupon,
+        // 如果 due_date 為 null 或空字串，則不包含此欄位
+        ...(currentCoupon.due_date ? { due_date: currentCoupon.due_date } : {}),
+      }
+
       if (isEdit) {
-        await apiAdminUpdateCoupon(currentCoupon.id, { data: currentCoupon })
+        await apiAdminUpdateCoupon(currentCoupon.id, { data: submitData })
         updateMessage('優惠券更新成功', 'success')
       } else {
-        await apiAdminAddCoupon({ data: currentCoupon })
+        await apiAdminAddCoupon({ data: submitData })
         updateMessage('優惠券建立成功', 'success')
       }
       handleClose()
       getCoupons(pagination?.current_page || 1)
-    } catch (error) {
-      updateMessage('操作失敗', 'danger')
+    } catch (error: any) {
+      // 從後端錯誤回應中提取具體的錯誤訊息
+      let errorMessage =
+        error?.response?.data?.message ||
+        error?.message ||
+        (isEdit ? '優惠券更新失敗' : '優惠券建立失敗')
+
+      // 過濾掉技術性的資料庫錯誤訊息，轉換為使用者友善的訊息
+      if (
+        errorMessage.includes('invalid input syntax') ||
+        errorMessage.includes('timestamp') ||
+        errorMessage.includes('NaN')
+      ) {
+        errorMessage = '日期格式錯誤，請重新選擇日期'
+      }
+
+      updateMessage(errorMessage, 'danger')
     } finally {
       updateLoading(false)
     }
@@ -107,8 +155,11 @@ const AdminCoupons = () => {
       await apiAdminDeleteCoupon(id)
       updateMessage('優惠券刪除成功', 'success')
       getCoupons(pagination?.current_page || 1)
-    } catch (error) {
-      updateMessage('刪除失敗', 'danger')
+    } catch (error: any) {
+      // 從後端錯誤回應中提取具體的錯誤訊息
+      const errorMessage =
+        error?.response?.data?.message || error?.message || '優惠券刪除失敗'
+      updateMessage(errorMessage, 'danger')
     } finally {
       updateLoading(false)
     }
@@ -232,19 +283,31 @@ const AdminCoupons = () => {
             type="datetime-local"
             value={
               currentCoupon.due_date
-                ? dayjs(currentCoupon.due_date).format('YYYY-MM-DDTHH:mm')
+                ? dayjs(currentCoupon.due_date).isValid()
+                  ? dayjs(currentCoupon.due_date).format('YYYY-MM-DDTHH:mm')
+                  : ''
                 : ''
             }
             onChange={e => {
               // datetime-local 輸入的是本地時間字串 (例如: "2024-12-31T23:59")
-              // new Date() 會自動將本地時間轉換為 UTC timestamp
-              // 我們需要儲存 UTC timestamp (秒)
+              if (!e.target.value) {
+                // 如果清空日期，設為 null
+                setCurrentCoupon({
+                  ...currentCoupon,
+                  due_date: null,
+                })
+                return
+              }
+              // 驗證日期是否有效
               const localDate = new Date(e.target.value)
-              // 轉換為 UTC timestamp (秒)
-              const utcTimestamp = Math.floor(localDate.getTime() / 1000)
+              if (isNaN(localDate.getTime())) {
+                // 無效日期，不更新
+                return
+              }
+              // 轉換為 ISO 字串格式，後端會自動轉換為 Date
               setCurrentCoupon({
                 ...currentCoupon,
-                due_date: utcTimestamp,
+                due_date: localDate.toISOString(),
               })
             }}
             slotProps={{

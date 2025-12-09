@@ -1,32 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import {
-  addDocument,
-  getPaginatedDocuments,
-  toFirestoreTimestamp,
-} from '@/lib/firebase/firestore'
-import { withAuth } from '@/lib/firebase/middleware'
+import { withNextAuth } from '@/lib/auth/middleware'
 
-const COLLECTION_NAME = 'coupons'
+const API_GATEWAY_URL = process.env.API_GATEWAY_URL || 'http://localhost:2669'
 
 export async function GET(request: NextRequest) {
-  return withAuth(request, async (_request, _auth) => {
+  return withNextAuth(request, async (_request, _auth) => {
     try {
       const searchParams = request.nextUrl.searchParams
-      const page = parseInt(searchParams.get('page') || '1', 10)
+      const page = searchParams.get('page') || '1'
+      const pageSize = searchParams.get('pageSize') || '10'
+      const includeDisabled = searchParams.get('includeDisabled') || 'true'
 
-      const result = await getPaginatedDocuments(COLLECTION_NAME, {
-        page,
-        pageSize: 10,
-        orderByField: 'createdAt',
-        orderByDirection: 'desc',
-      })
+      const response = await fetch(
+        `${API_GATEWAY_URL}/api/admin/coupons?page=${page}&pageSize=${pageSize}&includeDisabled=${includeDisabled}`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${_auth.accessToken}`,
+          },
+        }
+      )
 
-      return NextResponse.json({
-        success: true,
-        coupons: result.data,
-        pagination: result.pagination,
-      })
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(
+          errorData.message || `API Gateway 回應錯誤: ${response.status}`
+        )
+      }
+
+      const data = await response.json()
+      return NextResponse.json(data)
     } catch (error: any) {
       console.error('Get coupons error:', error)
       return NextResponse.json(
@@ -41,39 +46,28 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  return withAuth(request, async (_request, _auth) => {
+  return withNextAuth(request, async (_request, _auth) => {
     try {
       const body = await request.json()
-      const { data } = body
 
-      if (!data) {
-        return NextResponse.json(
-          { success: false, message: '缺少優惠券資料' },
-          { status: 400 }
+      const response = await fetch(`${API_GATEWAY_URL}/api/admin/coupons`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${_auth.accessToken}`,
+        },
+        body: JSON.stringify(body),
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(
+          errorData.message || `API Gateway 回應錯誤: ${response.status}`
         )
       }
 
-      // 轉換 due_date 為 Firestore Timestamp
-      const couponData = { ...data }
-      if (couponData.due_date) {
-        const timestamp = toFirestoreTimestamp(couponData.due_date)
-        if (timestamp) {
-          couponData.due_date = timestamp
-        } else {
-          delete couponData.due_date
-        }
-      }
-
-      const couponId = await addDocument(COLLECTION_NAME, {
-        ...couponData,
-        is_enabled: couponData.is_enabled ?? true,
-      })
-
-      return NextResponse.json({
-        success: true,
-        message: '優惠券建立成功',
-        couponId,
-      })
+      const data = await response.json()
+      return NextResponse.json(data)
     } catch (error: any) {
       console.error('Add coupon error:', error)
       return NextResponse.json(

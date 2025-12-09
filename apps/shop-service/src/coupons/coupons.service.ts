@@ -67,14 +67,46 @@ export class CouponsService implements OnModuleInit {
   /**
    * 取得優惠券列表
    */
-  async findAll() {
-    const coupons = await this.couponRepository.find({
-      where: { is_enabled: true },
-      order: { createdAt: 'DESC' },
-    })
-    return {
-      success: true,
-      coupons,
+  async findAll(page?: number, pageSize?: number, includeDisabled?: boolean) {
+    const skip = page && pageSize ? (page - 1) * pageSize : undefined
+    const take = pageSize
+
+    let queryBuilder = this.couponRepository.createQueryBuilder('coupon')
+
+    // 如果沒有指定 includeDisabled，預設只取得啟用的優惠券
+    if (!includeDisabled) {
+      queryBuilder = queryBuilder.where('coupon.is_enabled = :isEnabled', {
+        isEnabled: true,
+      })
+    }
+
+    queryBuilder = queryBuilder.orderBy('coupon.createdAt', 'DESC')
+
+    // 如果提供了分頁參數，則進行分頁查詢
+    if (skip !== undefined && take !== undefined) {
+      // 取得總數
+      const total = await queryBuilder.getCount()
+
+      // 取得分頁資料
+      const coupons = await queryBuilder.skip(skip).take(take).getMany()
+
+      return {
+        success: true,
+        coupons,
+        pagination: {
+          page: page!,
+          pageSize: take,
+          total,
+          totalPages: Math.ceil(total / take),
+        },
+      }
+    } else {
+      // 沒有分頁參數，返回所有資料
+      const coupons = await queryBuilder.getMany()
+      return {
+        success: true,
+        coupons,
+      }
     }
   }
 

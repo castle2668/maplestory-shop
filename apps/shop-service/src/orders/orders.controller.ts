@@ -11,8 +11,14 @@ export class OrdersController {
   ) {}
 
   @MessagePattern('orders.findAll')
-  async findAll(@Payload() data?: { userId?: string }) {
-    return this.ordersService.findAll(data?.userId)
+  async findAll(
+    @Payload() data?: { userId?: string; page?: number; pageSize?: number }
+  ) {
+    return this.ordersService.findAll(
+      data?.userId,
+      data?.page || 1,
+      data?.pageSize || 10
+    )
   }
 
   @MessagePattern('orders.findOne')
