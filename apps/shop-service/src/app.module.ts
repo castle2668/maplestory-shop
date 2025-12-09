@@ -18,8 +18,8 @@ import { RedisModule } from './redis/redis.module'
     RedisModule,
     ProductsModule,
     CouponsModule,
-    OrdersModule,
     CartModule,
+    OrdersModule,
   ],
 })
 export class AppModule {}

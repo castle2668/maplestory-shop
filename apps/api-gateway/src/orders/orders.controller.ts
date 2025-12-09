@@ -8,6 +8,7 @@ import {
   Logger,
   Param,
   Post,
+  Put,
 } from '@nestjs/common'
 import { ClientProxy } from '@nestjs/microservices'
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger'
@@ -155,16 +156,25 @@ export class OrdersController {
       }
 
       // 清空購物車
-      await firstValueFrom(
-        this.shopService.send('cart.clear', userId).pipe(
-          timeout(5000),
-          catchError(error => {
-            this.logger.warn('清空購物車失敗:', error)
-            // 不清空購物車不影響訂單建立，只記錄警告
-            return of({ success: false, message: '清空購物車失敗' })
-          })
+      try {
+        const clearResult = await firstValueFrom(
+          this.shopService.send('cart.clear', userId).pipe(
+            timeout(5000),
+            catchError(error => {
+              this.logger.error('清空購物車失敗:', error)
+              throw error
+            })
+          )
         )
-      )
+        if (!clearResult.success) {
+          this.logger.warn('清空購物車失敗:', clearResult.message)
+        } else {
+          this.logger.log('購物車已清空')
+        }
+      } catch (error) {
+        this.logger.error('清空購物車時發生錯誤:', error)
+        // 即使清空購物車失敗，訂單已經建立，繼續執行
+      }
 
       return orderResult
     } catch (error) {
@@ -267,6 +277,136 @@ export class OrdersController {
         {
           success: false,
           message: '取得訂單失敗',
+          error: error instanceof Error ? error.message : '未知錯誤',
+        },
+        HttpStatus.INTERNAL_SERVER_ERROR
+      )
+    }
+  }
+
+  @Put(':id/pay')
+  @ApiOperation({
+    summary: '付款訂單',
+    description: '更新訂單付款狀態為已付款',
+  })
+  @ApiParam({
+    name: 'id',
+    description: '訂單 ID',
+    example: 'fbd81ed5-b066-477d-add4-b4533bb6cdd3',
+  })
+  @ApiResponse({
+    status: 200,
+    description: '成功付款',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true },
+        message: { type: 'string', example: '付款成功' },
+        order: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            is_paid: { type: 'boolean', example: true },
+            status: { type: 'string', example: 'paid' },
+          },
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: '訂單不存在',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '訂單不存在' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 500,
+    description: '伺服器錯誤',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '付款失敗' },
+        error: { type: 'string', example: '服務連接失敗' },
+      },
+    },
+  })
+  async payOrder(@Param('id') id: string) {
+    try {
+      const result = await firstValueFrom(
+        this.shopService
+          .send('orders.update', {
+            id,
+            updateOrderDto: {
+              is_paid: true,
+              status: 'paid',
+            },
+          })
+          .pipe(
+            timeout(5000),
+            catchError(error => {
+              this.logger.error('Shop Service 調用失敗:', error)
+              throw new HttpException(
+                {
+                  success: false,
+                  message: '無法連接到 Shop Service',
+                  error: error.message || '服務連接失敗',
+                },
+                HttpStatus.INTERNAL_SERVER_ERROR
+              )
+            })
+          )
+      )
+
+      if (!result.success) {
+        throw new HttpException(
+          {
+            success: false,
+            message: result.message || '付款失敗',
+          },
+          HttpStatus.BAD_REQUEST
+        )
+      }
+
+      // 付款成功後，確保購物車已清空（雙重保險）
+      const userId = 'guest'
+      try {
+        const clearResult = await firstValueFrom(
+          this.shopService.send('cart.clear', userId).pipe(
+            timeout(5000),
+            catchError(error => {
+              this.logger.warn('付款後清空購物車失敗:', error)
+              return of({ success: false, message: '清空購物車失敗' })
+            })
+          )
+        )
+        if (clearResult.success) {
+          this.logger.log('付款後購物車已清空')
+        }
+      } catch (error) {
+        this.logger.warn('付款後清空購物車時發生錯誤:', error)
+        // 即使清空購物車失敗，付款已經完成，繼續執行
+      }
+
+      return {
+        success: true,
+        message: '付款成功',
+        order: result.order,
+      }
+    } catch (error) {
+      this.logger.error('payOrder 錯誤:', error)
+      if (error instanceof HttpException) {
+        throw error
+      }
+      throw new HttpException(
+        {
+          success: false,
+          message: '付款失敗',
           error: error instanceof Error ? error.message : '未知錯誤',
         },
         HttpStatus.INTERNAL_SERVER_ERROR

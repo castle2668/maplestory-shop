@@ -177,7 +177,10 @@ export class CouponsService implements OnModuleInit {
     })
 
     if (!coupon) {
-      throw new NotFoundException('優惠券不存在或已失效')
+      return {
+        success: false,
+        message: '優惠券不存在或已失效',
+      }
     }
 
     // 檢查優惠券是否過期
@@ -186,7 +189,10 @@ export class CouponsService implements OnModuleInit {
       const dueDateTimestamp = new Date(coupon.due_date).getTime()
 
       if (dueDateTimestamp < now) {
-        throw new BadRequestException('優惠券已過期')
+        return {
+          success: false,
+          message: '優惠券已過期',
+        }
       }
     }
 

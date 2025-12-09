@@ -1,9 +1,7 @@
-import { Timestamp } from 'firebase/firestore'
 import { NextRequest, NextResponse } from 'next/server'
 
-import { updateDocument } from '@/lib/firebase/firestore'
-
-const COLLECTION_NAME = 'orders'
+// API Gateway URL（用於代理請求）
+const API_GATEWAY_URL = process.env.API_GATEWAY_URL || 'http://localhost:2669'
 
 export async function POST(
   request: NextRequest,
@@ -12,16 +10,30 @@ export async function POST(
   try {
     // Next.js 16 中 params 可能是 Promise
     const resolvedParams = params instanceof Promise ? await params : params
-    await updateDocument(COLLECTION_NAME, resolvedParams.id, {
-      is_paid: true,
-      status: 'paid',
-      paidAt: Timestamp.now(),
+    const { id } = resolvedParams
+
+    // 代理請求到 API Gateway
+    const response = await fetch(`${API_GATEWAY_URL}/api/orders/${id}/pay`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
     })
 
-    return NextResponse.json({
-      success: true,
-      message: '付款成功',
-    })
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}))
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            errorData.message || `API Gateway 回應錯誤: ${response.status}`,
+        },
+        { status: response.status }
+      )
+    }
+
+    const data = await response.json()
+    return NextResponse.json(data)
   } catch (error: any) {
     console.error('Pay order error:', error)
     return NextResponse.json(

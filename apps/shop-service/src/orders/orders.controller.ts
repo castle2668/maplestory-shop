@@ -1,4 +1,4 @@
-import { Controller } from '@nestjs/common'
+import { Controller, Inject } from '@nestjs/common'
 import { MessagePattern, Payload } from '@nestjs/microservices'
 
 import { CreateOrderDto, UpdateOrderDto } from './dto/order.dto'
@@ -6,7 +6,9 @@ import { OrdersService } from './orders.service'
 
 @Controller()
 export class OrdersController {
-  constructor(private readonly ordersService: OrdersService) {}
+  constructor(
+    @Inject(OrdersService) private readonly ordersService: OrdersService
+  ) {}
 
   @MessagePattern('orders.findAll')
   async findAll(@Payload() data?: { userId?: string }) {

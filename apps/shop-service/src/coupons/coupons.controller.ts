@@ -1,4 +1,4 @@
-import { Controller } from '@nestjs/common'
+import { Controller, Inject } from '@nestjs/common'
 import { MessagePattern, Payload } from '@nestjs/microservices'
 
 import { CouponsService } from './coupons.service'
@@ -10,7 +10,9 @@ import {
 
 @Controller()
 export class CouponsController {
-  constructor(private readonly couponsService: CouponsService) {}
+  constructor(
+    @Inject(CouponsService) private readonly couponsService: CouponsService
+  ) {}
 
   @MessagePattern('coupons.findAll')
   async findAll() {

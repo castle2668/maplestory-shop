@@ -1,7 +1,13 @@
-import { Injectable, NotFoundException } from '@nestjs/common'
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
 
+import { ProductsService } from '../products/products.service'
 import { CreateOrderDto, UpdateOrderDto } from './dto/order.dto'
 import { Order } from './entities/order.entity'
 
@@ -9,8 +15,14 @@ import { Order } from './entities/order.entity'
 export class OrdersService {
   constructor(
     @InjectRepository(Order)
-    private readonly orderRepository: Repository<Order>
-  ) {}
+    private readonly orderRepository: Repository<Order>,
+    @Inject(forwardRef(() => ProductsService))
+    private readonly productsService: ProductsService
+  ) {
+    console.log('OrdersService 實例化中...')
+    console.log('OrderRepository:', this.orderRepository ? '已注入' : '未注入')
+    console.log('ProductsService:', this.productsService ? '已注入' : '未注入')
+  }
 
   /**
    * 取得訂單列表
@@ -46,9 +58,51 @@ export class OrdersService {
     if (!order) {
       throw new NotFoundException('訂單不存在')
     }
+
+    // 為每個訂單商品取得完整的產品資訊
+    const productsWithDetails = await Promise.all(
+      (order.products || []).map(async (item: any) => {
+        try {
+          const productResult = await this.productsService.findOne(
+            item.product_id
+          )
+          const product = productResult.product
+
+          return {
+            id: item.product_id,
+            product_id: item.product_id,
+            qty: item.qty,
+            final_total: item.final_total,
+            product: {
+              id: product.id,
+              title: product.title,
+              imageUrl: product.imageUrl || '',
+              price: parseInt(product.price, 10),
+              origin_price: product.origin_price || null,
+              category: product.category || '',
+              unit: product.unit || '個',
+            },
+          }
+        } catch (error) {
+          console.warn(`產品 ${item.product_id} 不存在，已從訂單中移除`, error)
+          // 如果產品不存在，仍然返回基本資訊
+          return {
+            id: item.product_id,
+            product_id: item.product_id,
+            qty: item.qty,
+            final_total: item.final_total,
+            product: null,
+          }
+        }
+      })
+    )
+
     return {
       success: true,
-      order,
+      order: {
+        ...order,
+        products: productsWithDetails,
+      },
     }
   }
 
@@ -56,6 +110,11 @@ export class OrdersService {
    * 建立訂單
    */
   async create(createOrderDto: CreateOrderDto) {
+    if (!this.orderRepository) {
+      console.error('❌ OrderRepository 未注入到 OrdersService')
+      throw new Error('OrderRepository 未正確注入')
+    }
+
     const newOrder = this.orderRepository.create({
       user: createOrderDto.user,
       message: createOrderDto.message,
