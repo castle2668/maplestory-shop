@@ -178,9 +178,9 @@ services:
       - key: NEXTAUTH_SECRET
         scope: RUN_TIME
         type: SECRET
-      - key: API_URL
+      - key: API_GATEWAY_URL
         scope: RUN_TIME
-        value: ${api-gateway.PUBLIC_URL}/api
+        value: ${api-gateway.PUBLIC_URL}
     health_check:
       http_path: /
       initial_delay_seconds: 30

@@ -139,7 +139,7 @@ REDIS_PASSWORD=<redis-password>
 PORT=2668
 NEXTAUTH_URL=https://your-domain.com
 NEXTAUTH_SECRET=<your-nextauth-secret>
-API_URL=https://api-gateway-url.com/api
+API_GATEWAY_URL=https://api-gateway-url.com
 ```
 
 ## 📊 資料庫設定
