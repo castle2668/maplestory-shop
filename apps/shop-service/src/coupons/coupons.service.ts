@@ -13,7 +13,48 @@ import {
 @Injectable()
 export class CouponsService {
   // 暫時使用記憶體中的優惠券資料，之後可以改為資料庫
-  private coupons: any[] = []
+  private coupons: any[] = [
+    {
+      id: 'BVjQgXGVpIhOGzb2a7h2',
+      code: 'WELCOME10',
+      title: '新會員專屬優惠',
+      percent: 10,
+      is_enabled: true,
+      due_date: new Date('2025-12-31').toISOString(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'SUMMER2024',
+      code: 'SUMMER20',
+      title: '夏日特惠',
+      percent: 20,
+      is_enabled: true,
+      due_date: new Date('2025-08-31').toISOString(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'VIP15',
+      code: 'VIP15',
+      title: 'VIP 會員優惠',
+      percent: 15,
+      is_enabled: true,
+      due_date: new Date('2025-12-31').toISOString(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'FLASH30',
+      code: 'FLASH30',
+      title: '限時閃購',
+      percent: 30,
+      is_enabled: true,
+      due_date: new Date('2025-06-30').toISOString(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+  ]
 
   /**
    * 取得優惠券列表

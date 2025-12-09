@@ -1,4 +1,4 @@
-import { Controller } from '@nestjs/common'
+import { Controller, Inject } from '@nestjs/common'
 import { MessagePattern, Payload } from '@nestjs/microservices'
 
 import { CartService } from './cart.service'
@@ -6,7 +6,7 @@ import { AddToCartDto, UpdateCartItemDto } from './dto/cart.dto'
 
 @Controller()
 export class CartController {
-  constructor(private readonly cartService: CartService) {}
+  constructor(@Inject(CartService) private readonly cartService: CartService) {}
 
   @MessagePattern('cart.get')
   async getCart(@Payload() userId: string) {
@@ -44,5 +44,10 @@ export class CartController {
   @MessagePattern('cart.clear')
   async clearCart(@Payload() userId: string) {
     return this.cartService.clearCart(userId)
+  }
+
+  @MessagePattern('cart.applyCoupon')
+  async applyCoupon(@Payload() data: { userId: string; couponCode: string }) {
+    return this.cartService.applyCoupon(data.userId, data.couponCode)
   }
 }

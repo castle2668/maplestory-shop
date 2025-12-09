@@ -8,6 +8,7 @@ import { AuthService } from './auth/auth.service'
 import { JwtStrategy } from './auth/strategies/jwt.strategy'
 import { LocalStrategy } from './auth/strategies/local.strategy'
 import { CartController } from './cart/cart.controller'
+import { OrdersController } from './orders/orders.controller'
 import { ProductsController } from './products/products.controller'
 
 @Module({
@@ -42,7 +43,12 @@ import { ProductsController } from './products/products.controller'
       },
     ]),
   ],
-  controllers: [AuthController, ProductsController, CartController],
+  controllers: [
+    AuthController,
+    ProductsController,
+    CartController,
+    OrdersController,
+  ],
   providers: [AuthService, JwtStrategy, LocalStrategy],
 })
 export class AppModule {}

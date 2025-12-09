@@ -16,6 +16,7 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger'
 import { catchError, firstValueFrom, timeout } from 'rxjs'
 
 import { AddToCartRequestDto } from './dto/add-to-cart.dto'
+import { ApplyCouponRequestDto } from './dto/apply-coupon.dto'
 import { UpdateCartItemRequestDto } from './dto/update-cart-item.dto'
 
 @ApiTags('cart')
@@ -125,6 +126,106 @@ export class CartController {
         {
           success: false,
           message: '取得購物車失敗',
+          error: error instanceof Error ? error.message : '未知錯誤',
+        },
+        HttpStatus.INTERNAL_SERVER_ERROR
+      )
+    }
+  }
+
+  @Post('coupon')
+  @ApiOperation({
+    summary: '套用優惠券',
+    description: '將優惠券套用到購物車',
+  })
+  @ApiResponse({
+    status: 200,
+    description: '成功套用優惠券',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true },
+        message: { type: 'string', example: '優惠券套用成功' },
+        coupon: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', example: 'BVjQgXGVpIhOGzb2a7h2' },
+            code: { type: 'string', example: 'WELCOME10' },
+            title: { type: 'string', example: '新會員專屬優惠' },
+            percent: { type: 'number', example: 10 },
+          },
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 400,
+    description: '請求參數錯誤或優惠券無效',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '優惠券不存在或已失效' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 500,
+    description: '伺服器錯誤',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        message: { type: 'string', example: '套用優惠券失敗' },
+        error: { type: 'string', example: '服務連接失敗' },
+      },
+    },
+  })
+  async applyCoupon(@Body() applyCouponRequestDto: ApplyCouponRequestDto) {
+    try {
+      // 使用固定的 guest user ID（前台購物車不需要認證）
+      const userId = 'guest'
+      const couponCode = applyCouponRequestDto.data.code
+
+      // 調用 shop-service 套用優惠券
+      const result = await firstValueFrom(
+        this.shopService.send('cart.applyCoupon', { userId, couponCode }).pipe(
+          timeout(5000),
+          catchError(error => {
+            this.logger.error('Shop Service 調用失敗:', error)
+            throw new HttpException(
+              {
+                success: false,
+                message: '無法連接到 Shop Service',
+                error: error.message || '服務連接失敗',
+              },
+              HttpStatus.INTERNAL_SERVER_ERROR
+            )
+          })
+        )
+      )
+
+      // 如果套用失敗，返回適當的錯誤訊息
+      if (!result.success) {
+        throw new HttpException(
+          {
+            success: false,
+            message: result.message || '優惠券套用失敗',
+          },
+          HttpStatus.BAD_REQUEST
+        )
+      }
+
+      return result
+    } catch (error) {
+      this.logger.error('applyCoupon 錯誤:', error)
+      if (error instanceof HttpException) {
+        throw error
+      }
+      throw new HttpException(
+        {
+          success: false,
+          message: '套用優惠券失敗',
           error: error instanceof Error ? error.message : '未知錯誤',
         },
         HttpStatus.INTERNAL_SERVER_ERROR

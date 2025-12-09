@@ -2,6 +2,7 @@ import { Global, Logger, Module } from '@nestjs/common'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { TypeOrmModule } from '@nestjs/typeorm'
 
+import { Cart } from '../cart/entities/cart.entity'
 import { Product } from '../products/entities/product.entity'
 
 @Global()
@@ -19,8 +20,8 @@ import { Product } from '../products/entities/product.entity'
           password: configService.get<string>('DB_PASSWORD') || 'postgres',
           database:
             configService.get<string>('DB_DATABASE') || 'maplestory_shop',
-          entities: [Product],
-          synchronize: false, // 關閉自動同步，避免覆蓋手動修改的結構
+          entities: [Product, Cart],
+          synchronize: configService.get<string>('NODE_ENV') === 'development', // 開發環境自動同步建立表
           logging: configService.get<string>('NODE_ENV') === 'development',
         }
         logger.log(
