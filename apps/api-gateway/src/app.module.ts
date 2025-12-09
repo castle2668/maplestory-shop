@@ -1,8 +1,12 @@
 import { Module } from '@nestjs/common'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { ClientsModule, Transport } from '@nestjs/microservices'
+import { PassportModule } from '@nestjs/passport'
 
 import { AuthController } from './auth/auth.controller'
+import { AuthService } from './auth/auth.service'
+import { JwtStrategy } from './auth/strategies/jwt.strategy'
+import { LocalStrategy } from './auth/strategies/local.strategy'
 import { CartController } from './cart/cart.controller'
 import { ProductsController } from './products/products.controller'
 
@@ -12,6 +16,7 @@ import { ProductsController } from './products/products.controller'
       isGlobal: true,
       envFilePath: '.env',
     }),
+    PassportModule,
     ClientsModule.registerAsync([
       {
         name: 'AUTH_SERVICE',
@@ -38,5 +43,6 @@ import { ProductsController } from './products/products.controller'
     ]),
   ],
   controllers: [AuthController, ProductsController, CartController],
+  providers: [AuthService, JwtStrategy, LocalStrategy],
 })
 export class AppModule {}

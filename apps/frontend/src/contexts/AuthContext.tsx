@@ -1,43 +1,35 @@
 'use client'
 
-import { onAuthStateChanged, User } from 'firebase/auth'
-import {
-  createContext,
-  ReactNode,
-  useContext,
-  useEffect,
-  useState,
-} from 'react'
-
-import { auth } from '@/lib/firebase/config'
+import { useSession } from 'next-auth/react'
+import { createContext, ReactNode, useContext } from 'react'
 
 interface AuthContextType {
-  user: User | null
+  user: {
+    id: string
+    email: string
+    name: string
+  } | null
   loading: boolean
   isAuthenticated: boolean
+  accessToken: string | null
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    // 監聽 Firebase Auth 狀態變化
-    const unsubscribe = onAuthStateChanged(auth, user => {
-      setUser(user)
-      setLoading(false)
-    })
-
-    // 清理訂閱
-    return () => unsubscribe()
-  }, [])
+  const { data: session, status } = useSession()
 
   const value: AuthContextType = {
-    user,
-    loading,
-    isAuthenticated: !!user,
+    user: session?.user
+      ? {
+          id: session.user.id,
+          email: session.user.email,
+          name: session.user.name,
+        }
+      : null,
+    loading: status === 'loading',
+    isAuthenticated: !!session?.user,
+    accessToken: session?.accessToken || null,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

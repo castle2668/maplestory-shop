@@ -6,17 +6,17 @@ import Container from '@mui/material/Container'
 import Paper from '@mui/material/Paper'
 import TextField from '@mui/material/TextField'
 import { useRouter } from 'next/navigation'
+import { signIn } from 'next-auth/react'
 import { FormEvent, useEffect, useState } from 'react'
 
 import { useAuth } from '@/contexts/AuthContext'
 import { useGlobal } from '@/contexts/GlobalContext'
-import { adminSignIn } from '@/lib/firebase/auth'
 
 export default function Login() {
   const router = useRouter()
   const { updateMessage } = useGlobal()
   const { user, loading } = useAuth()
-  const [formData, setFormData] = useState({ username: '', password: '' })
+  const [formData, setFormData] = useState({ email: '', password: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // 如果已經登入，重定向到 admin 頁面
@@ -30,11 +30,19 @@ export default function Login() {
     e.preventDefault()
     setIsSubmitting(true)
     try {
-      // 直接在客戶端使用 Firebase Auth 登入
-      // Token 會自動由 Firebase Auth 管理，API 請求時會自動取得
-      await adminSignIn(formData.username, formData.password)
-      updateMessage('登入成功', 'success')
-      // AuthContext 會自動偵測到登入狀態變化，useEffect 會處理重定向
+      const result = await signIn('credentials', {
+        email: formData.email,
+        password: formData.password,
+        redirect: false,
+      })
+
+      if (result?.error) {
+        updateMessage(result.error || '登入失敗', 'danger')
+      } else if (result?.ok) {
+        updateMessage('登入成功', 'success')
+        // NextAuth 會自動更新 session，AuthContext 會偵測到變化
+        router.push('/admin/products')
+      }
     } catch (error: any) {
       updateMessage(error.message || '登入失敗', 'danger')
     } finally {
@@ -92,10 +100,8 @@ export default function Login() {
             fullWidth
             label="帳號"
             type="email"
-            value={formData.username}
-            onChange={e =>
-              setFormData({ ...formData, username: e.target.value })
-            }
+            value={formData.email}
+            onChange={e => setFormData({ ...formData, email: e.target.value })}
             placeholder="Email address"
             required
             autoFocus

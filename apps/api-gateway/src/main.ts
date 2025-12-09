@@ -52,11 +52,27 @@ async function bootstrap() {
     .addTag('products', '商品相關 API')
     .addTag('auth', '認證相關 API')
     .addTag('cart', '購物車相關 API')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        name: 'JWT',
+        description: '輸入 JWT token',
+        in: 'header',
+      },
+      'JWT-auth' // 這個名稱用於 @ApiBearerAuth() 裝飾器
+    )
     .build()
-  const document = SwaggerModule.createDocument(app, config)
+  const document = SwaggerModule.createDocument(app, config, {
+    operationIdFactory: (controllerKey: string, methodKey: string) => methodKey,
+  })
   SwaggerModule.setup('api/docs', app, document, {
     customSiteTitle: 'MapleStory Shop API 文檔',
     customCss: '.swagger-ui .topbar { display: none }',
+    swaggerOptions: {
+      persistAuthorization: true, // 保持授權狀態
+    },
   })
 
   // 從 ConfigService 取得配置

@@ -20,10 +20,10 @@ import Toolbar from '@mui/material/Toolbar'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { signOut } from 'next-auth/react'
 import { useState } from 'react'
 
 import { useGlobal } from '@/contexts/GlobalContext'
-import { adminSignOut } from '@/lib/firebase/auth'
 
 const navItems = [
   { href: '/admin/products', label: '產品列表', icon: <InventoryIcon /> },
@@ -45,11 +45,11 @@ const AdminNavbar = () => {
 
   const handleSignout = async () => {
     try {
-      // 直接使用 Firebase Auth 登出
-      // Firebase Auth 會自動清除 token，不需要手動清除 cookie
-      await adminSignOut()
-      // AuthContext 會自動偵測到登出狀態變化
+      // 使用 NextAuth 登出
+      await signOut({ redirect: false })
+      // NextAuth 會自動清除 session，AuthContext 會偵測到變化
       router.push('/login')
+      updateMessage('登出成功', 'success')
     } catch {
       updateMessage('登出失敗', 'danger')
     }

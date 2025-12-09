@@ -1,64 +1,69 @@
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common'
-import { ConfigService } from '@nestjs/config'
+import {
+  Injectable,
+  Logger,
+  OnModuleInit,
+  UnauthorizedException,
+} from '@nestjs/common'
+import { InjectRepository } from '@nestjs/typeorm'
+import * as bcrypt from 'bcryptjs'
 import * as jwt from 'jsonwebtoken'
+import { Repository } from 'typeorm'
 
-import { LoginDto } from './dto/login.dto'
+import { User } from '../users/entities/user.entity'
 
 @Injectable()
-export class AuthService {
-  // 暫時使用記憶體中的使用者資料，之後可以改為資料庫
-  private readonly users = [
-    {
-      id: '1',
-      email: 'admin@example.com',
-      password:
-        '$2b$10$rQZ8XK5Y5Y5Y5Y5Y5Y5Y5O5Y5Y5Y5Y5Y5Y5Y5Y5Y5Y5Y5Y5Y5Y5Y5Y5Y5Y5Y', // password: admin123
-      name: 'Admin User',
-    },
-  ]
-
-  private readonly jwtSecret: string
-  private readonly jwtExpiresIn: string
+export class AuthService implements OnModuleInit {
+  private readonly logger = new Logger(AuthService.name)
+  private jwtSecret: string
+  private jwtExpiresIn: string
 
   constructor(
-    @Inject(ConfigService) private readonly _configService: ConfigService
-  ) {
-    const configService = this._configService
-    this.jwtSecret =
-      configService.get<string>('JWT_SECRET') ||
-      process.env.JWT_SECRET ||
-      'your-secret-key'
-    this.jwtExpiresIn =
-      configService.get<string>('JWT_EXPIRES_IN') ||
-      process.env.JWT_EXPIRES_IN ||
-      '24h'
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>
+  ) {}
+
+  onModuleInit() {
+    // 使用 onModuleInit 鉤子來初始化配置
+    // ConfigModule.forRoot() 已經將 .env 文件載入到 process.env 中
+    // 直接使用 process.env 即可，不需要 ConfigService
+    this.jwtSecret = process.env.JWT_SECRET || 'your-secret-key'
+    this.jwtExpiresIn = process.env.JWT_EXPIRES_IN || '24h'
+    this.logger.log('AuthService initialized')
   }
 
   /**
-   * 登入驗證
+   * 驗證使用者（供 Passport Local Strategy 使用）
    */
-  async login(loginDto: LoginDto) {
-    const { email, password } = loginDto
+  async validateUser(
+    email: string,
+    password: string
+  ): Promise<{ id: string; email: string; name: string } | null> {
+    const user = await this.userRepository.findOne({
+      where: { email, isActive: true },
+    })
 
-    // 查找使用者
-    const user = this.users.find(u => u.email === email)
     if (!user) {
-      throw new UnauthorizedException('無效的電子郵件或密碼')
+      this.logger.warn(`User not found: ${email}`)
+      return null
     }
 
-    // 驗證密碼（這裡暫時跳過，因為是範例密碼）
-    // 實際應用中應該使用 bcrypt.compare
-    // const isPasswordValid = await bcrypt.compare(password, user.password)
-    // if (!isPasswordValid) {
-    //   throw new UnauthorizedException('無效的電子郵件或密碼')
-    // }
-
-    // 暫時允許任何密碼（僅用於開發測試）
-    if (password !== 'admin123') {
-      throw new UnauthorizedException('無效的電子郵件或密碼')
+    // 使用 bcrypt 驗證密碼
+    const isPasswordValid = await bcrypt.compare(password, user.password)
+    if (!isPasswordValid) {
+      this.logger.warn(`Invalid password for user: ${email}`)
+      return null
     }
 
-    // 生成 JWT token
+    // 返回使用者資料（不包含密碼）
+    const { password: _, ...result } = user
+    this.logger.log(`User validated successfully: ${email}`)
+    return result
+  }
+
+  /**
+   * 登入驗證（供 Passport Local Strategy 使用後生成 token）
+   */
+  async login(user: { id: string; email: string; name: string }) {
     const payload = {
       sub: user.id,
       email: user.email,

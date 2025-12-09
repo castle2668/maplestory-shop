@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
 
-import { getCurrentUser } from '@/lib/firebase/auth'
+import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 
 export async function POST() {
   try {
-    const user = getCurrentUser()
+    const session = await getServerSession(authOptions)
 
-    if (!user) {
+    if (!session?.user) {
       return NextResponse.json(
         {
           success: false,
@@ -19,8 +20,9 @@ export async function POST() {
     return NextResponse.json({
       success: true,
       user: {
-        uid: user.uid,
-        email: user.email,
+        id: session.user.id,
+        email: session.user.email,
+        name: session.user.name,
       },
     })
   } catch (error: any) {

@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common'
 import { ConfigModule } from '@nestjs/config'
+import { PassportModule } from '@nestjs/passport'
 
-import { AuthController } from './auth/auth.controller'
-import { AuthService } from './auth/auth.service'
+import { AuthModule } from './auth/auth.module'
+import { DatabaseModule } from './database/database.module'
 
 @Module({
   imports: [
@@ -10,8 +11,9 @@ import { AuthService } from './auth/auth.service'
       isGlobal: true,
       envFilePath: '.env',
     }),
+    DatabaseModule,
+    PassportModule,
+    AuthModule,
   ],
-  controllers: [AuthController],
-  providers: [AuthService],
 })
 export class AppModule {}

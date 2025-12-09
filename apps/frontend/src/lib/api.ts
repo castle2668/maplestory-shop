@@ -1,8 +1,7 @@
 import axios from 'axios'
+import { getSession } from 'next-auth/react'
 
-import { auth } from '@/lib/firebase/config'
-
-// 使用本地 API 路由（連接 Firebase 或作為 API Gateway 的代理）
+// 使用本地 API 路由（連接 API Gateway 的代理）
 // 空字串表示使用相對路徑，在伺服器端會使用內部路由，在客戶端會使用當前域名
 const baseURL = ''
 
@@ -15,20 +14,20 @@ const apiRequest = axios.create({
   withCredentials: true,
 })
 
-// 請求攔截器：自動加入 Firebase ID Token
+// 請求攔截器：自動加入 NextAuth JWT Token
 apiRequest.interceptors.request.use(
   async config => {
     // 只在客戶端執行
-    if (typeof window !== 'undefined' && auth.currentUser) {
+    if (typeof window !== 'undefined') {
       try {
-        // 直接從 Firebase Auth 取得最新的 ID Token
-        const token = await auth.currentUser.getIdToken()
-        if (token) {
-          config.headers.Authorization = token
+        // 從 NextAuth session 取得 accessToken
+        const session = await getSession()
+        if (session?.accessToken) {
+          config.headers.Authorization = `Bearer ${session.accessToken}`
         }
       } catch (error) {
         // Token 取得失敗時不中斷請求，讓後端處理
-        console.error('Failed to get Firebase ID token:', error)
+        console.error('Failed to get NextAuth token:', error)
       }
     }
     return config
