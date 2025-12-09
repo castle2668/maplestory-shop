@@ -137,6 +137,10 @@
 - [RE:【情報】春風櫻爛漫，楓谷抽福袋](https://forum.gamer.com.tw/Co.php?bsn=7650&sn=6222785)
 - [新楓之谷 maplestory 中文官方網站—最團結的冒險！](https://tw.beanfun.com/maplestory/main.aspx)
 
+## :rocket: 快速開始 | Quick Start
+
+想要在本地環境運行這個專案？請參考 [本地開發指南](./LOCAL_DEVELOPMENT.md) 了解詳細的設置步驟。
+
 ## :maple_leaf: About Shop | 關於楓之谷電商
 
 - 網站名稱：MapleStory Shop
