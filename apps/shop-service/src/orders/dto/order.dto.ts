@@ -3,6 +3,7 @@ import {
   IsArray,
   IsBoolean,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   ValidateNested,
@@ -19,9 +20,25 @@ export class OrderProductDto {
   final_total!: number
 }
 
-export class CreateOrderDto {
+class UserDto {
   @IsString()
-  user!: string
+  name!: string
+
+  @IsString()
+  email!: string
+
+  @IsString()
+  tel!: string
+
+  @IsString()
+  address!: string
+}
+
+export class CreateOrderDto {
+  @IsObject()
+  @ValidateNested()
+  @Type(() => UserDto)
+  user!: UserDto
 
   @IsString()
   @IsOptional()

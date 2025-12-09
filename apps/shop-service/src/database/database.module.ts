@@ -3,6 +3,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config'
 import { TypeOrmModule } from '@nestjs/typeorm'
 
 import { Cart } from '../cart/entities/cart.entity'
+import { Coupon } from '../coupons/entities/coupon.entity'
+import { Order } from '../orders/entities/order.entity'
 import { Product } from '../products/entities/product.entity'
 
 @Global()
@@ -20,7 +22,7 @@ import { Product } from '../products/entities/product.entity'
           password: configService.get<string>('DB_PASSWORD') || 'postgres',
           database:
             configService.get<string>('DB_DATABASE') || 'maplestory_shop',
-          entities: [Product, Cart],
+          entities: [Product, Cart, Coupon, Order],
           synchronize: configService.get<string>('NODE_ENV') === 'development', // 開發環境自動同步建立表
           logging: configService.get<string>('NODE_ENV') === 'development',
         }

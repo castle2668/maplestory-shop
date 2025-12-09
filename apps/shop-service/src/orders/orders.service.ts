@@ -1,23 +1,38 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
+import { InjectRepository } from '@nestjs/typeorm'
+import { Repository } from 'typeorm'
 
 import { CreateOrderDto, UpdateOrderDto } from './dto/order.dto'
+import { Order } from './entities/order.entity'
 
 @Injectable()
 export class OrdersService {
-  // 暫時使用記憶體中的訂單資料，之後可以改為資料庫
-  private orders: any[] = []
+  constructor(
+    @InjectRepository(Order)
+    private readonly orderRepository: Repository<Order>
+  ) {}
 
   /**
    * 取得訂單列表
    */
   async findAll(userId?: string) {
-    let filteredOrders = this.orders
+    let orders: Order[]
     if (userId) {
-      filteredOrders = this.orders.filter(o => o.user === userId)
+      // 使用 JSONB 查詢，PostgreSQL 支援查詢 JSON 欄位
+      orders = await this.orderRepository
+        .createQueryBuilder('order')
+        .where("order.user->>'email' = :email", { email: userId })
+        .orWhere("order.user->>'name' = :name", { name: userId })
+        .orderBy('order.createdAt', 'DESC')
+        .getMany()
+    } else {
+      orders = await this.orderRepository.find({
+        order: { createdAt: 'DESC' },
+      })
     }
     return {
       success: true,
-      orders: filteredOrders,
+      orders,
     }
   }
 
@@ -25,7 +40,9 @@ export class OrdersService {
    * 取得單一訂單
    */
   async findOne(id: string) {
-    const order = this.orders.find(o => o.id === id)
+    const order = await this.orderRepository.findOne({
+      where: { id },
+    })
     if (!order) {
       throw new NotFoundException('訂單不存在')
     }
@@ -39,19 +56,21 @@ export class OrdersService {
    * 建立訂單
    */
   async create(createOrderDto: CreateOrderDto) {
-    const newOrder = {
-      id: Date.now().toString(),
-      ...createOrderDto,
+    const newOrder = this.orderRepository.create({
+      user: createOrderDto.user,
+      message: createOrderDto.message,
+      products: createOrderDto.products,
+      total: createOrderDto.total,
+      final_total: createOrderDto.final_total,
+      coupon: createOrderDto.coupon || null,
       is_paid: false,
       status: 'pending',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    }
-    this.orders.push(newOrder)
+    })
+    const savedOrder = await this.orderRepository.save(newOrder)
     return {
       success: true,
       message: '訂單建立成功',
-      orderId: newOrder.id,
+      orderId: savedOrder.id,
     }
   }
 
@@ -59,21 +78,20 @@ export class OrdersService {
    * 更新訂單
    */
   async update(id: string, updateOrderDto: UpdateOrderDto) {
-    const index = this.orders.findIndex(o => o.id === id)
-    if (index === -1) {
+    const order = await this.orderRepository.findOne({
+      where: { id },
+    })
+    if (!order) {
       throw new NotFoundException('訂單不存在')
     }
 
-    this.orders[index] = {
-      ...this.orders[index],
-      ...updateOrderDto,
-      updatedAt: new Date().toISOString(),
-    }
+    Object.assign(order, updateOrderDto)
+    const updatedOrder = await this.orderRepository.save(order)
 
     return {
       success: true,
       message: '訂單更新成功',
-      order: this.orders[index],
+      order: updatedOrder,
     }
   }
 }
