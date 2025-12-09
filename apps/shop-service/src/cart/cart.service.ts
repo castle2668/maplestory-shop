@@ -260,9 +260,10 @@ export class CartService {
     })
 
     if (!cart) {
+      // 如果購物車不存在，視為已經清空（可能已經被清空或從未建立）
       return {
-        success: false,
-        message: '購物車不存在',
+        success: true,
+        message: '購物車已清空（購物車不存在）',
       }
     }
 

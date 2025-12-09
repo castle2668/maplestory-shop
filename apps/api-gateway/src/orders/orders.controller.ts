@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common'
 import { ClientProxy } from '@nestjs/microservices'
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger'
-import { catchError, firstValueFrom, of, timeout } from 'rxjs'
+import { catchError, firstValueFrom, timeout } from 'rxjs'
 
 import { CreateOrderRequestDto } from './dto/create-order.dto'
 
@@ -155,26 +155,9 @@ export class OrdersController {
         )
       }
 
-      // 清空購物車
-      try {
-        const clearResult = await firstValueFrom(
-          this.shopService.send('cart.clear', userId).pipe(
-            timeout(5000),
-            catchError(error => {
-              this.logger.error('清空購物車失敗:', error)
-              throw error
-            })
-          )
-        )
-        if (!clearResult.success) {
-          this.logger.warn('清空購物車失敗:', clearResult.message)
-        } else {
-          this.logger.log('購物車已清空')
-        }
-      } catch (error) {
-        this.logger.error('清空購物車時發生錯誤:', error)
-        // 即使清空購物車失敗，訂單已經建立，繼續執行
-      }
+      // 注意：不在建立訂單時清空購物車，而是在付款成功時才清空
+      // 這樣用戶可以在付款前取消，購物車內容會保留，體驗更好
+      this.logger.log('✅ 訂單建立成功，購物車將在付款成功後清空')
 
       return orderResult
     } catch (error) {
@@ -373,24 +356,32 @@ export class OrdersController {
         )
       }
 
-      // 付款成功後，確保購物車已清空（雙重保險）
+      // 付款成功後，清空購物車
+      // 這是購物車清空的主要時機，確保只有真正完成付款才清空購物車
+      // 這樣用戶可以在付款前取消，購物車內容會保留，體驗更好
       const userId = 'guest'
       try {
         const clearResult = await firstValueFrom(
           this.shopService.send('cart.clear', userId).pipe(
             timeout(5000),
             catchError(error => {
-              this.logger.warn('付款後清空購物車失敗:', error)
-              return of({ success: false, message: '清空購物車失敗' })
+              this.logger.error('❌ 付款後清空購物車失敗:', error)
+              throw error
             })
           )
         )
-        if (clearResult.success) {
-          this.logger.log('付款後購物車已清空')
+        if (clearResult && clearResult.success) {
+          this.logger.log('✅ 付款成功，購物車已清空')
+        } else {
+          this.logger.warn(
+            '⚠️ 付款後清空購物車返回失敗:',
+            clearResult?.message || '未知錯誤'
+          )
         }
       } catch (error) {
-        this.logger.warn('付款後清空購物車時發生錯誤:', error)
+        this.logger.error('❌ 付款後清空購物車時發生錯誤:', error)
         // 即使清空購物車失敗，付款已經完成，繼續執行
+        // 但應該記錄錯誤以便後續處理
       }
 
       return {

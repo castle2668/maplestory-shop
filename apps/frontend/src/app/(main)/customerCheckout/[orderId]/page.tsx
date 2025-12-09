@@ -21,7 +21,7 @@ import { formatCurrency } from '@/utils/currency'
 
 const CustomerCheckout = () => {
   const params = useParams()
-  const { updateLoading, updateMessage } = useGlobal()
+  const { updateLoading, updateMessage, getCart } = useGlobal()
   const [order, setOrder] = useState<any>({ user: {}, products: [] })
 
   useEffect(() => {
@@ -82,6 +82,8 @@ const CustomerCheckout = () => {
           products: productsArray,
           user: orderData.user || {},
         })
+        // 付款成功後，重新載入購物車以更新前端狀態
+        await getCart()
         updateMessage('已完成付款！', 'success')
       }
     } catch {
