@@ -18,7 +18,7 @@ const AlertMessage = () => {
         top: '69px',
         left: '50%',
         marginLeft: '-125px',
-        zIndex: 1100,
+        zIndex: 1400, // 比 MUI Dialog (1300) 更高，確保顯示在對話框上方
       }}
     >
       {state.messages.map(item => (
