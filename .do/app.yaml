@@ -1,0 +1,190 @@
+name: maplestory-shop
+region: sgp
+
+# 環境變數（全域）
+envs:
+  - key: NODE_ENV
+    value: production
+
+# 資料庫服務
+databases:
+  - name: maplestory-shop-db
+    engine: PG
+    version: '16'
+    production: true
+    db_name: maplestory_shop
+    db_user: maplestory_shop_user
+
+# Redis 快取（使用 Redis 資料庫）
+# 注意：Digital Ocean App Platform 不直接支援 Redis，需要單獨建立 Redis 資料庫
+
+# 服務配置
+services:
+  # API Gateway 服務
+  - name: api-gateway
+    github:
+      repo: castle2668/maplestory-shop
+      branch: feature/monorepo
+      deploy_on_push: true
+    source_dir: /
+    build_command: |
+      corepack enable
+      corepack prepare pnpm@8.9.0 --activate
+      pnpm install --frozen-lockfile
+      pnpm --filter api-gateway build
+    run_command: pnpm --filter api-gateway start
+    environment_slug: node-js
+    instance_count: 1
+    instance_size_slug: basic-xxs
+    http_port: 2669
+    routes:
+      - path: /api
+    envs:
+      - key: PORT
+        value: '2669'
+      - key: AUTH_SERVICE_HOST
+        scope: RUN_TIME
+        value: ${auth-service.PRIVATE_IP}
+      - key: AUTH_SERVICE_PORT
+        value: '2670'
+      - key: SHOP_SERVICE_HOST
+        scope: RUN_TIME
+        value: ${shop-service.PRIVATE_IP}
+      - key: SHOP_SERVICE_PORT
+        value: '2671'
+      - key: JWT_SECRET
+        scope: RUN_TIME
+        type: SECRET
+    health_check:
+      http_path: /api/docs
+      initial_delay_seconds: 30
+      period_seconds: 10
+      timeout_seconds: 5
+      success_threshold: 1
+      failure_threshold: 3
+
+  # Auth Service 服務
+  - name: auth-service
+    github:
+      repo: castle2668/maplestory-shop
+      branch: feature/monorepo
+      deploy_on_push: true
+    source_dir: /
+    build_command: |
+      corepack enable
+      corepack prepare pnpm@8.9.0 --activate
+      pnpm install --frozen-lockfile
+      pnpm --filter auth-service build
+    run_command: pnpm --filter auth-service start
+    environment_slug: node-js
+    instance_count: 1
+    instance_size_slug: basic-xxs
+    http_port: 2670
+    envs:
+      - key: AUTH_SERVICE_PORT
+        value: '2670'
+      - key: DB_HOST
+        scope: RUN_TIME
+        value: ${maplestory-shop-db.PRIVATE_HOSTNAME}
+      - key: DB_PORT
+        scope: RUN_TIME
+        value: ${maplestory-shop-db.PRIVATE_PORT}
+      - key: DB_USERNAME
+        scope: RUN_TIME
+        value: ${maplestory-shop-db.USERNAME}
+      - key: DB_PASSWORD
+        scope: RUN_TIME
+        type: SECRET
+        value: ${maplestory-shop-db.PASSWORD}
+      - key: DB_DATABASE
+        scope: RUN_TIME
+        value: ${maplestory-shop-db.DATABASE}
+      - key: JWT_SECRET
+        scope: RUN_TIME
+        type: SECRET
+      - key: JWT_EXPIRES_IN
+        value: '7d'
+
+  # Shop Service 服務
+  - name: shop-service
+    github:
+      repo: castle2668/maplestory-shop
+      branch: feature/monorepo
+      deploy_on_push: true
+    source_dir: /
+    build_command: |
+      corepack enable
+      corepack prepare pnpm@8.9.0 --activate
+      pnpm install --frozen-lockfile
+      pnpm --filter shop-service build
+    run_command: pnpm --filter shop-service start
+    environment_slug: node-js
+    instance_count: 1
+    instance_size_slug: basic-xxs
+    http_port: 2671
+    envs:
+      - key: SHOP_SERVICE_PORT
+        value: '2671'
+      - key: DB_HOST
+        scope: RUN_TIME
+        value: ${maplestory-shop-db.PRIVATE_HOSTNAME}
+      - key: DB_PORT
+        scope: RUN_TIME
+        value: ${maplestory-shop-db.PRIVATE_PORT}
+      - key: DB_USERNAME
+        scope: RUN_TIME
+        value: ${maplestory-shop-db.USERNAME}
+      - key: DB_PASSWORD
+        scope: RUN_TIME
+        type: SECRET
+        value: ${maplestory-shop-db.PASSWORD}
+      - key: DB_DATABASE
+        scope: RUN_TIME
+        value: ${maplestory-shop-db.DATABASE}
+      - key: REDIS_HOST
+        scope: RUN_TIME
+        type: SECRET
+      - key: REDIS_PORT
+        value: '6379'
+      - key: REDIS_PASSWORD
+        scope: RUN_TIME
+        type: SECRET
+
+  # Frontend 服務
+  - name: frontend
+    github:
+      repo: castle2668/maplestory-shop
+      branch: feature/monorepo
+      deploy_on_push: true
+    source_dir: /
+    build_command: |
+      corepack enable
+      corepack prepare pnpm@8.9.0 --activate
+      pnpm install --frozen-lockfile
+      pnpm --filter frontend build
+    run_command: pnpm --filter frontend start
+    environment_slug: node-js
+    instance_count: 1
+    instance_size_slug: basic-xxs
+    http_port: 2668
+    routes:
+      - path: /
+    envs:
+      - key: PORT
+        value: '2668'
+      - key: NEXTAUTH_URL
+        scope: RUN_TIME
+        type: SECRET
+      - key: NEXTAUTH_SECRET
+        scope: RUN_TIME
+        type: SECRET
+      - key: API_GATEWAY_URL
+        scope: RUN_TIME
+        value: ${api-gateway.PUBLIC_URL}
+    health_check:
+      http_path: /
+      initial_delay_seconds: 30
+      period_seconds: 10
+      timeout_seconds: 5
+      success_threshold: 1
+      failure_threshold: 3

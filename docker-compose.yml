@@ -1,25 +1,84 @@
 services:
+  # 開發環境：PostgreSQL 資料庫
+  postgres:
+    image: postgres:16-alpine
+    container_name: maplestory-shop-postgres
+    profiles:
+      - dev
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: maplestory_shop
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # 開發環境：Redis 快取
+  redis:
+    image: redis:7-alpine
+    container_name: maplestory-shop-redis
+    profiles:
+      - dev
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # 開發環境：pgAdmin 資料庫管理工具
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: maplestory-shop-pgadmin
+    profiles:
+      - dev
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "2673:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # 生產環境：前端應用
   app:
     build:
       context: .
       dockerfile: Dockerfile
       # Docker Compose 會自動讀取根目錄的 .env 檔案
-      args:
-        - NEXT_PUBLIC_FIREBASE_API_KEY=${NEXT_PUBLIC_FIREBASE_API_KEY}
-        - NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
-        - NEXT_PUBLIC_FIREBASE_PROJECT_ID=${NEXT_PUBLIC_FIREBASE_PROJECT_ID}
-        - NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET}
-        - NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID}
-        - NEXT_PUBLIC_FIREBASE_APP_ID=${NEXT_PUBLIC_FIREBASE_APP_ID}
-        - FIREBASE_ADMIN_SERVICE_ACCOUNT=${FIREBASE_ADMIN_SERVICE_ACCOUNT}
+      # 如果需要建置時傳入環境變數，可以在這裡加入 args
+    profiles:
+      - prod
     ports:
-      - "3000:3000"
+      - "2668:2668"
     # 執行時也讀取 .env
     env_file:
       - .env
     environment:
       - NODE_ENV=production
-      - PORT=3000
+      - PORT=2668
       - HOSTNAME=0.0.0.0
     restart: unless-stopped
     container_name: maplestory-shop
+
+volumes:
+  postgres_data:
+  redis_data:
+  pgadmin_data:

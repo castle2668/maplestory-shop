@@ -1,6 +1,7 @@
 .DS_Store
 node_modules
-/dist
+dist/
+**/dist/
 
 # 環境變數檔案
 .env
@@ -14,6 +15,7 @@ yarn-error.log*
 
 # Editor directories and files
 .idea
+
 # .vscode
 *.suo
 *.ntvs*
@@ -21,3 +23,14 @@ yarn-error.log*
 *.sln
 *.sw?
 .next
+
+# pnpm
+.pnpm-store/
+pnpm-lock.yaml
+node_modules/
+
+# Turbo
+.turbo/
+
+# TypeScript
+**/tsconfig.tsbuildinfo

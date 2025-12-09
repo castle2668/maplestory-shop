@@ -1,0 +1,18 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Docker Compose 會自動讀取根目錄的 .env 檔案
+      # 如果需要建置時傳入環境變數，可以在這裡加入 args
+    ports:
+      - "2668:2668"
+    # 執行時也讀取 .env
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PORT=2668
+      - HOSTNAME=0.0.0.0
+    restart: unless-stopped
+    container_name: maplestory-shop
