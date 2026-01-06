@@ -23,37 +23,16 @@ export const getAdminAuth = (): Auth => {
 
   // 初始化新的 app
   try {
-    // 使用環境變數中的服務帳號憑證
-    // 方式 1: 使用 JSON 字串（推薦用於 Vercel 等平台）
-    if (process.env.FIREBASE_ADMIN_SERVICE_ACCOUNT) {
-      const serviceAccount = JSON.parse(
-        process.env.FIREBASE_ADMIN_SERVICE_ACCOUNT
-      )
-      adminApp = initializeApp({
-        credential: cert(serviceAccount),
-      })
+    if (!process.env.FIREBASE_ADMIN_SERVICE_ACCOUNT) {
+      throw new Error('缺少 FIREBASE_ADMIN_SERVICE_ACCOUNT 環境變數')
     }
-    // 方式 2: 使用個別環境變數
-    else if (
-      process.env.FIREBASE_ADMIN_PROJECT_ID &&
-      process.env.FIREBASE_ADMIN_CLIENT_EMAIL &&
-      process.env.FIREBASE_ADMIN_PRIVATE_KEY
-    ) {
-      adminApp = initializeApp({
-        credential: cert({
-          projectId: process.env.FIREBASE_ADMIN_PROJECT_ID,
-          clientEmail: process.env.FIREBASE_ADMIN_CLIENT_EMAIL,
-          privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY.replace(
-            /\\n/g,
-            '\n'
-          ),
-        }),
-      })
-    }
-    // 方式 3: 使用應用程式預設憑證（用於本地開發，需要設定 GOOGLE_APPLICATION_CREDENTIALS）
-    else {
-      adminApp = initializeApp()
-    }
+
+    const serviceAccount = JSON.parse(
+      process.env.FIREBASE_ADMIN_SERVICE_ACCOUNT
+    )
+    adminApp = initializeApp({
+      credential: cert(serviceAccount),
+    })
 
     adminAuth = getAuth(adminApp)
     return adminAuth
