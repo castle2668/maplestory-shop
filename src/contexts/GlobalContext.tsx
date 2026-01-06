@@ -9,6 +9,7 @@ import {
   useEffect,
   useReducer,
 } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import {
   apiAddCart,
@@ -127,6 +128,7 @@ interface GlobalContextType {
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined)
 
 const GlobalProvider = ({ children }: { children: ReactNode }) => {
+  const { t } = useTranslation()
   const [state, dispatch] = useReducer(globalReducer, initialState)
   const router = useRouter()
 
@@ -171,13 +173,13 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       updateLoading(true)
       const response = await apiRemoveCart(id)
       if (response.data.success) {
-        updateMessage('產品刪除成功', 'success')
+        updateMessage(t('MESSAGES.REMOVE_SUCCESS'), 'success')
         await getCart()
       } else {
-        updateMessage('Oops！出現錯誤了！', 'danger')
+        updateMessage(t('COMMON.ERROR'), 'danger')
       }
     } catch {
-      updateMessage('Oops！出現錯誤了！', 'danger')
+      updateMessage(t('COMMON.ERROR'), 'danger')
     } finally {
       updateLoading(false)
     }
@@ -194,13 +196,13 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       }
       const response = await apiAddCart(cart)
       if (response.data.success && response.data.message) {
-        updateMessage('產品加入購物車成功', 'success')
+        updateMessage(t('MESSAGES.ADD_TO_CART_SUCCESS'), 'success')
         await getCart()
       } else {
-        updateMessage('Oops！出現錯誤了！', 'danger')
+        updateMessage(t('COMMON.ERROR'), 'danger')
       }
     } catch {
-      updateMessage('Oops！出現錯誤了！', 'danger')
+      updateMessage(t('COMMON.ERROR'), 'danger')
     } finally {
       updateLoading(false)
     }
@@ -217,14 +219,14 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       }
       const response = await apiAddCart(cart)
       if (response.data.success && response.data.message) {
-        updateMessage('產品加入購物車成功', 'success')
+        updateMessage(t('MESSAGES.ADD_TO_CART_SUCCESS'), 'success')
         await getCart()
         router.push('/customerOrder')
       } else {
-        updateMessage('Oops！出現錯誤了！', 'danger')
+        updateMessage(t('COMMON.ERROR'), 'danger')
       }
     } catch {
-      updateMessage('Oops！出現錯誤了！', 'danger')
+      updateMessage(t('COMMON.ERROR'), 'danger')
     } finally {
       updateLoading(false)
     }
@@ -238,13 +240,13 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       updateLoading(true)
       const response = await apiUpdateCartQty(pid, newQty)
       if (response.data.success) {
-        updateMessage('產品數量已更新', 'success')
+        updateMessage(t('MESSAGES.UPDATE_QTY_SUCCESS'), 'success')
         await getCart()
       } else {
-        updateMessage('Oops！出現錯誤了！', 'danger')
+        updateMessage(t('COMMON.ERROR'), 'danger')
       }
     } catch {
-      updateMessage('Oops！出現錯誤了！', 'danger')
+      updateMessage(t('COMMON.ERROR'), 'danger')
     } finally {
       updateLoading(false)
     }
@@ -262,13 +264,13 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       updateLoading(true)
       const response = await apiUpdateCartQty(pid, newQty)
       if (response.data.success) {
-        updateMessage('產品數量已更新', 'success')
+        updateMessage(t('MESSAGES.UPDATE_QTY_SUCCESS'), 'success')
         await getCart()
       } else {
-        updateMessage('Oops！出現錯誤了！', 'danger')
+        updateMessage(t('COMMON.ERROR'), 'danger')
       }
     } catch {
-      updateMessage('Oops！出現錯誤了！', 'danger')
+      updateMessage(t('COMMON.ERROR'), 'danger')
     } finally {
       updateLoading(false)
     }
@@ -276,7 +278,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
 
   const addCouponCode = async (couponCode: string) => {
     if (!couponCode || couponCode.trim() === '') {
-      updateMessage('請輸入優惠券代碼', 'warning')
+      updateMessage(t('CART.ENTER_COUPON_CODE'), 'warning')
       return
     }
 
@@ -289,15 +291,16 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       }
       const response = await apiAddCoupon(coupon)
       if (response.data.success) {
-        updateMessage('優惠碼套用成功', 'success')
+        updateMessage(t('CART.COUPON_SUCCESS'), 'success')
         await getCart()
       } else {
         // 處理 API 返回的錯誤訊息
-        const errorMessage = response.data.message || '優惠券套用失敗'
+        const errorMessage = response.data.message || t('CART.COUPON_ERROR')
         updateMessage(errorMessage, 'danger')
       }
     } catch (error: any) {
-      const errorMessage = error.response?.data?.message || '優惠券套用失敗'
+      const errorMessage =
+        error.response?.data?.message || t('CART.COUPON_ERROR')
       updateMessage(errorMessage, 'danger')
     } finally {
       updateLoading(false)

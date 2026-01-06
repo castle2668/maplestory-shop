@@ -7,12 +7,14 @@ import Paper from '@mui/material/Paper'
 import TextField from '@mui/material/TextField'
 import { useRouter } from 'next/navigation'
 import { FormEvent, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useAuth } from '@/contexts/AuthContext'
 import { useGlobal } from '@/contexts/GlobalContext'
 import { adminSignIn } from '@/lib/firebase/auth'
 
 export default function Login() {
+  const { t } = useTranslation()
   const router = useRouter()
   const { updateMessage } = useGlobal()
   const { user, loading } = useAuth()
@@ -33,10 +35,10 @@ export default function Login() {
       // 直接在客戶端使用 Firebase Auth 登入
       // Token 會自動由 Firebase Auth 管理，API 請求時會自動取得
       await adminSignIn(formData.username, formData.password)
-      updateMessage('登入成功', 'success')
+      updateMessage(t('LOGIN.SUCCESS'), 'success')
       // AuthContext 會自動偵測到登入狀態變化，useEffect 會處理重定向
     } catch (error: any) {
-      updateMessage(error.message || '登入失敗', 'danger')
+      updateMessage(error.message || t('LOGIN.ERROR'), 'danger')
     } finally {
       setIsSubmitting(false)
     }
@@ -90,7 +92,7 @@ export default function Login() {
           </Box>
           <TextField
             fullWidth
-            label="帳號"
+            label={t('LOGIN.USERNAME')}
             type="email"
             value={formData.username}
             onChange={e =>
@@ -103,12 +105,18 @@ export default function Login() {
           />
           <TextField
             fullWidth
-            label="密碼"
+            label={t('LOGIN.PASSWORD')}
             type="password"
             value={formData.password}
             onChange={e =>
               setFormData({ ...formData, password: e.target.value })
             }
+            onKeyDown={e => {
+              if (e.key === 'Enter' && !isSubmitting) {
+                e.preventDefault()
+                handleSignin(e as unknown as FormEvent)
+              }
+            }}
             placeholder="Password"
             required
             sx={{ mb: 2 }}
@@ -121,7 +129,7 @@ export default function Login() {
               size="large"
               disabled={isSubmitting}
             >
-              {isSubmitting ? '登入中...' : '登入'}
+              {isSubmitting ? t('LOGIN.SUBMITTING') : t('LOGIN.SUBMIT')}
             </Button>
           </Box>
         </Paper>

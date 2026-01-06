@@ -14,14 +14,16 @@ import Typography from '@mui/material/Typography'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiGetOrder, apiPayOrder } from '@/lib/api'
 import { formatCurrency } from '@/utils/currency'
 
 const CustomerCheckout = () => {
+  const { t } = useTranslation()
   const params = useParams()
-  const { updateLoading, updateMessage } = useGlobal()
+  const { updateLoading, updateMessage, getCart } = useGlobal()
   const [order, setOrder] = useState<any>({ user: {}, products: [] })
 
   useEffect(() => {
@@ -82,10 +84,11 @@ const CustomerCheckout = () => {
           products: productsArray,
           user: orderData.user || {},
         })
-        updateMessage('已完成付款！', 'success')
+        await getCart()
+        updateMessage(t('CHECKOUT.PAYMENT_SUCCESS'), 'success')
       }
     } catch {
-      updateMessage('付款失敗', 'danger')
+      updateMessage(t('CHECKOUT.PAYMENT_ERROR'), 'danger')
     } finally {
       updateLoading(false)
     }
@@ -105,7 +108,7 @@ const CustomerCheckout = () => {
               borderBottom: '3px solid #c1170c',
             }}
           >
-            確認訂單
+            {t('CHECKOUT.CONFIRM_ORDER')}
           </Typography>
         </Box>
       ) : (
@@ -114,16 +117,16 @@ const CustomerCheckout = () => {
             variant="h3"
             sx={{
               fontWeight: 600,
-              mb: 3,
+              mb: 4,
               pb: 2,
               display: 'inline-block',
               borderBottom: '3px solid #c1170c',
             }}
           >
-            付款完成
+            {t('CHECKOUT.PAYMENT_COMPLETE')}
           </Typography>
-          <Typography variant="h6" sx={{ mb: 3 }}>
-            感謝您的購買，我們將會盡快出貨！
+          <Typography variant="h6" sx={{ mb: 4 }}>
+            {t('CHECKOUT.THANK_YOU')}
           </Typography>
         </Box>
       )}
@@ -136,7 +139,7 @@ const CustomerCheckout = () => {
             backgroundRepeat: 'no-repeat',
             backgroundPosition: 'center center',
             height: { xs: 300, md: 500 },
-            mb: 3,
+            mb: 4,
           }}
         />
       )}
@@ -149,14 +152,18 @@ const CustomerCheckout = () => {
         }}
       >
         {!order.is_paid && (
-          <TableContainer component={Paper} sx={{ mb: 5 }}>
+          <TableContainer component={Paper} sx={{ mb: 4 }}>
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ whiteSpace: 'nowrap' }}>商品名稱</TableCell>
-                  <TableCell sx={{ whiteSpace: 'nowrap' }}>數量</TableCell>
+                  <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                    {t('CART.PRODUCT_NAME')}
+                  </TableCell>
+                  <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                    {t('CART.QUANTITY')}
+                  </TableCell>
                   <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                    單價
+                    {t('CHECKOUT.UNIT_PRICE')}
                   </TableCell>
                 </TableRow>
               </TableHead>
@@ -178,7 +185,9 @@ const CustomerCheckout = () => {
               <TableBody>
                 <TableRow>
                   <TableCell colSpan={2} align="right">
-                    <Typography fontWeight="bold">總計</Typography>
+                    <Typography fontWeight="bold">
+                      {t('CHECKOUT.TOTAL')}
+                    </Typography>
                   </TableCell>
                   <TableCell align="right">
                     {formatCurrency(order.total)}
@@ -201,47 +210,49 @@ const CustomerCheckout = () => {
                 borderBottom: '3px solid #c1170c',
               }}
             >
-              訂單資訊
+              {t('CHECKOUT.ORDER_INFO')}
             </Typography>
           </Box>
         )}
 
-        <TableContainer component={Paper} sx={{ mb: 3 }}>
+        <TableContainer component={Paper} sx={{ mb: 4 }}>
           <Table>
             <TableBody>
               <TableRow>
                 <TableCell component="th" sx={{ fontWeight: 'bold' }}>
-                  Email
+                  {t('CHECKOUT.EMAIL')}
                 </TableCell>
                 <TableCell>{order.user?.email}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell component="th" sx={{ fontWeight: 'bold' }}>
-                  姓名
+                  {t('CHECKOUT.NAME')}
                 </TableCell>
                 <TableCell>{order.user?.name}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell component="th" sx={{ fontWeight: 'bold' }}>
-                  收件人電話
+                  {t('CHECKOUT.RECIPIENT_PHONE')}
                 </TableCell>
                 <TableCell>{order.user?.tel}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell component="th" sx={{ fontWeight: 'bold' }}>
-                  收件人地址
+                  {t('CHECKOUT.RECIPIENT_ADDRESS')}
                 </TableCell>
                 <TableCell>{order.user?.address}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell component="th" sx={{ fontWeight: 'bold' }}>
-                  付款狀態
+                  {t('CHECKOUT.PAYMENT_STATUS')}
                 </TableCell>
                 <TableCell>
                   {!order.is_paid ? (
-                    <Typography>尚未付款</Typography>
+                    <Typography>{t('CHECKOUT.NOT_PAID')}</Typography>
                   ) : (
-                    <Typography color="success.main">付款完成</Typography>
+                    <Typography color="success.main">
+                      {t('CHECKOUT.PAID')}
+                    </Typography>
                   )}
                 </TableCell>
               </TableRow>
@@ -249,7 +260,7 @@ const CustomerCheckout = () => {
           </Table>
         </TableContainer>
 
-        <Box sx={{ textAlign: 'right' }}>
+        <Box sx={{ textAlign: 'right', mb: 4 }}>
           {!order.is_paid ? (
             <>
               <Button
@@ -258,7 +269,7 @@ const CustomerCheckout = () => {
                 variant="outlined"
                 color="primary"
               >
-                取消購買
+                {t('CHECKOUT.CANCEL_PURCHASE')}
               </Button>
               <Button
                 variant="contained"
@@ -266,7 +277,7 @@ const CustomerCheckout = () => {
                 onClick={handlePayOrder}
                 sx={{ ml: 2 }}
               >
-                確認付款
+                {t('CHECKOUT.CONFIRM_PAYMENT')}
               </Button>
             </>
           ) : (
@@ -277,7 +288,7 @@ const CustomerCheckout = () => {
                 variant="outlined"
                 color="primary"
               >
-                回到首頁
+                {t('CHECKOUT.BACK_HOME')}
               </Button>
               <Button
                 component={Link}
@@ -286,7 +297,7 @@ const CustomerCheckout = () => {
                 color="primary"
                 sx={{ ml: 2 }}
               >
-                繼續逛逛
+                {t('CHECKOUT.CONTINUE_SHOPPING')}
               </Button>
             </>
           )}

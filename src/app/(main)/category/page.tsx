@@ -11,29 +11,51 @@ import Typography from '@mui/material/Typography'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Pagination from '@/components/shared/Pagination'
 import { useGlobal } from '@/contexts/GlobalContext'
 import { useProducts } from '@/contexts/ProductsContext'
 import { formatCurrency } from '@/utils/currency'
 
-const categories = [
-  { name: '', image: '/images/GIFs/pig.gif', label: '所有商品' },
-  { name: '熱銷商品', image: '/images/Korean Fan.png', label: '熱銷商品' },
-  { name: '最新商品', image: '/images/Poison Mushroom.png', label: '最新商品' },
-  { name: '楓葉武器', image: '/images/MapleScorpio.png', label: '楓葉武器' },
-  { name: '楓葉防具', image: '/images/MapleShield.png', label: '楓葉防具' },
-  {
-    name: '不速之客',
-    image: '/images/Last Unwelcome Guest Dagger (LUK).png',
-    label: '不速之客',
-  },
-]
+const useCategories = () => {
+  const { t } = useTranslation()
+  return [
+    { name: '', image: '/images/GIFs/pig.gif', label: t('CATEGORY.ALL') },
+    {
+      name: '熱銷商品',
+      image: '/images/Korean Fan.png',
+      label: t('CATEGORY.HOT'),
+    },
+    {
+      name: '最新商品',
+      image: '/images/Poison Mushroom.png',
+      label: t('CATEGORY.NEW'),
+    },
+    {
+      name: '楓葉武器',
+      image: '/images/MapleScorpio.png',
+      label: t('CATEGORY.MAPLE_WEAPON'),
+    },
+    {
+      name: '楓葉防具',
+      image: '/images/MapleShield.png',
+      label: t('CATEGORY.MAPLE_ARMOR'),
+    },
+    {
+      name: '不速之客',
+      image: '/images/Last Unwelcome Guest Dagger (LUK).png',
+      label: t('CATEGORY.UNWELCOME_GUEST'),
+    },
+  ]
+}
 
 const Category = () => {
+  const { t } = useTranslation()
   const { state: productsState, getAllProducts, getProducts } = useProducts()
   const { addToCart } = useGlobal()
   const [tempCategory, setTempCategory] = useState('')
+  const categories = useCategories()
 
   useEffect(() => {
     getAllProducts()
@@ -141,7 +163,8 @@ const Category = () => {
                 borderBottom: '3px solid #c1170c',
               }}
             >
-              {tempCategory || '所有商品'}
+              {categories.find(c => c.name === tempCategory)?.label ||
+                t('CATEGORY.ALL')}
             </Typography>
             <Box
               sx={{
@@ -264,7 +287,7 @@ const Category = () => {
                       color="secondary"
                       fullWidth
                     >
-                      查看更多
+                      {t('PRODUCT.VIEW_MORE')}
                     </Button>
                     <Button
                       variant="outlined"
@@ -272,7 +295,7 @@ const Category = () => {
                       fullWidth
                       onClick={() => addToCart(item.id, 1)}
                     >
-                      加入購物車
+                      {t('PRODUCT.ADD_TO_CART')}
                     </Button>
                   </CardActions>
                 </Card>

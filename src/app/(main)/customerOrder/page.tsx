@@ -21,12 +21,14 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiCreateOrder } from '@/lib/api'
 import { formatCurrency } from '@/utils/currency'
 
 const CustomerOrder = () => {
+  const { t } = useTranslation()
   const router = useRouter()
   const {
     state,
@@ -55,16 +57,16 @@ const CustomerOrder = () => {
       !form.user.email ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.user.email)
     ) {
-      newErrors.email = '請輸入有效的 Email'
+      newErrors.email = t('VALIDATION.INVALID_EMAIL')
     }
     if (!form.user.name) {
-      newErrors.name = '請輸入收件人姓名'
+      newErrors.name = t('VALIDATION.REQUIRED_NAME')
     }
     if (!form.user.tel || !/^\d+$/.test(form.user.tel)) {
-      newErrors.tel = '請輸入有效的電話號碼'
+      newErrors.tel = t('VALIDATION.INVALID_PHONE')
     }
     if (!form.user.address) {
-      newErrors.address = '請輸入收件人地址'
+      newErrors.address = t('VALIDATION.REQUIRED_ADDRESS')
     }
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
@@ -73,7 +75,7 @@ const CustomerOrder = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!validateForm()) {
-      updateMessage('請檢查表單欄位', 'warning')
+      updateMessage(t('CHECKOUT.CHECK_FORM'), 'warning')
       return
     }
     try {
@@ -83,7 +85,7 @@ const CustomerOrder = () => {
         router.push(`/customerCheckout/${response.data.orderId}`)
       }
     } catch {
-      updateMessage('訂單建立失敗', 'danger')
+      updateMessage(t('CHECKOUT.ORDER_ERROR'), 'danger')
     } finally {
       updateLoading(false)
     }
@@ -118,23 +120,25 @@ const CustomerOrder = () => {
               borderBottom: '3px solid #c1170c',
             }}
           >
-            購物車內容
+            {t('CART.TITLE')}
           </Typography>
         </Box>
 
         {state.cart?.carts && state.cart.carts.length !== 0 ? (
-          <Box sx={{ mb: 5 }}>
+          <Box sx={{ mb: 4 }}>
             <TableContainer component={Paper}>
               <Table>
                 <TableHead>
                   <TableRow>
                     <TableCell sx={{ whiteSpace: 'nowrap' }}></TableCell>
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                      商品名稱
+                      {t('CART.PRODUCT_NAME')}
                     </TableCell>
-                    <TableCell sx={{ whiteSpace: 'nowrap' }}>數量</TableCell>
+                    <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                      {t('CART.QUANTITY')}
+                    </TableCell>
                     <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                      小計
+                      {t('CART.SUBTOTAL')}
                     </TableCell>
                   </TableRow>
                 </TableHead>
@@ -154,7 +158,7 @@ const CustomerOrder = () => {
                         {item.product.title}
                         {item.coupon && (
                           <Typography variant="body2" color="success.main">
-                            已套用優惠券
+                            {t('CART.COUPON_APPLIED')}
                           </Typography>
                         )}
                       </TableCell>
@@ -210,7 +214,9 @@ const CustomerOrder = () => {
                 <TableBody>
                   <TableRow>
                     <TableCell colSpan={3} align="right">
-                      <Typography fontWeight="bold">總金額</Typography>
+                      <Typography fontWeight="bold">
+                        {t('CART.TOTAL')}
+                      </Typography>
                     </TableCell>
                     <TableCell align="right">
                       {formatCurrency(state.cart?.total || 0)}
@@ -220,7 +226,7 @@ const CustomerOrder = () => {
                     <TableRow>
                       <TableCell colSpan={3} align="right">
                         <Typography fontWeight="bold" color="success.main">
-                          折扣價
+                          {t('CART.DISCOUNT_PRICE')}
                         </Typography>
                       </TableCell>
                       <TableCell align="right" sx={{ color: 'success.main' }}>
@@ -235,7 +241,7 @@ const CustomerOrder = () => {
               <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
                 <TextField
                   fullWidth
-                  placeholder="請輸入優惠碼"
+                  placeholder={t('CART.COUPON_PLACEHOLDER')}
                   value={couponCode}
                   onChange={e => setCouponCode(e.target.value)}
                   onKeyPress={e => {
@@ -254,7 +260,7 @@ const CustomerOrder = () => {
                   }}
                   sx={{ whiteSpace: 'nowrap' }}
                 >
-                  套用優惠碼
+                  {t('CART.APPLY_COUPON')}
                 </Button>
               </Box>
               {state.cart?.coupon && (
@@ -269,8 +275,8 @@ const CustomerOrder = () => {
                   }}
                 >
                   <Typography variant="body2" color="success.dark">
-                    已套用優惠券：{state.cart.coupon.code} (
-                    {state.cart.coupon.percent}% 折扣)
+                    {t('CART.COUPON_APPLIED')}: {state.cart.coupon.code} (
+                    {state.cart.coupon.percent}% {t('CART.DISCOUNT')})
                   </Typography>
                 </Box>
               )}
@@ -283,14 +289,12 @@ const CustomerOrder = () => {
               backgroundColor: '#ededed',
               borderRadius: '10px',
               py: 4,
-              mb: 5,
+              mb: 4,
             }}
           >
-            <Typography sx={{ mb: 1 }}>
-              購物車沒有東西哦！快去逛逛吧！
-            </Typography>
+            <Typography sx={{ mb: 1 }}>{t('CART.EMPTY')}</Typography>
             <Button component="a" href="/category" color="primary">
-              進入商城
+              {t('CART.ENTER_SHOP')}
             </Button>
           </Box>
         )}
@@ -306,18 +310,18 @@ const CustomerOrder = () => {
               borderBottom: '3px solid #c1170c',
             }}
           >
-            購買資訊
+            {t('CHECKOUT.TITLE')}
           </Typography>
         </Box>
 
         <Box
           component="form"
           onSubmit={handleSubmit}
-          sx={{ maxWidth: '800px', mx: 'auto' }}
+          sx={{ maxWidth: '800px', mx: 'auto', mb: 4 }}
         >
           <TextField
             fullWidth
-            label="Email"
+            label={t('CHECKOUT.EMAIL')}
             type="email"
             value={form.user.email}
             onChange={e =>
@@ -335,7 +339,7 @@ const CustomerOrder = () => {
 
           <TextField
             fullWidth
-            label="收件人姓名"
+            label={t('CHECKOUT.RECIPIENT_NAME')}
             value={form.user.name}
             onChange={e =>
               setForm({ ...form, user: { ...form.user, name: e.target.value } })
@@ -349,7 +353,7 @@ const CustomerOrder = () => {
 
           <TextField
             fullWidth
-            label="收件人電話"
+            label={t('CHECKOUT.RECIPIENT_PHONE')}
             type="tel"
             value={form.user.tel}
             onChange={e =>
@@ -364,7 +368,7 @@ const CustomerOrder = () => {
 
           <TextField
             fullWidth
-            label="收件人地址"
+            label={t('CHECKOUT.RECIPIENT_ADDRESS')}
             value={form.user.address}
             onChange={e =>
               setForm({
@@ -381,7 +385,7 @@ const CustomerOrder = () => {
 
           <TextField
             fullWidth
-            label="留言"
+            label={t('CHECKOUT.MESSAGE')}
             multiline
             rows={4}
             value={form.message}
@@ -398,7 +402,7 @@ const CustomerOrder = () => {
               size="large"
               disabled={!state.cart?.carts || state.cart.carts.length === 0}
             >
-              送出訂單
+              {t('CHECKOUT.SUBMIT_ORDER')}
             </Button>
           </Box>
         </Box>

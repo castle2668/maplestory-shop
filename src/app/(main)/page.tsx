@@ -15,6 +15,7 @@ import Typography from '@mui/material/Typography'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Autoplay, Navigation } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
 
@@ -37,6 +38,7 @@ const jobImages = [
 ]
 
 const Home = () => {
+  const { t } = useTranslation()
   const { state: productsState, getProducts } = useProducts()
   const { buyNow } = useGlobal()
 
@@ -47,6 +49,24 @@ const Home = () => {
   const hotProducts = (productsState.products || []).filter(
     item => item.category === '熱銷商品'
   )
+
+  const testimonials = [
+    {
+      image: '/images/npc1.png',
+      name: t('HOME.TESTIMONIALS.PERSON1.NAME'),
+      comment: t('HOME.TESTIMONIALS.PERSON1.COMMENT'),
+    },
+    {
+      image: '/images/npc2.png',
+      name: t('HOME.TESTIMONIALS.PERSON2.NAME'),
+      comment: t('HOME.TESTIMONIALS.PERSON2.COMMENT'),
+    },
+    {
+      image: '/images/npc3.png',
+      name: t('HOME.TESTIMONIALS.PERSON3.NAME'),
+      comment: t('HOME.TESTIMONIALS.PERSON3.COMMENT'),
+    },
+  ]
 
   return (
     <>
@@ -75,7 +95,7 @@ const Home = () => {
           }}
         >
           <Typography variant="h5" sx={{ lineHeight: 1.4 }}>
-            回到最初的感動…
+            {t('HOME.BANNER.TITLE')}
           </Typography>
           <Typography
             variant="h5"
@@ -97,7 +117,7 @@ const Home = () => {
               },
             }}
           >
-            我在冒險的起點等你！
+            {t('HOME.BANNER.SUBTITLE')}
           </Typography>
         </Box>
       </Box>
@@ -114,23 +134,19 @@ const Home = () => {
             borderBottom: '3px solid #c1170c',
           }}
         >
-          ABOUT US
+          {t('HOME.ABOUT.TITLE')}
         </Typography>
         <Typography variant="h4" sx={{ pb: 2 }}>
-          MapleStory Shop
+          {t('HOME.ABOUT.SHOP_NAME')}
         </Typography>
         <Box sx={{ maxWidth: '600px', mx: 'auto', mb: 3 }}>
-          <Typography>
-            在楓之谷世界中，打倒怪物後繼續前進是生存的唯一方式。 MapleStory Shop
-            提供您冒險時所需要的裝備，有了這些裝備，在執行任務時不管是怪物還是
-            BOSS 都能像切菜一樣輕鬆地打倒。
-          </Typography>
+          <Typography>{t('HOME.ABOUT.DESCRIPTION')}</Typography>
         </Box>
         <Link
           href="/category"
           style={{ color: '#c1170c', textDecoration: 'none' }}
         >
-          進入商城
+          {t('HOME.ABOUT.ENTER_SHOP')}
         </Link>
       </Container>
 
@@ -147,7 +163,7 @@ const Home = () => {
               borderBottom: '3px solid #c1170c',
             }}
           >
-            最受歡迎的商品
+            {t('HOME.BEST_SELLER.TITLE')}
           </Typography>
           {hotProducts.length > 0 && (
             <Swiper
@@ -181,7 +197,7 @@ const Home = () => {
                         }}
                       >
                         <Chip
-                          label="熱銷商品"
+                          label={t('CATEGORY.HOT')}
                           color="error"
                           sx={{
                             position: 'absolute',
@@ -270,7 +286,7 @@ const Home = () => {
                           color="secondary"
                           fullWidth
                         >
-                          查看更多
+                          {t('PRODUCT.VIEW_MORE')}
                         </Button>
                         <Button
                           variant="outlined"
@@ -278,7 +294,7 @@ const Home = () => {
                           fullWidth
                           onClick={() => buyNow(item.id, 1)}
                         >
-                          立即購買
+                          {t('PRODUCT.BUY_NOW')}
                         </Button>
                       </CardActions>
                     </Card>
@@ -302,7 +318,7 @@ const Home = () => {
               borderBottom: '3px solid #c1170c',
             }}
           >
-            看看其他人怎麼說
+            {t('HOME.TESTIMONIALS.TITLE')}
           </Typography>
           <Box
             sx={{
@@ -312,26 +328,7 @@ const Home = () => {
               mb: 4,
             }}
           >
-            {[
-              {
-                image: '/images/npc1.png',
-                name: '上班族阿凱',
-                comment:
-                  '在我還沒發現 MapleStory Shop 之前，我下班後還得自己花時間找資料。多虧了這裡有各式各樣的裝備與詳細的介紹，讓我省下許多時間並且購買到想要的裝備。',
-              },
-              {
-                image: '/images/npc2.png',
-                name: '大學生悠娜',
-                comment:
-                  '男友找我一起玩楓之谷，但是他平常都要上班，所以我總是一個人解任務。購買 MapleStory Shop 的裝備後，我練等的速度加快許多，不只提升我的遊戲體驗，也讓我找到一群好朋友交流哩。',
-              },
-              {
-                image: '/images/npc3.png',
-                name: '高中生奈蘿',
-                comment:
-                  '每天下課回到家的第一件事就是玩楓之谷，可是我每次都打不過任務裡的 BOSS。但是自從我買了 MapleStory Shop 推薦的裝備之後，打起怪來就像切菜一樣輕鬆了呢！',
-              },
-            ].map((person, index) => (
+            {testimonials.map((person, index) => (
               <Box key={index} sx={{ flex: 1 }}>
                 <Box
                   sx={{
@@ -363,7 +360,7 @@ const Home = () => {
               size="large"
               sx={{ fontWeight: 'bold', fontSize: { xs: 20, md: 24 } }}
             >
-              查看所有商品
+              {t('HOME.TESTIMONIALS.VIEW_ALL_PRODUCTS')}
             </Button>
           </Box>
         </Container>
@@ -381,10 +378,10 @@ const Home = () => {
             borderBottom: '3px solid #c1170c',
           }}
         >
-          各職業展示
+          {t('HOME.JOBS.TITLE')}
         </Typography>
         <Typography variant="h4" sx={{ mb: 4 }}>
-          我們為不同的職業提供裝備上的選擇。
+          {t('HOME.JOBS.DESCRIPTION')}
         </Typography>
         <Swiper
           modules={[Navigation, Autoplay]}

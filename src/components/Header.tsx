@@ -21,34 +21,45 @@ import { useTheme } from '@mui/material/styles'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
-const navItems = [
-  { href: '/', label: '首頁', icon: <HomeIcon /> },
-  { href: '/category', label: '所有商品', icon: <InventoryIcon /> },
-  { href: '/customerOrder', label: '購物車', icon: <ShoppingCartIcon /> },
-  {
-    href: 'https://github.com/castle2668',
-    label: '關於作者',
-    icon: <GitHubIcon />,
-    external: true,
-  },
-  { href: '/login', label: '登入', icon: <LoginIcon /> },
-]
+import LanguageSwitcher from './LanguageSwitcher'
+
+const useNavItems = () => {
+  const { t } = useTranslation()
+  return [
+    { href: '/', label: t('NAV.HOME'), icon: <HomeIcon /> },
+    { href: '/category', label: t('NAV.PRODUCTS'), icon: <InventoryIcon /> },
+    {
+      href: '/customerOrder',
+      label: t('NAV.CART'),
+      icon: <ShoppingCartIcon />,
+    },
+    {
+      href: 'https://github.com/castle2668',
+      label: t('NAV.ABOUT'),
+      icon: <GitHubIcon />,
+      external: true,
+    },
+    { href: '/login', label: t('NAV.LOGIN'), icon: <LoginIcon /> },
+  ]
+}
 
 const Header = () => {
   const pathname = usePathname()
   const theme = useTheme()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const navItems = useNavItems()
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen)
   }
 
   const drawer = (
-    <Box onClick={handleDrawerToggle} sx={{ textAlign: 'center' }}>
+    <Box sx={{ textAlign: 'center' }}>
       <List>
         {navItems.map(item => (
-          <ListItem key={item.href}>
+          <ListItem key={item.href} onClick={handleDrawerToggle}>
             <ListItemButton
               component={item.external ? 'a' : Link}
               href={item.href}
@@ -71,6 +82,9 @@ const Header = () => {
             </ListItemButton>
           </ListItem>
         ))}
+        <ListItem>
+          <LanguageSwitcher />
+        </ListItem>
       </List>
     </Box>
   )
@@ -125,7 +139,13 @@ const Header = () => {
               MapleStory
             </Box>
             {/* Navigation Buttons */}
-            <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 2 }}>
+            <Box
+              sx={{
+                display: { xs: 'none', md: 'flex' },
+                gap: 2,
+                alignItems: 'center',
+              }}
+            >
               {navItems.map(item => (
                 <Button
                   key={item.href}
@@ -165,6 +185,7 @@ const Header = () => {
                   {item.label}
                 </Button>
               ))}
+              <LanguageSwitcher />
             </Box>
           </Stack>
         </Container>

@@ -28,11 +28,13 @@ import Typography from '@mui/material/Typography'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useSyncExternalStore } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 import { formatCurrency } from '@/utils/currency'
 
 const Cart = () => {
+  const { t } = useTranslation()
   const router = useRouter()
   const pathname = usePathname()
   const { state, removeCart, addCouponCode, updateQty, updateQtyBySelect } =
@@ -135,7 +137,7 @@ const Cart = () => {
       </Fab>
 
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
-        <DialogTitle>購物車</DialogTitle>
+        <DialogTitle>{t('CART.DIALOG_TITLE')}</DialogTitle>
         <DialogContent>
           {state.cart?.carts && state.cart.carts.length !== 0 ? (
             <Box>
@@ -145,11 +147,13 @@ const Cart = () => {
                     <TableRow>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}></TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                        商品名稱
+                        {t('CART.PRODUCT_NAME')}
                       </TableCell>
-                      <TableCell sx={{ whiteSpace: 'nowrap' }}>數量</TableCell>
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                        {t('CART.QUANTITY')}
+                      </TableCell>
                       <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                        小計
+                        {t('CART.SUBTOTAL')}
                       </TableCell>
                     </TableRow>
                   </TableHead>
@@ -169,7 +173,7 @@ const Cart = () => {
                           {item.product.title}
                           {item.coupon && (
                             <Typography variant="body2" color="success.main">
-                              已套用優惠券
+                              {t('CART.COUPON_APPLIED')}
                             </Typography>
                           )}
                         </TableCell>
@@ -241,7 +245,7 @@ const Cart = () => {
                           color="text.primary"
                           fontWeight="bold"
                         >
-                          總金額
+                          {t('CART.TOTAL')}
                         </Typography>
                       </TableCell>
                       <TableCell align="right">
@@ -258,7 +262,7 @@ const Cart = () => {
                             color="success.main"
                             fontWeight="bold"
                           >
-                            折扣價
+                            {t('CART.DISCOUNT_PRICE')}
                           </Typography>
                         </TableCell>
                         <TableCell align="right">
@@ -275,7 +279,7 @@ const Cart = () => {
                 <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
                   <TextField
                     fullWidth
-                    placeholder="請輸入優惠碼"
+                    placeholder={t('CART.COUPON_PLACEHOLDER')}
                     value={couponCode}
                     onChange={e => setCouponCode(e.target.value)}
                     onKeyPress={e => {
@@ -290,7 +294,7 @@ const Cart = () => {
                     onClick={handleAddCoupon}
                     sx={{ whiteSpace: 'nowrap' }}
                   >
-                    套用優惠碼
+                    {t('CART.APPLY_COUPON')}
                   </Button>
                 </Box>
                 {state.cart?.coupon && (
@@ -305,8 +309,8 @@ const Cart = () => {
                     }}
                   >
                     <Typography variant="body2" color="success.dark">
-                      已套用優惠券：{state.cart.coupon.code} (
-                      {state.cart.coupon.percent}% 折扣)
+                      {t('CART.COUPON_APPLIED')}: {state.cart.coupon.code} (
+                      {state.cart.coupon.percent}% {t('CART.DISCOUNT')})
                     </Typography>
                   </Box>
                 )}
@@ -322,9 +326,9 @@ const Cart = () => {
                 style={{ marginBottom: '1rem' }}
               />
               <Typography variant="h5" color="text.secondary">
-                購物車空空的哦！
+                {t('CART.EMPTY_DIALOG')}
                 <br />
-                去看看心儀的商品吧
+                {t('CART.EMPTY_DIALOG_SUBTITLE')}
               </Typography>
             </Box>
           )}
@@ -332,13 +336,15 @@ const Cart = () => {
         <DialogActions>
           {state.cart?.carts && state.cart.carts.length !== 0 ? (
             <>
-              <Button onClick={handleClose}>再逛逛</Button>
+              <Button onClick={handleClose}>
+                {t('CART.CONTINUE_SHOPPING')}
+              </Button>
               <Button
                 variant="contained"
                 color="primary"
                 onClick={handleCheckout}
               >
-                結帳去
+                {t('CART.CHECKOUT')}
               </Button>
             </>
           ) : (
@@ -348,7 +354,7 @@ const Cart = () => {
               fullWidth
               onClick={handleGoShopping}
             >
-              前往購物商城
+              {t('CART.GO_SHOPPING')}
             </Button>
           )}
         </DialogActions>

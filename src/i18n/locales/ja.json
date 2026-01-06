@@ -1,0 +1,169 @@
+{
+  "COMMON": {
+    "LOADING": "読み込み中...",
+    "ERROR": "エラーが発生しました！",
+    "SUCCESS": "成功",
+    "CANCEL": "キャンセル",
+    "CONFIRM": "確認",
+    "SUBMIT": "送信",
+    "SAVE": "保存",
+    "DELETE": "削除",
+    "EDIT": "編集",
+    "BACK": "戻る",
+    "NEXT": "次へ",
+    "PREVIOUS": "前へ"
+  },
+  "NAV": {
+    "HOME": "ホーム",
+    "PRODUCTS": "商品一覧",
+    "CART": "カート",
+    "ABOUT": "著者について",
+    "LOGIN": "ログイン",
+    "LOGOUT": "ログアウト"
+  },
+  "HOME": {
+    "BANNER": {
+      "TITLE": "最初の感動に戻って...",
+      "SUBTITLE": "冒険の始まりで待っています！"
+    },
+    "ABOUT": {
+      "TITLE": "ABOUT US",
+      "SHOP_NAME": "MapleStory Shop",
+      "DESCRIPTION": "メイプルストーリーの世界では、モンスターを倒して前進することが生き残る唯一の方法です。MapleStory Shopは冒険に必要な装備を提供します。これらの装備があれば、どんなモンスターやボスも簡単に倒せます。",
+      "ENTER_SHOP": "ショップに入る"
+    },
+    "BEST_SELLER": {
+      "TITLE": "人気商品"
+    },
+    "TESTIMONIALS": {
+      "TITLE": "お客様の声",
+      "VIEW_ALL_PRODUCTS": "すべての商品を見る",
+      "PERSON1": {
+        "NAME": "会社員カイ",
+        "COMMENT": "MapleStory Shopを見つける前は、仕事後に自分で情報を探す時間を費やしていました。ここには様々な装備と詳細な説明があるおかげで、多くの時間を節約し、欲しい装備を購入できました。"
+      },
+      "PERSON2": {
+        "NAME": "大学生ユナ",
+        "COMMENT": "彼氏に一緒にメイプルストーリーをやろうと誘われましたが、彼は普段仕事があるので、私はいつも一人でクエストをしています。MapleStory Shopの装備を購入してから、レベル上げの速度が大幅に向上し、ゲーム体験が良くなっただけでなく、良い友達のグループも見つけました。"
+      },
+      "PERSON3": {
+        "NAME": "高校生ネロ",
+        "COMMENT": "毎日学校から帰宅して最初にすることはメイプルストーリーをプレイすることですが、クエストのボスにいつも勝てませんでした。でもMapleStory Shopでおすすめの装備を買ってからは、モンスターを倒すのが野菜を切るように簡単になりました！"
+      }
+    },
+    "JOBS": {
+      "TITLE": "職業紹介",
+      "DESCRIPTION": "様々な職業向けの装備をご用意しています。"
+    }
+  },
+  "CATEGORY": {
+    "ALL": "すべての商品",
+    "HOT": "人気商品",
+    "NEW": "新着商品",
+    "MAPLE_WEAPON": "メイプル武器",
+    "MAPLE_ARMOR": "メイプル防具",
+    "UNWELCOME_GUEST": "招かれざる客"
+  },
+  "PRODUCT": {
+    "VIEW_MORE": "詳細を見る",
+    "ADD_TO_CART": "カートに追加",
+    "BUY_NOW": "今すぐ購入",
+    "QUANTITY": "数量",
+    "PRICE": "価格",
+    "ORIGINAL_PRICE": "元の価格",
+    "SPECIAL_PRICE": "特別価格",
+    "DESCRIPTION": "商品説明",
+    "PRODUCT_DESCRIPTION": "【商品説明】",
+    "PRODUCT_SPECS": "【商品仕様】",
+    "SELECT_QUANTITY": "数量を選択",
+    "SELECT_QTY_OPTION": "{{num}} {{unit}}を購入",
+    "SUBTOTAL": "小計",
+    "CURRENCY_UNIT": "円",
+    "SHIPPING_INFO": "【配送およびその他の説明】",
+    "SHIPPING_NOTICE": "会員の個人情報を保護するため、発送ラベルの名前の一部を隠します。ご不便をおかけして申し訳ございません。",
+    "DELIVERY_TIME": "配送時間：",
+    "DELIVERY_TIME_HIGHLIGHT": "ヘネシス6時間配達（試験運用）",
+    "DELIVERY_TIME_DESC": "島内24時間配達。遅延の場合は100ポイント補償。年中無休、週末・祝日も出荷。",
+    "DELIVERY_METHOD": "配送方法：",
+    "DELIVERY_METHOD_DESC": "デュイ宅配サービスで配達。2回配達失敗し、3日間連絡が取れない場合は注文をキャンセルし、全額返金いたします。",
+    "DELIVERY_RANGE": "配送範囲：",
+    "DELIVERY_RANGE_DESC": "ビクトリアアイランドと離島地域のみ。一部の離島（クジラ島、ゴールドビーチ、台湾など）は港での受け取りが必要です。注意：私書箱は受け付けません。",
+    "AFTER_SALES": "アフターサービス：",
+    "AFTER_SALES_DESC": "初期不良交換"
+  },
+  "CART": {
+    "TITLE": "ショッピングカート",
+    "DIALOG_TITLE": "カート",
+    "EMPTY": "カートは空です！ショッピングに行きましょう！",
+    "EMPTY_DIALOG": "カートは空です！",
+    "EMPTY_DIALOG_SUBTITLE": "商品をチェックしましょう",
+    "ENTER_SHOP": "ショップに入る",
+    "GO_SHOPPING": "ショッピングに行く",
+    "CONTINUE_SHOPPING": "買い物を続ける",
+    "CHECKOUT": "レジに進む",
+    "PRODUCT_NAME": "商品名",
+    "QUANTITY": "数量",
+    "SUBTOTAL": "小計",
+    "TOTAL": "合計",
+    "DISCOUNT_PRICE": "割引価格",
+    "COUPON_APPLIED": "クーポン適用済み",
+    "COUPON_PLACEHOLDER": "クーポンコードを入力",
+    "APPLY_COUPON": "クーポンを適用",
+    "COUPON_SUCCESS": "クーポンが適用されました",
+    "COUPON_ERROR": "クーポンの適用に失敗しました",
+    "ENTER_COUPON_CODE": "クーポンコードを入力してください",
+    "DISCOUNT": "割引"
+  },
+  "CHECKOUT": {
+    "TITLE": "購入情報",
+    "EMAIL": "メールアドレス",
+    "RECIPIENT_NAME": "受取人名",
+    "RECIPIENT_PHONE": "受取人電話番号",
+    "RECIPIENT_ADDRESS": "受取人住所",
+    "MESSAGE": "メッセージ",
+    "SUBMIT_ORDER": "注文を送信",
+    "ORDER_SUCCESS": "注文が作成されました",
+    "ORDER_ERROR": "注文の作成に失敗しました",
+    "CHECK_FORM": "フォームの内容を確認してください",
+    "CONFIRM_ORDER": "注文確認",
+    "PAYMENT_COMPLETE": "お支払い完了",
+    "THANK_YOU": "ご購入ありがとうございます！できるだけ早く発送いたします！",
+    "ORDER_INFO": "注文情報",
+    "NAME": "お名前",
+    "PAYMENT_STATUS": "支払い状況",
+    "NOT_PAID": "未払い",
+    "PAID": "支払い済み",
+    "CANCEL_PURCHASE": "購入をキャンセル",
+    "CONFIRM_PAYMENT": "支払いを確認",
+    "BACK_HOME": "ホームに戻る",
+    "CONTINUE_SHOPPING": "買い物を続ける",
+    "PAYMENT_SUCCESS": "お支払いが完了しました！",
+    "PAYMENT_ERROR": "支払いに失敗しました",
+    "UNIT_PRICE": "単価",
+    "TOTAL": "合計"
+  },
+  "VALIDATION": {
+    "INVALID_EMAIL": "有効なメールアドレスを入力してください",
+    "REQUIRED_NAME": "受取人名を入力してください",
+    "INVALID_PHONE": "有効な電話番号を入力してください",
+    "REQUIRED_ADDRESS": "受取人住所を入力してください"
+  },
+  "MESSAGES": {
+    "ADD_TO_CART_SUCCESS": "商品がカートに追加されました",
+    "REMOVE_SUCCESS": "商品が削除されました",
+    "UPDATE_QTY_SUCCESS": "商品の数量が更新されました"
+  },
+  "LOGIN": {
+    "USERNAME": "アカウント",
+    "PASSWORD": "パスワード",
+    "SUBMIT": "ログイン",
+    "SUBMITTING": "ログイン中...",
+    "SUCCESS": "ログイン成功",
+    "ERROR": "ログイン失敗"
+  },
+  "LANGUAGE": {
+    "ZH_TW": "繁體中文",
+    "EN": "English",
+    "JA": "日本語"
+  }
+}

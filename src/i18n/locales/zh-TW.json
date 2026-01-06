@@ -1,0 +1,169 @@
+{
+  "COMMON": {
+    "LOADING": "載入中...",
+    "ERROR": "Oops！出現錯誤了！",
+    "SUCCESS": "成功",
+    "CANCEL": "取消",
+    "CONFIRM": "確認",
+    "SUBMIT": "送出",
+    "SAVE": "儲存",
+    "DELETE": "刪除",
+    "EDIT": "編輯",
+    "BACK": "返回",
+    "NEXT": "下一步",
+    "PREVIOUS": "上一步"
+  },
+  "NAV": {
+    "HOME": "首頁",
+    "PRODUCTS": "所有商品",
+    "CART": "購物車",
+    "ABOUT": "關於作者",
+    "LOGIN": "登入",
+    "LOGOUT": "登出"
+  },
+  "HOME": {
+    "BANNER": {
+      "TITLE": "回到最初的感動…",
+      "SUBTITLE": "我在冒險的起點等你！"
+    },
+    "ABOUT": {
+      "TITLE": "ABOUT US",
+      "SHOP_NAME": "MapleStory Shop",
+      "DESCRIPTION": "在楓之谷世界中，打倒怪物後繼續前進是生存的唯一方式。 MapleStory Shop 提供您冒險時所需要的裝備，有了這些裝備，在執行任務時不管是怪物還是 BOSS 都能像切菜一樣輕鬆地打倒。",
+      "ENTER_SHOP": "進入商城"
+    },
+    "BEST_SELLER": {
+      "TITLE": "最受歡迎的商品"
+    },
+    "TESTIMONIALS": {
+      "TITLE": "看看其他人怎麼說",
+      "VIEW_ALL_PRODUCTS": "查看所有商品",
+      "PERSON1": {
+        "NAME": "上班族阿凱",
+        "COMMENT": "在我還沒發現 MapleStory Shop 之前，我下班後還得自己花時間找資料。多虧了這裡有各式各樣的裝備與詳細的介紹，讓我省下許多時間並且購買到想要的裝備。"
+      },
+      "PERSON2": {
+        "NAME": "大學生悠娜",
+        "COMMENT": "男友找我一起玩楓之谷，但是他平常都要上班，所以我總是一個人解任務。購買 MapleStory Shop 的裝備後，我練等的速度加快許多，不只提升我的遊戲體驗，也讓我找到一群好朋友交流哩。"
+      },
+      "PERSON3": {
+        "NAME": "高中生奈蘿",
+        "COMMENT": "每天下課回到家的第一件事就是玩楓之谷，可是我每次都打不過任務裡的 BOSS。但是自從我買了 MapleStory Shop 推薦的裝備之後，打起怪來就像切菜一樣輕鬆了呢！"
+      }
+    },
+    "JOBS": {
+      "TITLE": "各職業展示",
+      "DESCRIPTION": "我們為不同的職業提供裝備上的選擇。"
+    }
+  },
+  "CATEGORY": {
+    "ALL": "所有商品",
+    "HOT": "熱銷商品",
+    "NEW": "最新商品",
+    "MAPLE_WEAPON": "楓葉武器",
+    "MAPLE_ARMOR": "楓葉防具",
+    "UNWELCOME_GUEST": "不速之客"
+  },
+  "PRODUCT": {
+    "VIEW_MORE": "查看更多",
+    "ADD_TO_CART": "加入購物車",
+    "BUY_NOW": "立即購買",
+    "QUANTITY": "數量",
+    "PRICE": "價格",
+    "ORIGINAL_PRICE": "原價",
+    "SPECIAL_PRICE": "特價",
+    "DESCRIPTION": "商品描述",
+    "PRODUCT_DESCRIPTION": "【商品敘述】",
+    "PRODUCT_SPECS": "【商品規格】",
+    "SELECT_QUANTITY": "請選擇數量",
+    "SELECT_QTY_OPTION": "選購 {{num}} {{unit}}",
+    "SUBTOTAL": "小計",
+    "CURRENCY_UNIT": "元",
+    "SHIPPING_INFO": "【配送及其他說明】",
+    "SHIPPING_NOTICE": "為保障會員個資安全，您所訂購的商品之出貨標籤上，我們將會遮蔽部份姓名，如造成您的收貨困擾，請見諒。",
+    "DELIVERY_TIME": "寄送時間：",
+    "DELIVERY_TIME_HIGHLIGHT": "弓箭手村6h到貨（試營運）",
+    "DELIVERY_TIME_DESC": "全島24h到貨，遲到提供100元現金積點。全年無休，週末假日照常出貨。",
+    "DELIVERY_METHOD": "送貨方式：",
+    "DELIVERY_METHOD_DESC": "透過篤伊宅配公司送達。消費者訂購之商品若經配送兩次無法送達，再經本公司以電話與Email均無法聯繫逾三天者，本公司將取消該筆訂單，並且全額退款。",
+    "DELIVERY_RANGE": "送貨範圍：",
+    "DELIVERY_RANGE_DESC": "限維多利亞島與離島地區，部分離島地區（包括鯨魚號、黃金海灘、台灣…等）貨件，將送至到岸船公司碼頭，需請收貨人自行至碼頭取貨。注意！收件地址請勿為郵政信箱。",
+    "AFTER_SALES": "售後服務：",
+    "AFTER_SALES_DESC": "新品瑕疵"
+  },
+  "CART": {
+    "TITLE": "購物車內容",
+    "DIALOG_TITLE": "購物車",
+    "EMPTY": "購物車沒有東西哦！快去逛逛吧！",
+    "EMPTY_DIALOG": "購物車空空的哦！",
+    "EMPTY_DIALOG_SUBTITLE": "去看看心儀的商品吧",
+    "ENTER_SHOP": "進入商城",
+    "GO_SHOPPING": "前往購物商城",
+    "CONTINUE_SHOPPING": "再逛逛",
+    "CHECKOUT": "結帳去",
+    "PRODUCT_NAME": "商品名稱",
+    "QUANTITY": "數量",
+    "SUBTOTAL": "小計",
+    "TOTAL": "總金額",
+    "DISCOUNT_PRICE": "折扣價",
+    "COUPON_APPLIED": "已套用優惠券",
+    "COUPON_PLACEHOLDER": "請輸入優惠碼",
+    "APPLY_COUPON": "套用優惠碼",
+    "COUPON_SUCCESS": "優惠碼套用成功",
+    "COUPON_ERROR": "優惠券套用失敗",
+    "ENTER_COUPON_CODE": "請輸入優惠券代碼",
+    "DISCOUNT": "折扣"
+  },
+  "CHECKOUT": {
+    "TITLE": "購買資訊",
+    "EMAIL": "Email",
+    "RECIPIENT_NAME": "收件人姓名",
+    "RECIPIENT_PHONE": "收件人電話",
+    "RECIPIENT_ADDRESS": "收件人地址",
+    "MESSAGE": "留言",
+    "SUBMIT_ORDER": "送出訂單",
+    "ORDER_SUCCESS": "訂單建立成功",
+    "ORDER_ERROR": "訂單建立失敗",
+    "CHECK_FORM": "請檢查表單欄位",
+    "CONFIRM_ORDER": "確認訂單",
+    "PAYMENT_COMPLETE": "付款完成",
+    "THANK_YOU": "感謝您的購買，我們將會盡快出貨！",
+    "ORDER_INFO": "訂單資訊",
+    "NAME": "姓名",
+    "PAYMENT_STATUS": "付款狀態",
+    "NOT_PAID": "尚未付款",
+    "PAID": "付款完成",
+    "CANCEL_PURCHASE": "取消購買",
+    "CONFIRM_PAYMENT": "確認付款",
+    "BACK_HOME": "回到首頁",
+    "CONTINUE_SHOPPING": "繼續逛逛",
+    "PAYMENT_SUCCESS": "已完成付款！",
+    "PAYMENT_ERROR": "付款失敗",
+    "UNIT_PRICE": "單價",
+    "TOTAL": "總計"
+  },
+  "VALIDATION": {
+    "INVALID_EMAIL": "請輸入有效的 Email",
+    "REQUIRED_NAME": "請輸入收件人姓名",
+    "INVALID_PHONE": "請輸入有效的電話號碼",
+    "REQUIRED_ADDRESS": "請輸入收件人地址"
+  },
+  "MESSAGES": {
+    "ADD_TO_CART_SUCCESS": "產品加入購物車成功",
+    "REMOVE_SUCCESS": "產品刪除成功",
+    "UPDATE_QTY_SUCCESS": "產品數量已更新"
+  },
+  "LOGIN": {
+    "USERNAME": "帳號",
+    "PASSWORD": "密碼",
+    "SUBMIT": "登入",
+    "SUBMITTING": "登入中...",
+    "SUCCESS": "登入成功",
+    "ERROR": "登入失敗"
+  },
+  "LANGUAGE": {
+    "ZH_TW": "繁體中文",
+    "EN": "English",
+    "JA": "日本語"
+  }
+}

@@ -19,12 +19,14 @@ import Typography from '@mui/material/Typography'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiGetProductDetail } from '@/lib/api'
 import { formatCurrency } from '@/utils/currency'
 
 const Detail = () => {
+  const { t } = useTranslation()
   const params = useParams()
   const { addToCart, updateLoading } = useGlobal()
   const [product, setProduct] = useState<any>({ num: 0 })
@@ -63,13 +65,13 @@ const Detail = () => {
   }
 
   return (
-    <Container sx={{ py: 3 }}>
+    <Container sx={{ py: 5, mb: 4 }}>
       <Breadcrumbs sx={{ mb: 3 }}>
         <Button component={Link} href="/" color="primary">
-          首頁
+          {t('NAV.HOME')}
         </Button>
         <Button component={Link} href="/category" color="primary">
-          所有商品
+          {t('NAV.PRODUCTS')}
         </Button>
         <Typography color="text.primary">{product.title}</Typography>
       </Breadcrumbs>
@@ -105,7 +107,7 @@ const Detail = () => {
               color="primary"
               sx={{ pt: 4, borderTop: '1px solid #dee2e6' }}
             >
-              【商品敘述】
+              {t('PRODUCT.PRODUCT_DESCRIPTION')}
             </Typography>
             <Typography sx={{ mb: 4 }}>{product.content}</Typography>
             <Typography
@@ -113,7 +115,7 @@ const Detail = () => {
               color="primary"
               sx={{ pt: 4, borderTop: '1px solid #dee2e6' }}
             >
-              【商品規格】
+              {t('PRODUCT.PRODUCT_SPECS')}
             </Typography>
             <Typography>{product.description}</Typography>
           </Box>
@@ -166,7 +168,8 @@ const Detail = () => {
             ) : (
               <>
                 <Typography variant="h6" color="text.secondary" sx={{ mt: 4 }}>
-                  原價 NT{formatCurrency(product.origin_price)}
+                  {t('PRODUCT.ORIGINAL_PRICE')} NT
+                  {formatCurrency(product.origin_price)}
                 </Typography>
                 <Typography
                   variant="h5"
@@ -174,34 +177,38 @@ const Detail = () => {
                   fontWeight={600}
                   sx={{ mb: 3, fontSize: 22 }}
                 >
-                  特價 NT{formatCurrency(product.price)}
+                  {t('PRODUCT.SPECIAL_PRICE')} NT{formatCurrency(product.price)}
                 </Typography>
               </>
             )}
 
             <FormControl fullWidth sx={{ my: 3 }}>
-              <InputLabel>請選擇數量</InputLabel>
+              <InputLabel>{t('PRODUCT.SELECT_QUANTITY')}</InputLabel>
               <Select
                 value={selectedQty}
                 onChange={e => {
                   setSelectedQty(Number(e.target.value))
                 }}
-                label="請選擇數量"
+                label={t('PRODUCT.SELECT_QUANTITY')}
               >
                 <MenuItem value={0} disabled>
-                  請選擇數量
+                  {t('PRODUCT.SELECT_QUANTITY')}
                 </MenuItem>
                 {Array.from({ length: 10 }, (_, i) => i + 1).map(num => (
                   <MenuItem key={num} value={num}>
-                    選購 {num} {product.unit}
+                    {t('PRODUCT.SELECT_QTY_OPTION', {
+                      num,
+                      unit: product.unit,
+                    })}
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
 
             <Typography sx={{ mb: 3 }}>
-              小計{' '}
-              <strong>{formatCurrency(product.price * selectedQty)}</strong> 元
+              {t('PRODUCT.SUBTOTAL')}{' '}
+              <strong>{formatCurrency(product.price * selectedQty)}</strong>{' '}
+              {t('PRODUCT.CURRENCY_UNIT')}
             </Typography>
 
             <Button
@@ -213,7 +220,7 @@ const Detail = () => {
               onClick={handleAddToCart}
               sx={{ mb: 4 }}
             >
-              加到購物車
+              {t('PRODUCT.ADD_TO_CART')}
             </Button>
 
             <Typography
@@ -221,10 +228,10 @@ const Detail = () => {
               color="primary"
               sx={{ pt: 4, borderTop: '1px solid #dee2e6' }}
             >
-              【配送及其他說明】
+              {t('PRODUCT.SHIPPING_INFO')}
             </Typography>
             <Typography sx={{ mb: 3 }}>
-              為保障會員個資安全，您所訂購的商品之出貨標籤上，我們將會遮蔽部份姓名，如造成您的收貨困擾，請見諒。
+              {t('PRODUCT.SHIPPING_NOTICE')}
             </Typography>
 
             <TableContainer
@@ -238,38 +245,32 @@ const Detail = () => {
                 <TableBody>
                   <TableRow>
                     <TableCell sx={{ fontWeight: 'bold', width: '96px' }}>
-                      寄送時間：
+                      {t('PRODUCT.DELIVERY_TIME')}
                     </TableCell>
                     <TableCell>
                       <Typography color="error">
-                        弓箭手村6h到貨（試營運）
+                        {t('PRODUCT.DELIVERY_TIME_HIGHLIGHT')}
                       </Typography>
-                      全島24h到貨，遲到提供100元現金積點。全年無休，週末假日照常出貨。
+                      {t('PRODUCT.DELIVERY_TIME_DESC')}
                     </TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell sx={{ fontWeight: 'bold' }}>
-                      送貨方式：
+                      {t('PRODUCT.DELIVERY_METHOD')}
                     </TableCell>
-                    <TableCell>
-                      透過篤伊宅配公司送達。
-                      <br />
-                      消費者訂購之商品若經配送兩次無法送達，再經本公司以電話與Email均無法聯繫逾三天者，本公司將取消該筆訂單，並且全額退款。
-                    </TableCell>
+                    <TableCell>{t('PRODUCT.DELIVERY_METHOD_DESC')}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell sx={{ fontWeight: 'bold' }}>
-                      送貨範圍：
+                      {t('PRODUCT.DELIVERY_RANGE')}
                     </TableCell>
-                    <TableCell>
-                      限維多利亞島與離島地區，部分離島地區（包括鯨魚號、黃金海灘、台灣…等）貨件，將送至到岸船公司碼頭，需請收貨人自行至碼頭取貨。注意！收件地址請勿為郵政信箱。
-                    </TableCell>
+                    <TableCell>{t('PRODUCT.DELIVERY_RANGE_DESC')}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell sx={{ fontWeight: 'bold' }}>
-                      售後服務：
+                      {t('PRODUCT.AFTER_SALES')}
                     </TableCell>
-                    <TableCell>新品瑕疵</TableCell>
+                    <TableCell>{t('PRODUCT.AFTER_SALES_DESC')}</TableCell>
                   </TableRow>
                 </TableBody>
               </Table>

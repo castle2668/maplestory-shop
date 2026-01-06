@@ -1,0 +1,169 @@
+{
+  "COMMON": {
+    "LOADING": "Loading...",
+    "ERROR": "Oops! Something went wrong!",
+    "SUCCESS": "Success",
+    "CANCEL": "Cancel",
+    "CONFIRM": "Confirm",
+    "SUBMIT": "Submit",
+    "SAVE": "Save",
+    "DELETE": "Delete",
+    "EDIT": "Edit",
+    "BACK": "Back",
+    "NEXT": "Next",
+    "PREVIOUS": "Previous"
+  },
+  "NAV": {
+    "HOME": "Home",
+    "PRODUCTS": "Products",
+    "CART": "Cart",
+    "ABOUT": "About",
+    "LOGIN": "Login",
+    "LOGOUT": "Logout"
+  },
+  "HOME": {
+    "BANNER": {
+      "TITLE": "Back to the first excitement...",
+      "SUBTITLE": "I'm waiting for you at the starting point!"
+    },
+    "ABOUT": {
+      "TITLE": "ABOUT US",
+      "SHOP_NAME": "MapleStory Shop",
+      "DESCRIPTION": "In the world of MapleStory, defeating monsters and moving forward is the only way to survive. MapleStory Shop provides the equipment you need for your adventure. With these items, you can defeat any monster or boss as easily as slicing through butter.",
+      "ENTER_SHOP": "Enter Shop"
+    },
+    "BEST_SELLER": {
+      "TITLE": "Best Sellers"
+    },
+    "TESTIMONIALS": {
+      "TITLE": "What Others Say",
+      "VIEW_ALL_PRODUCTS": "View All Products",
+      "PERSON1": {
+        "NAME": "Office Worker Kai",
+        "COMMENT": "Before I discovered MapleStory Shop, I had to spend my own time after work searching for information. Thanks to the variety of equipment and detailed descriptions here, I saved a lot of time and purchased the equipment I wanted."
+      },
+      "PERSON2": {
+        "NAME": "University Student Yuna",
+        "COMMENT": "My boyfriend asked me to play MapleStory with him, but he usually has to work, so I always do quests alone. After purchasing equipment from MapleStory Shop, my leveling speed increased significantly, not only improving my gaming experience but also helping me find a group of good friends to hang out with."
+      },
+      "PERSON3": {
+        "NAME": "High School Student Nero",
+        "COMMENT": "The first thing I do after coming home from school every day is play MapleStory, but I could never beat the bosses in the quests. But ever since I bought the equipment recommended by MapleStory Shop, fighting monsters has become as easy as slicing vegetables!"
+      }
+    },
+    "JOBS": {
+      "TITLE": "Class Showcase",
+      "DESCRIPTION": "We provide equipment choices for different classes."
+    }
+  },
+  "CATEGORY": {
+    "ALL": "All Products",
+    "HOT": "Hot Items",
+    "NEW": "New Arrivals",
+    "MAPLE_WEAPON": "Maple Weapons",
+    "MAPLE_ARMOR": "Maple Armor",
+    "UNWELCOME_GUEST": "Unwelcome Guest"
+  },
+  "PRODUCT": {
+    "VIEW_MORE": "View More",
+    "ADD_TO_CART": "Add to Cart",
+    "BUY_NOW": "Buy Now",
+    "QUANTITY": "Quantity",
+    "PRICE": "Price",
+    "ORIGINAL_PRICE": "Original Price",
+    "SPECIAL_PRICE": "Special Price",
+    "DESCRIPTION": "Description",
+    "PRODUCT_DESCRIPTION": "【Product Description】",
+    "PRODUCT_SPECS": "【Product Specifications】",
+    "SELECT_QUANTITY": "Select Quantity",
+    "SELECT_QTY_OPTION": "Buy {{num}} {{unit}}",
+    "SUBTOTAL": "Subtotal",
+    "CURRENCY_UNIT": "NTD",
+    "SHIPPING_INFO": "【Shipping & Other Information】",
+    "SHIPPING_NOTICE": "To protect member privacy, we will partially mask names on shipping labels. We apologize for any inconvenience.",
+    "DELIVERY_TIME": "Delivery Time:",
+    "DELIVERY_TIME_HIGHLIGHT": "Henesys 6h delivery (Trial)",
+    "DELIVERY_TIME_DESC": "Island-wide 24h delivery. Late delivery compensation: 100 points. Year-round service including weekends and holidays.",
+    "DELIVERY_METHOD": "Delivery Method:",
+    "DELIVERY_METHOD_DESC": "Delivered via Duey Delivery Service. If delivery fails twice and we cannot contact you by phone or email for 3 days, the order will be cancelled with full refund.",
+    "DELIVERY_RANGE": "Delivery Range:",
+    "DELIVERY_RANGE_DESC": "Victoria Island and offshore areas only. Some offshore areas (Whale Island, Gold Beach, Taiwan, etc.) require pickup at the dock. Note: P.O. Box addresses not accepted.",
+    "AFTER_SALES": "After-Sales Service:",
+    "AFTER_SALES_DESC": "Defective product replacement"
+  },
+  "CART": {
+    "TITLE": "Shopping Cart",
+    "DIALOG_TITLE": "Cart",
+    "EMPTY": "Your cart is empty! Go shopping now!",
+    "EMPTY_DIALOG": "Your cart is empty!",
+    "EMPTY_DIALOG_SUBTITLE": "Go check out our products",
+    "ENTER_SHOP": "Enter Shop",
+    "GO_SHOPPING": "Go Shopping",
+    "CONTINUE_SHOPPING": "Continue Shopping",
+    "CHECKOUT": "Checkout",
+    "PRODUCT_NAME": "Product Name",
+    "QUANTITY": "Quantity",
+    "SUBTOTAL": "Subtotal",
+    "TOTAL": "Total",
+    "DISCOUNT_PRICE": "Discounted Price",
+    "COUPON_APPLIED": "Coupon Applied",
+    "COUPON_PLACEHOLDER": "Enter coupon code",
+    "APPLY_COUPON": "Apply Coupon",
+    "COUPON_SUCCESS": "Coupon applied successfully",
+    "COUPON_ERROR": "Failed to apply coupon",
+    "ENTER_COUPON_CODE": "Please enter a coupon code",
+    "DISCOUNT": "Discount"
+  },
+  "CHECKOUT": {
+    "TITLE": "Checkout Information",
+    "EMAIL": "Email",
+    "RECIPIENT_NAME": "Recipient Name",
+    "RECIPIENT_PHONE": "Recipient Phone",
+    "RECIPIENT_ADDRESS": "Recipient Address",
+    "MESSAGE": "Message",
+    "SUBMIT_ORDER": "Submit Order",
+    "ORDER_SUCCESS": "Order created successfully",
+    "ORDER_ERROR": "Failed to create order",
+    "CHECK_FORM": "Please check the form fields",
+    "CONFIRM_ORDER": "Confirm Order",
+    "PAYMENT_COMPLETE": "Payment Complete",
+    "THANK_YOU": "Thank you for your purchase! We will ship your order as soon as possible!",
+    "ORDER_INFO": "Order Information",
+    "NAME": "Name",
+    "PAYMENT_STATUS": "Payment Status",
+    "NOT_PAID": "Not Paid",
+    "PAID": "Paid",
+    "CANCEL_PURCHASE": "Cancel Purchase",
+    "CONFIRM_PAYMENT": "Confirm Payment",
+    "BACK_HOME": "Back to Home",
+    "CONTINUE_SHOPPING": "Continue Shopping",
+    "PAYMENT_SUCCESS": "Payment completed!",
+    "PAYMENT_ERROR": "Payment failed",
+    "UNIT_PRICE": "Unit Price",
+    "TOTAL": "Total"
+  },
+  "VALIDATION": {
+    "INVALID_EMAIL": "Please enter a valid email",
+    "REQUIRED_NAME": "Please enter recipient name",
+    "INVALID_PHONE": "Please enter a valid phone number",
+    "REQUIRED_ADDRESS": "Please enter recipient address"
+  },
+  "MESSAGES": {
+    "ADD_TO_CART_SUCCESS": "Product added to cart successfully",
+    "REMOVE_SUCCESS": "Product removed successfully",
+    "UPDATE_QTY_SUCCESS": "Product quantity updated"
+  },
+  "LOGIN": {
+    "USERNAME": "Username",
+    "PASSWORD": "Password",
+    "SUBMIT": "Login",
+    "SUBMITTING": "Logging in...",
+    "SUCCESS": "Login successful",
+    "ERROR": "Login failed"
+  },
+  "LANGUAGE": {
+    "ZH_TW": "繁體中文",
+    "EN": "English",
+    "JA": "日本語"
+  }
+}
