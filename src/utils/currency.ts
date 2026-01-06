@@ -8,3 +8,4 @@ export function formatCurrency(num: number | string): string {
     return currency
   })}`
 }
+// test
