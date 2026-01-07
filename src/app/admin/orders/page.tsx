@@ -12,6 +12,7 @@ import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Pagination from '@/components/shared/Pagination'
 import { useGlobal } from '@/contexts/GlobalContext'
@@ -19,6 +20,7 @@ import { apiAdminGetOrder } from '@/lib/api'
 import { formatCurrency } from '@/utils/currency'
 
 export default function AdminOrders() {
+  const { t } = useTranslation()
   const { updateLoading, updateMessage } = useGlobal()
   const [orders, setOrders] = useState<any[]>([])
   const [pagination, setPagination] = useState<any>(null)
@@ -34,7 +36,7 @@ export default function AdminOrders() {
       setOrders(response.data.orders)
       setPagination(response.data.pagination)
     } catch (error) {
-      updateMessage('取得訂單列表失敗', 'danger')
+      updateMessage(t('ADMIN.ORDERS.FETCH_ERROR'), 'danger')
     } finally {
       updateLoading(false)
     }
@@ -52,21 +54,31 @@ export default function AdminOrders() {
           borderBottom: '3px solid #c1170c',
         }}
       >
-        訂單列表
+        {t('ADMIN.ORDERS.TITLE')}
       </Typography>
 
       <TableContainer component={Paper}>
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>訂單編號</TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>購買人</TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>購買品項</TableCell>
-              <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                訂單金額
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.ORDERS.ORDER_ID')}
               </TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>付款狀態</TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>建立時間</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.ORDERS.BUYER')}
+              </TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.ORDERS.ITEMS')}
+              </TableCell>
+              <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.ORDERS.AMOUNT')}
+              </TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.ORDERS.PAYMENT_STATUS')}
+              </TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.ORDERS.CREATED_AT')}
+              </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -82,7 +94,11 @@ export default function AdminOrders() {
                 </TableCell>
                 <TableCell>
                   <Chip
-                    label={order.is_paid ? '已付款' : '未付款'}
+                    label={
+                      order.is_paid
+                        ? t('ADMIN.ORDERS.PAID')
+                        : t('ADMIN.ORDERS.UNPAID')
+                    }
                     color={order.is_paid ? 'success' : 'default'}
                     size="small"
                   />

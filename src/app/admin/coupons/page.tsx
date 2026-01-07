@@ -18,6 +18,7 @@ import TableRow from '@mui/material/TableRow'
 import TextField from '@mui/material/TextField'
 import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Pagination from '@/components/shared/Pagination'
 import { useGlobal } from '@/contexts/GlobalContext'
@@ -29,6 +30,7 @@ import {
 } from '@/lib/api'
 
 const AdminCoupons = () => {
+  const { t } = useTranslation()
   const { updateLoading, updateMessage } = useGlobal()
   const [coupons, setCoupons] = useState<any[]>([])
   const [pagination, setPagination] = useState<any>(null)
@@ -55,7 +57,7 @@ const AdminCoupons = () => {
       setCoupons(response.data.coupons)
       setPagination(response.data.pagination)
     } catch (error) {
-      updateMessage('取得優惠券列表失敗', 'danger')
+      updateMessage(t('ADMIN.COUPONS.FETCH_ERROR'), 'danger')
     } finally {
       updateLoading(false)
     }
@@ -86,29 +88,29 @@ const AdminCoupons = () => {
       updateLoading(true)
       if (isEdit) {
         await apiAdminUpdateCoupon(currentCoupon.id, { data: currentCoupon })
-        updateMessage('優惠券更新成功', 'success')
+        updateMessage(t('ADMIN.COUPONS.UPDATE_SUCCESS'), 'success')
       } else {
         await apiAdminAddCoupon({ data: currentCoupon })
-        updateMessage('優惠券建立成功', 'success')
+        updateMessage(t('ADMIN.COUPONS.CREATE_SUCCESS'), 'success')
       }
       handleClose()
       getCoupons(pagination?.current_page || 1)
     } catch (error) {
-      updateMessage('操作失敗', 'danger')
+      updateMessage(t('ADMIN.COUPONS.OPERATION_ERROR'), 'danger')
     } finally {
       updateLoading(false)
     }
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('確定要刪除此優惠券嗎？')) return
+    if (!confirm(t('ADMIN.COUPONS.CONFIRM_DELETE'))) return
     try {
       updateLoading(true)
       await apiAdminDeleteCoupon(id)
-      updateMessage('優惠券刪除成功', 'success')
+      updateMessage(t('ADMIN.COUPONS.DELETE_SUCCESS'), 'success')
       getCoupons(pagination?.current_page || 1)
     } catch (error) {
-      updateMessage('刪除失敗', 'danger')
+      updateMessage(t('ADMIN.COUPONS.DELETE_ERROR'), 'danger')
     } finally {
       updateLoading(false)
     }
@@ -122,7 +124,7 @@ const AdminCoupons = () => {
           color="primary"
           onClick={() => handleOpen(false)}
         >
-          建立新優惠券
+          {t('ADMIN.COUPONS.CREATE_NEW')}
         </Button>
       </Box>
 
@@ -130,12 +132,24 @@ const AdminCoupons = () => {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>標題</TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>優惠碼</TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>折扣</TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>到期日</TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>狀態</TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>編輯</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.COUPONS.TITLE')}
+              </TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.COUPONS.CODE')}
+              </TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.COUPONS.DISCOUNT')}
+              </TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.COUPONS.DUE_DATE')}
+              </TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.COUPONS.STATUS')}
+              </TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.COUPONS.EDIT')}
+              </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -151,7 +165,11 @@ const AdminCoupons = () => {
                 </TableCell>
                 <TableCell>
                   <Chip
-                    label={coupon.is_enabled ? '啟用' : '未啟用'}
+                    label={
+                      coupon.is_enabled
+                        ? t('ADMIN.COUPONS.ENABLED')
+                        : t('ADMIN.COUPONS.DISABLED')
+                    }
                     color={coupon.is_enabled ? 'success' : 'default'}
                     size="small"
                   />
@@ -163,7 +181,7 @@ const AdminCoupons = () => {
                       variant="outlined"
                       onClick={() => handleOpen(true, coupon)}
                     >
-                      編輯
+                      {t('ADMIN.COUPONS.EDIT')}
                     </Button>
                     <Button
                       size="small"
@@ -171,7 +189,7 @@ const AdminCoupons = () => {
                       color="error"
                       onClick={() => handleDelete(coupon.id)}
                     >
-                      刪除
+                      {t('ADMIN.COUPONS.DELETE')}
                     </Button>
                   </Box>
                 </TableCell>
@@ -189,12 +207,16 @@ const AdminCoupons = () => {
       )}
 
       <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-        <DialogTitle>{isEdit ? '編輯優惠券' : '建立新優惠券'}</DialogTitle>
+        <DialogTitle>
+          {isEdit
+            ? t('ADMIN.COUPONS.EDIT_COUPON')
+            : t('ADMIN.COUPONS.CREATE_NEW')}
+        </DialogTitle>
         <DialogContent>
           <TextField
             id="title"
             fullWidth
-            label="標題"
+            label={t('ADMIN.COUPONS.TITLE')}
             value={currentCoupon.title}
             onChange={e =>
               setCurrentCoupon({ ...currentCoupon, title: e.target.value })
@@ -204,7 +226,7 @@ const AdminCoupons = () => {
           <TextField
             id="code"
             fullWidth
-            label="優惠碼"
+            label={t('ADMIN.COUPONS.CODE')}
             value={currentCoupon.code}
             onChange={e =>
               setCurrentCoupon({ ...currentCoupon, code: e.target.value })
@@ -214,7 +236,7 @@ const AdminCoupons = () => {
           <TextField
             id="percent"
             fullWidth
-            label="折扣 (%)"
+            label={t('ADMIN.COUPONS.DISCOUNT_PERCENT')}
             type="number"
             value={currentCoupon.percent}
             onChange={e =>
@@ -228,7 +250,7 @@ const AdminCoupons = () => {
           <TextField
             id="due_date"
             fullWidth
-            label="到期日"
+            label={t('ADMIN.COUPONS.DUE_DATE')}
             type="datetime-local"
             value={
               currentCoupon.due_date
@@ -254,9 +276,9 @@ const AdminCoupons = () => {
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleClose}>取消</Button>
+          <Button onClick={handleClose}>{t('COMMON.CANCEL')}</Button>
           <Button variant="contained" onClick={handleSubmit}>
-            {isEdit ? '更新' : '建立'}
+            {isEdit ? t('ADMIN.COUPONS.UPDATE') : t('ADMIN.COUPONS.CREATE')}
           </Button>
         </DialogActions>
       </Dialog>
