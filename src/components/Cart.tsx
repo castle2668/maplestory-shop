@@ -282,7 +282,7 @@ const Cart = () => {
                     placeholder={t('CART.COUPON_PLACEHOLDER')}
                     value={couponCode}
                     onChange={e => setCouponCode(e.target.value)}
-                    onKeyPress={e => {
+                    onKeyDown={e => {
                       if (e.key === 'Enter') {
                         handleAddCoupon()
                       }
