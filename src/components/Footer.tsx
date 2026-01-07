@@ -8,7 +8,7 @@ import Tiles from './Tiles'
 
 const Footer = () => {
   return (
-    <Box component="footer" sx={{ bgcolor: 'white', pt: 5 }}>
+    <Box component="footer" sx={{ bgcolor: 'white', pt: 15 }}>
       <Container maxWidth="lg" sx={{ pt: 5, position: 'relative' }}>
         <Box
           sx={{
