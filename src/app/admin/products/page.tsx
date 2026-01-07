@@ -21,6 +21,7 @@ import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import TextField from '@mui/material/TextField'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Pagination from '@/components/shared/Pagination'
 import { useGlobal } from '@/contexts/GlobalContext'
@@ -33,6 +34,7 @@ import {
 import { formatCurrency } from '@/utils/currency'
 
 const AdminProducts = () => {
+  const { t } = useTranslation()
   const { updateLoading, updateMessage } = useGlobal()
   const [products, setProducts] = useState<any[]>([])
   const [pagination, setPagination] = useState<any>(null)
@@ -61,7 +63,7 @@ const AdminProducts = () => {
       setProducts(response.data.products)
       setPagination(response.data.pagination)
     } catch (error) {
-      updateMessage('取得產品列表失敗', 'danger')
+      updateMessage(t('ADMIN.PRODUCTS.FETCH_ERROR'), 'danger')
     } finally {
       updateLoading(false)
     }
@@ -96,29 +98,29 @@ const AdminProducts = () => {
       updateLoading(true)
       if (isEdit) {
         await apiAdminUpdateProduct(currentProduct.id, { data: currentProduct })
-        updateMessage('產品更新成功', 'success')
+        updateMessage(t('ADMIN.PRODUCTS.UPDATE_SUCCESS'), 'success')
       } else {
         await apiAdminAddProduct({ data: currentProduct })
-        updateMessage('產品建立成功', 'success')
+        updateMessage(t('ADMIN.PRODUCTS.CREATE_SUCCESS'), 'success')
       }
       handleClose()
       getProducts(pagination?.current_page || 1)
     } catch (error) {
-      updateMessage('操作失敗', 'danger')
+      updateMessage(t('ADMIN.PRODUCTS.OPERATION_ERROR'), 'danger')
     } finally {
       updateLoading(false)
     }
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('確定要刪除此產品嗎？')) return
+    if (!confirm(t('ADMIN.PRODUCTS.CONFIRM_DELETE'))) return
     try {
       updateLoading(true)
       await apiAdminDeleteProduct(id)
-      updateMessage('產品刪除成功', 'success')
+      updateMessage(t('ADMIN.PRODUCTS.DELETE_SUCCESS'), 'success')
       getProducts(pagination?.current_page || 1)
     } catch (error) {
-      updateMessage('刪除失敗', 'danger')
+      updateMessage(t('ADMIN.PRODUCTS.DELETE_ERROR'), 'danger')
     } finally {
       updateLoading(false)
     }
@@ -132,7 +134,7 @@ const AdminProducts = () => {
           color="primary"
           onClick={() => handleOpen(false)}
         >
-          建立新產品
+          {t('ADMIN.PRODUCTS.CREATE_NEW')}
         </Button>
       </Box>
 
@@ -140,16 +142,24 @@ const AdminProducts = () => {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>分類</TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>品名</TableCell>
-              <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                原價
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.PRODUCTS.CATEGORY')}
+              </TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.PRODUCTS.TITLE')}
               </TableCell>
               <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                售價
+                {t('ADMIN.PRODUCTS.ORIGINAL_PRICE')}
               </TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>狀態</TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>編輯</TableCell>
+              <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.PRODUCTS.PRICE')}
+              </TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.PRODUCTS.STATUS')}
+              </TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                {t('ADMIN.PRODUCTS.EDIT')}
+              </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -165,7 +175,11 @@ const AdminProducts = () => {
                 </TableCell>
                 <TableCell>
                   <Chip
-                    label={item.is_enabled ? '啟用' : '未啟用'}
+                    label={
+                      item.is_enabled
+                        ? t('ADMIN.PRODUCTS.ENABLED')
+                        : t('ADMIN.PRODUCTS.DISABLED')
+                    }
                     color={item.is_enabled ? 'success' : 'default'}
                     size="small"
                   />
@@ -177,7 +191,7 @@ const AdminProducts = () => {
                       variant="outlined"
                       onClick={() => handleOpen(true, item)}
                     >
-                      編輯
+                      {t('ADMIN.PRODUCTS.EDIT')}
                     </Button>
                     <Button
                       size="small"
@@ -185,7 +199,7 @@ const AdminProducts = () => {
                       color="error"
                       onClick={() => handleDelete(item.id)}
                     >
-                      刪除
+                      {t('ADMIN.PRODUCTS.DELETE')}
                     </Button>
                   </Box>
                 </TableCell>
@@ -203,11 +217,15 @@ const AdminProducts = () => {
       )}
 
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
-        <DialogTitle>{isEdit ? '編輯產品' : '建立新產品'}</DialogTitle>
+        <DialogTitle>
+          {isEdit
+            ? t('ADMIN.PRODUCTS.EDIT_PRODUCT')
+            : t('ADMIN.PRODUCTS.CREATE_NEW')}
+        </DialogTitle>
         <DialogContent>
           <TextField
             fullWidth
-            label="產品名稱"
+            label={t('ADMIN.PRODUCTS.PRODUCT_NAME')}
             value={currentProduct.title}
             onChange={e =>
               setCurrentProduct({ ...currentProduct, title: e.target.value })
@@ -215,7 +233,7 @@ const AdminProducts = () => {
             sx={{ mb: 2, mt: 2 }}
           />
           <FormControl fullWidth sx={{ mb: 2 }}>
-            <InputLabel>分類</InputLabel>
+            <InputLabel>{t('ADMIN.PRODUCTS.CATEGORY')}</InputLabel>
             <Select
               value={currentProduct.category}
               onChange={e =>
@@ -224,18 +242,20 @@ const AdminProducts = () => {
                   category: e.target.value,
                 })
               }
-              label="分類"
+              label={t('ADMIN.PRODUCTS.CATEGORY')}
             >
-              <MenuItem value="熱銷商品">熱銷商品</MenuItem>
-              <MenuItem value="最新商品">最新商品</MenuItem>
-              <MenuItem value="楓葉武器">楓葉武器</MenuItem>
-              <MenuItem value="楓葉防具">楓葉防具</MenuItem>
-              <MenuItem value="不速之客">不速之客</MenuItem>
+              <MenuItem value="熱銷商品">{t('CATEGORY.HOT')}</MenuItem>
+              <MenuItem value="最新商品">{t('CATEGORY.NEW')}</MenuItem>
+              <MenuItem value="楓葉武器">{t('CATEGORY.MAPLE_WEAPON')}</MenuItem>
+              <MenuItem value="楓葉防具">{t('CATEGORY.MAPLE_ARMOR')}</MenuItem>
+              <MenuItem value="不速之客">
+                {t('CATEGORY.UNWELCOME_GUEST')}
+              </MenuItem>
             </Select>
           </FormControl>
           <TextField
             fullWidth
-            label="原價"
+            label={t('ADMIN.PRODUCTS.ORIGINAL_PRICE')}
             type="number"
             value={currentProduct.origin_price}
             onChange={e =>
@@ -248,7 +268,7 @@ const AdminProducts = () => {
           />
           <TextField
             fullWidth
-            label="售價"
+            label={t('ADMIN.PRODUCTS.PRICE')}
             type="number"
             value={currentProduct.price}
             onChange={e =>
@@ -261,7 +281,7 @@ const AdminProducts = () => {
           />
           <TextField
             fullWidth
-            label="單位"
+            label={t('ADMIN.PRODUCTS.UNIT')}
             value={currentProduct.unit}
             onChange={e =>
               setCurrentProduct({ ...currentProduct, unit: e.target.value })
@@ -270,7 +290,7 @@ const AdminProducts = () => {
           />
           <TextField
             fullWidth
-            label="圖片網址"
+            label={t('ADMIN.PRODUCTS.IMAGE_URL')}
             value={currentProduct.imageUrl}
             onChange={e =>
               setCurrentProduct({ ...currentProduct, imageUrl: e.target.value })
@@ -279,7 +299,7 @@ const AdminProducts = () => {
           />
           <TextField
             fullWidth
-            label="商品描述"
+            label={t('ADMIN.PRODUCTS.DESCRIPTION')}
             multiline
             rows={3}
             value={currentProduct.content}
@@ -290,7 +310,7 @@ const AdminProducts = () => {
           />
           <TextField
             fullWidth
-            label="商品規格"
+            label={t('ADMIN.PRODUCTS.SPECS')}
             multiline
             rows={3}
             value={currentProduct.description}
@@ -303,7 +323,7 @@ const AdminProducts = () => {
             sx={{ mb: 2 }}
           />
           <FormControl fullWidth>
-            <InputLabel>狀態</InputLabel>
+            <InputLabel>{t('ADMIN.PRODUCTS.STATUS')}</InputLabel>
             <Select
               value={currentProduct.is_enabled ? 1 : 0}
               onChange={e =>
@@ -312,17 +332,17 @@ const AdminProducts = () => {
                   is_enabled: e.target.value === 1,
                 })
               }
-              label="狀態"
+              label={t('ADMIN.PRODUCTS.STATUS')}
             >
-              <MenuItem value={1}>啟用</MenuItem>
-              <MenuItem value={0}>未啟用</MenuItem>
+              <MenuItem value={1}>{t('ADMIN.PRODUCTS.ENABLED')}</MenuItem>
+              <MenuItem value={0}>{t('ADMIN.PRODUCTS.DISABLED')}</MenuItem>
             </Select>
           </FormControl>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleClose}>取消</Button>
+          <Button onClick={handleClose}>{t('COMMON.CANCEL')}</Button>
           <Button variant="contained" onClick={handleSubmit}>
-            {isEdit ? '更新' : '建立'}
+            {isEdit ? t('ADMIN.PRODUCTS.UPDATE') : t('ADMIN.PRODUCTS.CREATE')}
           </Button>
         </DialogActions>
       </Dialog>

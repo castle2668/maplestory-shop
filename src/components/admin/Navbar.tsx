@@ -21,23 +21,37 @@ import useMediaQuery from '@mui/material/useMediaQuery'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useGlobal } from '@/contexts/GlobalContext'
 import { adminSignOut } from '@/lib/firebase/auth'
 
-const navItems = [
-  { href: '/admin/products', label: '產品列表', icon: <InventoryIcon /> },
-  { href: '/admin/orders', label: '訂單列表', icon: <ShoppingCartIcon /> },
-  { href: '/admin/coupons', label: '優惠券列表', icon: <LocalOfferIcon /> },
-]
-
 const AdminNavbar = () => {
+  const { t } = useTranslation()
   const pathname = usePathname()
   const router = useRouter()
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
   const [mobileOpen, setMobileOpen] = useState(false)
   const { updateMessage } = useGlobal()
+
+  const navItems = [
+    {
+      href: '/admin/products',
+      label: t('ADMIN.NAV.PRODUCTS'),
+      icon: <InventoryIcon />,
+    },
+    {
+      href: '/admin/orders',
+      label: t('ADMIN.NAV.ORDERS'),
+      icon: <ShoppingCartIcon />,
+    },
+    {
+      href: '/admin/coupons',
+      label: t('ADMIN.NAV.COUPONS'),
+      icon: <LocalOfferIcon />,
+    },
+  ]
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen)
@@ -51,7 +65,7 @@ const AdminNavbar = () => {
       // AuthContext 會自動偵測到登出狀態變化
       router.push('/login')
     } catch {
-      updateMessage('登出失敗', 'danger')
+      updateMessage(t('ADMIN.NAV.LOGOUT_ERROR'), 'danger')
     }
   }
 
@@ -83,7 +97,7 @@ const AdminNavbar = () => {
             <Box sx={{ mr: 1 }}>
               <LogoutIcon />
             </Box>
-            <ListItemText primary="登出" />
+            <ListItemText primary={t('ADMIN.NAV.LOGOUT')} />
           </ListItemButton>
         </ListItem>
       </List>
@@ -180,7 +194,7 @@ const AdminNavbar = () => {
                     fontWeight: 'bold',
                   }}
                 >
-                  登出
+                  {t('ADMIN.NAV.LOGOUT')}
                 </Button>
               </Box>
             )}
