@@ -317,7 +317,7 @@ const CustomerOrder = () => {
         <Box
           component="form"
           onSubmit={handleSubmit}
-          sx={{ maxWidth: '800px', mx: 'auto', mb: 4 }}
+          sx={{ maxWidth: '800px', mx: 'auto' }}
         >
           <TextField
             fullWidth

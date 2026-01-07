@@ -65,7 +65,7 @@ const Detail = () => {
   }
 
   return (
-    <Container sx={{ py: 5, mb: 4 }}>
+    <Container sx={{ py: 5 }}>
       <Breadcrumbs sx={{ mb: 3 }}>
         <Button component={Link} href="/" color="primary">
           {t('NAV.HOME')}

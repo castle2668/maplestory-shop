@@ -260,7 +260,7 @@ const CustomerCheckout = () => {
           </Table>
         </TableContainer>
 
-        <Box sx={{ textAlign: 'right', mb: 4 }}>
+        <Box sx={{ textAlign: 'right' }}>
           {!order.is_paid ? (
             <>
               <Button
