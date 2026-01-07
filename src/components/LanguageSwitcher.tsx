@@ -2,10 +2,9 @@
 
 import LanguageIcon from '@mui/icons-material/Language'
 import Box from '@mui/material/Box'
-import IconButton from '@mui/material/IconButton'
+import Button from '@mui/material/Button'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
-import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -37,22 +36,24 @@ const LanguageSwitcher = () => {
 
   return (
     <Box>
-      <IconButton
+      <Button
         onClick={handleClick}
-        size="small"
+        startIcon={<LanguageIcon />}
         aria-controls={open ? 'language-menu' : undefined}
         aria-haspopup="true"
         aria-expanded={open ? 'true' : undefined}
-        sx={{ color: 'inherit' }}
+        sx={{
+          color: 'inherit',
+          minWidth: 'auto',
+          '& .MuiButton-startIcon': {
+            marginRight: { xs: 0, sm: 1 },
+          },
+        }}
       >
-        <LanguageIcon />
-        <Typography
-          variant="body2"
-          sx={{ ml: 0.5, display: { xs: 'none', sm: 'block' } }}
-        >
+        <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
           {LANGUAGE_NAMES[currentLanguage]}
-        </Typography>
-      </IconButton>
+        </Box>
+      </Button>
       <Menu
         id="language-menu"
         anchorEl={anchorEl}
