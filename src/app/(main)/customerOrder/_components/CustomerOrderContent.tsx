@@ -53,10 +53,7 @@ const CustomerOrderContent = () => {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {}
-    if (
-      !form.user.email ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.user.email)
-    ) {
+    if (!form.user.email) {
       newErrors.email = t('VALIDATION.INVALID_EMAIL')
     }
     if (!form.user.name) {
