@@ -16,6 +16,7 @@
   "NAV": {
     "HOME": "首頁",
     "PRODUCTS": "所有商品",
+    "BLOG": "部落格",
     "CART": "購物車",
     "ABOUT": "關於作者",
     "LOGIN": "登入",
@@ -147,6 +148,10 @@
     "REQUIRED_NAME": "請輸入收件人姓名",
     "INVALID_PHONE": "請輸入有效的電話號碼",
     "REQUIRED_ADDRESS": "請輸入收件人地址"
+  },
+  "ERROR": {
+    "PAGE_NOT_FOUND": "找不到此頁面",
+    "PAGE_NOT_FOUND_DESC": "您要找的頁面不存在或已被移除"
   },
   "MESSAGES": {
     "ADD_TO_CART_SUCCESS": "產品加入購物車成功",

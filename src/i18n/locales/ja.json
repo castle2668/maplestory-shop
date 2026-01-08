@@ -16,6 +16,7 @@
   "NAV": {
     "HOME": "ホーム",
     "PRODUCTS": "商品一覧",
+    "BLOG": "ブログ",
     "CART": "カート",
     "ABOUT": "著者について",
     "LOGIN": "ログイン",
@@ -147,6 +148,10 @@
     "REQUIRED_NAME": "受取人名を入力してください",
     "INVALID_PHONE": "有効な電話番号を入力してください",
     "REQUIRED_ADDRESS": "受取人住所を入力してください"
+  },
+  "ERROR": {
+    "PAGE_NOT_FOUND": "ページが見つかりません",
+    "PAGE_NOT_FOUND_DESC": "お探しのページは存在しないか、削除されました"
   },
   "MESSAGES": {
     "ADD_TO_CART_SUCCESS": "商品がカートに追加されました",

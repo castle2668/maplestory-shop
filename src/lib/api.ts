@@ -38,14 +38,6 @@ apiRequest.interceptors.request.use(
   }
 )
 
-const uploadFileRequest = axios.create({
-  baseURL,
-  headers: {
-    'Content-Type': 'multipart/form-data',
-  },
-  withCredentials: true,
-})
-
 // 登入與驗證
 export const apiSignin = (json: { username: string; password: string }) =>
   apiRequest.post('/api/admin/signin', json)
@@ -96,6 +88,3 @@ export const apiAdminDeleteCoupon = (id: string) =>
 // 後台 Order
 export const apiAdminGetOrder = (page: number) =>
   apiRequest.get(`/api/admin/orders?page=${page}`)
-// 後台 Upload
-export const apiAdminUploadFile = (formData: FormData) =>
-  uploadFileRequest.post('/api/admin/upload', formData)
