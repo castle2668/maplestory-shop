@@ -50,6 +50,7 @@ module.exports = {
       ],
     ],
     'scope-case': [2, 'never'],
+    'scope-empty': [2, 'never'], // 禁止 scope 為空
     'subject-case': [2, 'always', ['sentence-case']],
     'subject-empty': [2, 'never'], // Subject 不得為空
     'header-max-length': [2, 'always', 72], // Header 最長 72 字元
