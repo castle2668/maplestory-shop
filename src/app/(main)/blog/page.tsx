@@ -1,27 +1,24 @@
-'use client'
-
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
-import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { Metadata } from 'next'
 
-interface PostMeta {
-  slug: string
-  title: string
-  date: string
-  description: string
+import Link from '@/components/shared/Link'
+import { getAllPosts } from '@/lib/mdx'
+
+export const metadata: Metadata = {
+  title: '部落格',
+  description: '楓之谷相關文章與攻略分享',
+  openGraph: {
+    title: '部落格 | MapleStory Shop',
+    description: '楓之谷相關文章與攻略分享',
+    images: [{ url: '/images/Banner/mobs.jpg' }],
+  },
 }
 
 export default function BlogPage() {
-  const [posts, setPosts] = useState<PostMeta[]>([])
-
-  useEffect(() => {
-    fetch('/api/posts/all')
-      .then(res => res.json())
-      .then(data => setPosts(data))
-  }, [])
+  const posts = getAllPosts()
 
   return (
     <Box sx={{ py: 5 }}>
@@ -80,7 +77,7 @@ export default function BlogPage() {
         </Box>
 
         {posts.length === 0 && (
-          <Typography color="text.secondary">載入中...</Typography>
+          <Typography color="text.secondary">目前沒有文章</Typography>
         )}
       </Container>
     </Box>
