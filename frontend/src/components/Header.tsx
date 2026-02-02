@@ -1,6 +1,5 @@
 'use client'
 
-import ArticleIcon from '@mui/icons-material/Article'
 import GitHubIcon from '@mui/icons-material/GitHub'
 import HomeIcon from '@mui/icons-material/Home'
 import InventoryIcon from '@mui/icons-material/Inventory'
@@ -31,7 +30,6 @@ const useNavItems = () => {
   return [
     { href: '/', label: t('NAV.HOME'), icon: <HomeIcon /> },
     { href: '/category', label: t('NAV.PRODUCTS'), icon: <InventoryIcon /> },
-    { href: '/blog', label: t('NAV.BLOG'), icon: <ArticleIcon /> },
     {
       href: '/customerOrder',
       label: t('NAV.CART'),

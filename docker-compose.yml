@@ -1,0 +1,35 @@
+# Docker Compose - 開發環境配置
+# 用法：docker compose up -d（啟動）、docker compose down（停止）
+
+services:
+  # PostgreSQL 資料庫
+  db:
+    image: postgres:16-alpine    # 使用輕量版 PostgreSQL 16
+    container_name: maplestory-db
+    restart: unless-stopped      # 除非手動停止，否則自動重啟
+    environment:
+      POSTGRES_USER: postgres          # 資料庫使用者
+      POSTGRES_PASSWORD: postgres      # 密碼（開發環境用，正式環境要改）
+      POSTGRES_DB: maplestory          # 資料庫名稱
+    ports:
+      - "5432:5432"              # 對外開放 5432 port
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # 資料持久化
+
+  # pgAdmin - 資料庫管理介面（像 phpMyAdmin）
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    platform: linux/amd64        # 修復 M1/M2 Mac 相容性
+    container_name: maplestory-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com   # 登入帳號
+      PGADMIN_DEFAULT_PASSWORD: admin            # 登入密碼
+    ports:
+      - "5050:80"                # 瀏覽器開 http://localhost:5050
+    depends_on:
+      - db
+
+# 命名 volume，資料會保存在 Docker 管理的位置
+volumes:
+  postgres_data:

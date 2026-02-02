@@ -1,0 +1,134 @@
+// Prisma Schema - 定義資料模型
+// 文件：https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============ 資料模型 ============
+
+// 使用者（買家 & 管理員）
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String   // 會用 bcrypt 加密
+  name      String?
+  role      Role     @default(USER)
+  orders    Order[]
+  cart      Cart?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users") // 資料表名稱
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+// 商品
+model Product {
+  id          String      @id @default(uuid())
+  title       String
+  content     String?     // 簡短描述
+  description String?     // 詳細描述
+  specs       String?     // 商品規格
+  imageUrl    String?
+  category    String
+  unit        String      @default("個")
+  originPrice Int         // 原價
+  price       Int?        // 特價（null 表示沒有特價）
+  isEnabled   Boolean     @default(true)
+  orderItems  OrderItem[]
+  cartItems   CartItem[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@map("products")
+}
+
+// 購物車（每個使用者一個）
+model Cart {
+  id        String     @id @default(uuid())
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String     @unique
+  items     CartItem[]
+  coupon    Coupon?    @relation(fields: [couponId], references: [id])
+  couponId  String?
+  updatedAt DateTime   @updatedAt
+
+  @@map("carts")
+}
+
+// 購物車項目
+model CartItem {
+  id        String  @id @default(uuid())
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  cartId    String
+  product   Product @relation(fields: [productId], references: [id])
+  productId String
+  quantity  Int     @default(1)
+
+  @@unique([cartId, productId]) // 同商品不重複，改數量就好
+  @@map("cart_items")
+}
+
+// 優惠券
+model Coupon {
+  id        String   @id @default(uuid())
+  code      String   @unique  // 優惠碼，如 "SAVE20"
+  title     String            // 顯示名稱
+  percent   Int               // 折扣百分比，80 = 打 8 折
+  dueDate   DateTime          // 到期日
+  isEnabled Boolean  @default(true)
+  orders    Order[]
+  carts     Cart[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("coupons")
+}
+
+// 訂單
+model Order {
+  id         String      @id @default(uuid())
+  user       User        @relation(fields: [userId], references: [id])
+  userId     String
+  items      OrderItem[]
+  total      Int         // 原始總金額
+  finalTotal Int         // 折扣後金額
+  coupon     Coupon?     @relation(fields: [couponId], references: [id])
+  couponId   String?
+  isPaid     Boolean     @default(false)
+  paidAt     DateTime?
+  message    String?     // 買家留言
+
+  // 收件資訊
+  recipientName    String
+  recipientPhone   String
+  recipientAddress String
+  recipientEmail   String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("orders")
+}
+
+// 訂單項目（記錄下單當時的價格）
+model OrderItem {
+  id        String  @id @default(uuid())
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   String
+  product   Product @relation(fields: [productId], references: [id])
+  productId String
+  quantity  Int
+  price     Int     // 下單時的價格快照（避免商品改價影響歷史訂單）
+
+  @@map("order_items")
+}
