@@ -2,14 +2,19 @@
   "name": "maplestory-shop",
   "version": "1.0.0",
   "private": true,
+  "license": "UNLICENSED",
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint"
   },
   "devDependencies": {
     "@commitlint/config-conventional": "^20.3.0",
     "commitlint": "^20.3.0",
     "husky": "^9.1.7",
-    "lint-staged": "^16.2.7"
+    "lint-staged": "^16.2.7",
+    "turbo": "^2.5.0"
   },
   "lint-staged": {
     "frontend/**/*.{js,jsx,ts,tsx}": [
@@ -18,5 +23,6 @@
     "backend/**/*.{js,ts}": [
       "prettier --write"
     ]
-  }
+  },
+  "packageManager": "pnpm@9.15.0"
 }
