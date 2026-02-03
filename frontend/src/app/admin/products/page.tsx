@@ -30,7 +30,7 @@ import {
   apiAdminDeleteProduct,
   apiAdminGetProducts,
   apiAdminUpdateProduct,
-} from '@/lib/api'
+} from '@/lib/apiClient'
 import { formatCurrency } from '@/utils/currency'
 
 const AdminProducts = () => {

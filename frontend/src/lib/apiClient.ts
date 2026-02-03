@@ -1,9 +1,6 @@
 import axios from 'axios'
 
-import { auth } from '@/lib/firebase/config'
-
-// 使用本地 API 路由（連接 Firebase）
-// 空字串表示使用相對路徑，在伺服器端會使用內部路由，在客戶端會使用當前域名
+// 使用本地 API 路由
 const baseURL = ''
 
 // 建立 axios 實例
@@ -15,27 +12,34 @@ const apiRequest = axios.create({
   withCredentials: true,
 })
 
-// 請求攔截器：自動加入 Firebase ID Token
+// 請求攔截器：自動加入 JWT Token
 apiRequest.interceptors.request.use(
-  async config => {
+  config => {
     // 只在客戶端執行
-    if (typeof window !== 'undefined' && auth.currentUser) {
-      try {
-        // 直接從 Firebase Auth 取得最新的 ID Token
-        const token = await auth.currentUser.getIdToken()
-        if (token) {
-          config.headers.Authorization = token
-        }
-      } catch (error) {
-        // Token 取得失敗時不中斷請求，讓後端處理
-        console.error('Failed to get Firebase ID token:', error)
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('accessToken')
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`
       }
     }
     return config
   },
   error => {
     return Promise.reject(error)
-  }
+  },
+)
+
+// 回應攔截器：處理 401 錯誤
+apiRequest.interceptors.response.use(
+  response => response,
+  error => {
+    if (error.response?.status === 401 && typeof window !== 'undefined') {
+      // Token 過期，清除
+      localStorage.removeItem('accessToken')
+      localStorage.removeItem('user')
+    }
+    return Promise.reject(error)
+  },
 )
 
 // 登入與驗證

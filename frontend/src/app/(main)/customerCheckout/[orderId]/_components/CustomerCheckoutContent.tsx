@@ -17,7 +17,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useGlobal } from '@/contexts/GlobalContext'
-import { apiGetOrder, apiPayOrder } from '@/lib/api'
+import { apiGetOrder, apiPayOrder } from '@/lib/apiClient'
 import { formatCurrency } from '@/utils/currency'
 
 const CustomerCheckoutContent = () => {

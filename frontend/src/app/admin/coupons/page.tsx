@@ -27,7 +27,7 @@ import {
   apiAdminDeleteCoupon,
   apiAdminGetCoupon,
   apiAdminUpdateCoupon,
-} from '@/lib/api'
+} from '@/lib/apiClient'
 
 const AdminCoupons = () => {
   const { t } = useTranslation()

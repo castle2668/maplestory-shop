@@ -17,7 +17,7 @@ import {
   apiGetCart,
   apiRemoveCart,
   apiUpdateCartQty,
-} from '@/lib/api'
+} from '@/lib/apiClient'
 
 interface CartItem {
   id: string
@@ -76,7 +76,7 @@ const initialState: GlobalState = {
 
 const globalReducer = (
   state: GlobalState,
-  action: GlobalAction
+  action: GlobalAction,
 ): GlobalState => {
   switch (action.type) {
     case 'SET_LOADING':
@@ -89,14 +89,14 @@ const globalReducer = (
       return {
         ...state,
         messages: state.messages.filter(
-          msg => msg.timestamp !== action.payload
+          msg => msg.timestamp !== action.payload,
         ),
       }
     case 'REMOVE_MESSAGE_WITH_TIMING':
       return {
         ...state,
         messages: state.messages.filter(
-          msg => msg.timestamp !== action.payload
+          msg => msg.timestamp !== action.payload,
         ),
       }
     default:
@@ -115,12 +115,12 @@ interface GlobalContextType {
   updateQtyBySelect: (
     _cid: string,
     _pid: string,
-    _newQty: number
+    _newQty: number,
   ) => Promise<void>
   addCouponCode: (_couponCode: string) => Promise<void>
   updateMessage: (
     _message: string,
-    _status: 'success' | 'danger' | 'warning' | 'info'
+    _status: 'success' | 'danger' | 'warning' | 'info',
   ) => void
   removeMessage: (_timestamp: number) => void
 }
@@ -255,7 +255,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
   const updateQtyBySelect = async (
     cid: string,
     pid: string,
-    newQty: number
+    newQty: number,
   ) => {
     if (newQty <= 0 || newQty > 10) {
       return
@@ -309,7 +309,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
 
   const updateMessage = (
     message: string,
-    status: 'success' | 'danger' | 'warning' | 'info'
+    status: 'success' | 'danger' | 'warning' | 'info',
   ) => {
     const timestamp = Math.floor(new Date().getTime() / 1000)
     dispatch({ type: 'ADD_MESSAGE', payload: { message, status, timestamp } })

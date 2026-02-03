@@ -1,0 +1,22 @@
+{
+  "name": "maplestory-shop",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/config-conventional": "^20.3.0",
+    "commitlint": "^20.3.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.7"
+  },
+  "lint-staged": {
+    "frontend/**/*.{js,jsx,ts,tsx}": [
+      "prettier --write"
+    ],
+    "backend/**/*.{js,ts}": [
+      "prettier --write"
+    ]
+  }
+}

@@ -31,7 +31,7 @@
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
-  "i18n-ally.localesPaths": ["src/i18n/locales"],
+  "i18n-ally.localesPaths": ["frontend/src/i18n/locales"],
   "i18n-ally.keystyle": "nested",
   "i18n-ally.sourceLanguage": "zh-TW",
   "i18n-ally.displayLanguage": "zh-TW"

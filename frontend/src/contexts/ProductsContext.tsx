@@ -8,7 +8,7 @@ import {
   useReducer,
 } from 'react'
 
-import { apiGetAllProducts, apiGetPageProducts } from '@/lib/api'
+import { apiGetAllProducts, apiGetPageProducts } from '@/lib/apiClient'
 
 import { useGlobal } from './GlobalContext'
 
@@ -53,7 +53,7 @@ const initialState: ProductsState = {
 
 function productsReducer(
   state: ProductsState,
-  action: ProductsAction
+  action: ProductsAction,
 ): ProductsState {
   switch (action.type) {
     case 'SET_PRODUCTS':
@@ -76,7 +76,7 @@ interface ProductsContextType {
 }
 
 const ProductsContext = createContext<ProductsContextType | undefined>(
-  undefined
+  undefined,
 )
 
 const ProductsProvider = ({ children }: { children: ReactNode }) => {
@@ -128,7 +128,7 @@ const ProductsProvider = ({ children }: { children: ReactNode }) => {
         updateLoading(false)
       }
     },
-    [updateLoading]
+    [updateLoading],
   )
 
   return (

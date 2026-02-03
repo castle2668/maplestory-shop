@@ -24,7 +24,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useGlobal } from '@/contexts/GlobalContext'
-import { apiCreateOrder } from '@/lib/api'
+import { apiCreateOrder } from '@/lib/apiClient'
 import { formatCurrency } from '@/utils/currency'
 
 const CustomerOrderContent = () => {
@@ -184,7 +184,7 @@ const CustomerOrderContent = () => {
                                   <MenuItem key={num} value={num}>
                                     {num}
                                   </MenuItem>
-                                )
+                                ),
                               )}
                             </Select>
                           </FormControl>

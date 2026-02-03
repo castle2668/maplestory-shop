@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 
 import Pagination from '@/components/shared/Pagination'
 import { useGlobal } from '@/contexts/GlobalContext'
-import { apiAdminGetOrder } from '@/lib/api'
+import { apiAdminGetOrder } from '@/lib/apiClient'
 import { formatCurrency } from '@/utils/currency'
 
 export default function AdminOrders() {
