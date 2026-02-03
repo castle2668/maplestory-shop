@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.zeabur.app/schema.json",
+  "build": {
+    "type": "nodejs",
+    "build_command": "pnpm install && pnpm prisma generate && pnpm build",
+    "start_command": "pnpm prisma migrate deploy && node dist/main.js"
+  }
+}
