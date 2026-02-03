@@ -15,6 +15,12 @@ export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   ja: '日本語',
 }
 
+export const LANGUAGE_SHORT: Record<SupportedLanguage, string> = {
+  'zh-TW': '中',
+  en: 'EN',
+  ja: '日',
+}
+
 const resources = {
   'zh-TW': { translation: zhTW },
   en: { translation: en },

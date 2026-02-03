@@ -19,7 +19,8 @@
     "CART": "購物車",
     "ABOUT": "關於作者",
     "LOGIN": "登入",
-    "LOGOUT": "登出"
+    "LOGOUT": "登出",
+    "ADMIN_PANEL": "管理後台"
   },
   "HOME": {
     "BANNER": {

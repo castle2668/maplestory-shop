@@ -1,6 +1,7 @@
 'use client'
 
 import Box from '@mui/material/Box'
+import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
 
 const Tiles = () => {
@@ -33,7 +34,20 @@ const Tiles = () => {
           opacity: 0.9,
         }}
       >
-        Copyright © 2020-2025 Sean Huang.
+        Copyright © 2020-2025{' '}
+        <Link
+          href="https://github.com/castle2668"
+          target="_blank"
+          rel="noopener noreferrer"
+          sx={{
+            color: '#fff',
+            textDecoration: 'underline',
+            '&:hover': { color: '#ffd700' },
+          }}
+        >
+          Sean Huang
+        </Link>
+        .
         <br />
         All images and other contents related to MapleStory are the property of
         Nexon.

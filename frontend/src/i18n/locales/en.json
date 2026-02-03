@@ -19,7 +19,8 @@
     "CART": "Cart",
     "ABOUT": "About",
     "LOGIN": "Login",
-    "LOGOUT": "Logout"
+    "LOGOUT": "Logout",
+    "ADMIN_PANEL": "Admin Panel"
   },
   "HOME": {
     "BANNER": {

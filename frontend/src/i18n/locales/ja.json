@@ -19,7 +19,8 @@
     "CART": "カート",
     "ABOUT": "著者について",
     "LOGIN": "ログイン",
-    "LOGOUT": "ログアウト"
+    "LOGOUT": "ログアウト",
+    "ADMIN_PANEL": "管理画面"
   },
   "HOME": {
     "BANNER": {

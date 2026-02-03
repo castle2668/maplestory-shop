@@ -1,7 +1,6 @@
 'use client'
 
 import LanguageIcon from '@mui/icons-material/Language'
-import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
@@ -35,7 +34,7 @@ const LanguageSwitcher = () => {
   const currentLanguage = (i18n.language || 'zh-TW') as SupportedLanguage
 
   return (
-    <Box>
+    <>
       <Button
         onClick={handleClick}
         startIcon={<LanguageIcon />}
@@ -45,14 +44,15 @@ const LanguageSwitcher = () => {
         sx={{
           color: 'inherit',
           minWidth: 'auto',
+          px: 1.5,
+          py: 0.5,
+          fontWeight: 'bold',
           '& .MuiButton-startIcon': {
-            marginRight: { xs: 0, sm: 1 },
+            marginRight: 0.5,
           },
         }}
       >
-        <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-          {LANGUAGE_NAMES[currentLanguage]}
-        </Box>
+        {LANGUAGE_NAMES[currentLanguage]}
       </Button>
       <Menu
         id="language-menu"
@@ -73,7 +73,7 @@ const LanguageSwitcher = () => {
           </MenuItem>
         ))}
       </Menu>
-    </Box>
+    </>
   )
 }
 

@@ -28,7 +28,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           if (response.ok) {
             const data = await response.json()
             token.accessToken = data.accessToken
-            token.user = data.user
+            token.user = {
+              ...data.user,
+              image: profile.picture, // Google 頭像
+            }
           }
         } catch (error) {
           console.error('Failed to get backend token:', error)
