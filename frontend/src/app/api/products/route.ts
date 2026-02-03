@@ -1,39 +1,66 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { getPaginatedDocuments } from '@/lib/firebase/firestore'
+import { backendFetch } from '@/lib/backendClient'
 
-const COLLECTION_NAME = 'products'
+interface ProductsResponse {
+  data: Array<{
+    id: string
+    title: string
+    price: number
+    originPrice: number
+    category: string
+    imageUrl: string
+    description: string | null
+    isEnabled: boolean
+  }>
+  meta: {
+    total: number
+    page: number
+    limit: number
+    totalPages: number
+  }
+}
 
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams
     const page = parseInt(searchParams.get('page') || '1', 10)
+    const limit = 10
 
-    const result = await getPaginatedDocuments(COLLECTION_NAME, {
-      page,
-      pageSize: 10,
-      orderByField: 'createdAt',
-      orderByDirection: 'desc',
-    })
-
-    // 只回傳啟用的產品
-    const enabledProducts = result.data.filter(
-      (product: any) => product.is_enabled
+    const result = await backendFetch<ProductsResponse>(
+      `/products?page=${page}&limit=${limit}`,
     )
+
+    // 轉換成前端期望的格式
+    const products = result.data.map(p => ({
+      id: p.id,
+      title: p.title,
+      price: p.price,
+      origin_price: p.originPrice,
+      category: p.category,
+      imageUrl: p.imageUrl,
+      description: p.description,
+      is_enabled: p.isEnabled,
+    }))
 
     return NextResponse.json({
       success: true,
-      products: enabledProducts,
-      pagination: result.pagination,
+      products,
+      pagination: {
+        current_page: result.meta.page,
+        total_pages: result.meta.totalPages,
+        total: result.meta.total,
+      },
     })
-  } catch (error: any) {
-    console.error('Get products error:', error)
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : '取得產品列表失敗'
+    console.error('Get products error:', message)
     return NextResponse.json(
       {
         success: false,
-        message: error.message || '取得產品列表失敗',
+        message,
       },
-      { status: 500 }
+      { status: 500 },
     )
   }
 }

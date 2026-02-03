@@ -1,108 +1,138 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import {
-  deleteDocument,
-  getDocument,
-  updateDocument,
-} from '@/lib/firebase/firestore'
-import { withAuth } from '@/lib/firebase/middleware'
+import { backendFetch, getToken } from '@/lib/backendClient'
 
-const COLLECTION_NAME = 'products'
+interface Product {
+  id: string
+  title: string
+  price: number
+  originPrice: number
+  category: string
+  imageUrl: string
+  content: string | null
+  description: string | null
+  isEnabled: boolean
+}
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> | { id: string } }
+  { params }: { params: Promise<{ id: string }> | { id: string } },
 ) {
-  return withAuth(request, async (_request, _auth) => {
-    try {
-      // Next.js 16 中 params 可能是 Promise
-      const resolvedParams = params instanceof Promise ? await params : params
-      const product = await getDocument(COLLECTION_NAME, resolvedParams.id)
-
-      if (!product) {
-        return NextResponse.json(
-          { success: false, message: '產品不存在' },
-          { status: 404 }
-        )
-      }
-
-      return NextResponse.json({
-        success: true,
-        product,
-      })
-    } catch (error: any) {
-      console.error('Get product error:', error)
+  try {
+    const token = getToken(request)
+    if (!token) {
       return NextResponse.json(
-        {
-          success: false,
-          message: error.message || '取得產品失敗',
-        },
-        { status: 500 }
+        { success: false, message: '請先登入' },
+        { status: 401 },
       )
     }
-  })
+
+    const resolvedParams = params instanceof Promise ? await params : params
+    const product = await backendFetch<Product>(
+      `/products/${resolvedParams.id}`,
+      { token },
+    )
+
+    // 轉換成前端期望的格式
+    const formattedProduct = {
+      id: product.id,
+      title: product.title,
+      price: product.price,
+      origin_price: product.originPrice,
+      category: product.category,
+      imageUrl: product.imageUrl,
+      content: product.content,
+      description: product.description,
+      is_enabled: product.isEnabled,
+    }
+
+    return NextResponse.json({
+      success: true,
+      product: formattedProduct,
+    })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : '取得產品失敗'
+    console.error('Get product error:', message)
+    return NextResponse.json({ success: false, message }, { status: 500 })
+  }
 }
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> | { id: string } }
+  { params }: { params: Promise<{ id: string }> | { id: string } },
 ) {
-  return withAuth(request, async (_request, _auth) => {
-    try {
-      // Next.js 16 中 params 可能是 Promise
-      const resolvedParams = params instanceof Promise ? await params : params
-      const body = await request.json()
-      const { data } = body
-
-      if (!data) {
-        return NextResponse.json(
-          { success: false, message: '缺少產品資料' },
-          { status: 400 }
-        )
-      }
-
-      await updateDocument(COLLECTION_NAME, resolvedParams.id, data)
-
-      return NextResponse.json({
-        success: true,
-        message: '產品更新成功',
-      })
-    } catch (error: any) {
-      console.error('Update product error:', error)
+  try {
+    const token = getToken(request)
+    if (!token) {
       return NextResponse.json(
-        {
-          success: false,
-          message: error.message || '更新產品失敗',
-        },
-        { status: 500 }
+        { success: false, message: '請先登入' },
+        { status: 401 },
       )
     }
-  })
+
+    const resolvedParams = params instanceof Promise ? await params : params
+    const body = await request.json()
+    const { data } = body
+
+    if (!data) {
+      return NextResponse.json(
+        { success: false, message: '缺少產品資料' },
+        { status: 400 },
+      )
+    }
+
+    await backendFetch(`/products/${resolvedParams.id}`, {
+      method: 'PUT',
+      token,
+      body: {
+        title: data.title,
+        price: data.price,
+        originPrice: data.origin_price,
+        category: data.category,
+        imageUrl: data.imageUrl,
+        description: data.description,
+        isEnabled: data.is_enabled,
+      },
+    })
+
+    return NextResponse.json({
+      success: true,
+      message: '產品更新成功',
+    })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : '更新產品失敗'
+    console.error('Update product error:', message)
+    return NextResponse.json({ success: false, message }, { status: 500 })
+  }
 }
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> | { id: string } }
+  { params }: { params: Promise<{ id: string }> | { id: string } },
 ) {
-  return withAuth(request, async (_request, _auth) => {
-    try {
-      // Next.js 16 中 params 可能是 Promise
-      const resolvedParams = params instanceof Promise ? await params : params
-      await deleteDocument(COLLECTION_NAME, resolvedParams.id)
-
-      return NextResponse.json({
-        success: true,
-        message: '產品刪除成功',
-      })
-    } catch (error: any) {
-      console.error('Delete product error:', error)
+  try {
+    const token = getToken(request)
+    if (!token) {
       return NextResponse.json(
-        {
-          success: false,
-          message: error.message || '刪除產品失敗',
-        },
-        { status: 500 }
+        { success: false, message: '請先登入' },
+        { status: 401 },
       )
     }
-  })
+
+    const resolvedParams = params instanceof Promise ? await params : params
+
+    await backendFetch(`/products/${resolvedParams.id}`, {
+      method: 'DELETE',
+      token,
+    })
+
+    return NextResponse.json({
+      success: true,
+      message: '產品刪除成功',
+    })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : '刪除產品失敗'
+    console.error('Delete product error:', message)
+    return NextResponse.json({ success: false, message }, { status: 500 })
+  }
 }

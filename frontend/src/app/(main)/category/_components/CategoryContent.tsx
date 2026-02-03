@@ -66,7 +66,7 @@ const CategoryContent = () => {
     tempCategory === ''
       ? productsState.allProducts || []
       : (productsState.products || []).filter(
-          item => item.category === tempCategory
+          item => item.category === tempCategory,
         )
 
   const getBadgeColor = (category: string) => {

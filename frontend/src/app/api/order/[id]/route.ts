@@ -1,37 +1,98 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { getDocument } from '@/lib/firebase/firestore'
+import { backendFetch, getToken } from '@/lib/backendClient'
 
-const COLLECTION_NAME = 'orders'
+interface OrderItem {
+  id: string
+  productId: string
+  quantity: number
+  price: number
+  product: {
+    id: string
+    title: string
+    imageUrl: string
+  }
+}
+
+interface OrderResponse {
+  id: string
+  total: number
+  finalTotal: number
+  isPaid: boolean
+  paidAt: string | null
+  message: string | null
+  recipientName: string
+  recipientPhone: string
+  recipientAddress: string
+  recipientEmail: string
+  items: OrderItem[]
+  coupon: { code: string; percent: number } | null
+  createdAt: string
+}
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> | { id: string } }
+  { params }: { params: Promise<{ id: string }> | { id: string } },
 ) {
   try {
-    // Next.js 16 中 params 可能是 Promise
-    const resolvedParams = params instanceof Promise ? await params : params
-    const order = await getDocument(COLLECTION_NAME, resolvedParams.id)
-
-    if (!order) {
+    const token = getToken(request)
+    if (!token) {
       return NextResponse.json(
-        { success: false, message: '訂單不存在' },
-        { status: 404 }
+        { success: false, message: '請先登入' },
+        { status: 401 },
       )
+    }
+
+    const resolvedParams = params instanceof Promise ? await params : params
+    const order = await backendFetch<OrderResponse>(
+      `/orders/${resolvedParams.id}`,
+      { token },
+    )
+
+    // 轉換成前端期望的格式
+    const formattedOrder = {
+      id: order.id,
+      total: order.total,
+      final_total: order.finalTotal,
+      is_paid: order.isPaid,
+      paid_date: order.paidAt,
+      message: order.message,
+      user: {
+        name: order.recipientName,
+        tel: order.recipientPhone,
+        address: order.recipientAddress,
+        email: order.recipientEmail,
+      },
+      products: order.items.map(item => ({
+        product_id: item.productId,
+        qty: item.quantity,
+        final_total: item.price * item.quantity,
+        product: {
+          id: item.product?.id,
+          title: item.product?.title,
+          imageUrl: item.product?.imageUrl,
+          price: item.price,
+        },
+      })),
+      coupon: order.coupon,
+      create_at: order.createdAt,
     }
 
     return NextResponse.json({
       success: true,
-      order,
+      order: formattedOrder,
     })
-  } catch (error: any) {
-    console.error('Get order error:', error)
-    return NextResponse.json(
-      {
-        success: false,
-        message: error.message || '取得訂單失敗',
-      },
-      { status: 500 }
-    )
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : '取得訂單失敗'
+    console.error('Get order error:', message)
+
+    if (message.includes('404') || message.includes('不存在')) {
+      return NextResponse.json(
+        { success: false, message: '訂單不存在' },
+        { status: 404 },
+      )
+    }
+
+    return NextResponse.json({ success: false, message }, { status: 500 })
   }
 }

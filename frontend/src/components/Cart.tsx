@@ -47,7 +47,7 @@ const Cart = () => {
   const isMounted = useSyncExternalStore(
     () => () => {}, // subscribe (no-op)
     () => true, // getSnapshot (client)
-    () => false // getServerSnapshot (server)
+    () => false, // getServerSnapshot (server)
   )
 
   const handleOpen = () => setOpen(true)
@@ -191,7 +191,7 @@ const Cart = () => {
                                 handleMinusQty(
                                   item.id,
                                   item.product.id,
-                                  item.qty
+                                  item.qty,
                                 )
                               }
                               sx={{ display: { xs: 'none', sm: 'flex' } }}
@@ -207,7 +207,7 @@ const Cart = () => {
                               >
                                 {Array.from(
                                   { length: 10 },
-                                  (_, i) => i + 1
+                                  (_, i) => i + 1,
                                 ).map(num => (
                                   <MenuItem key={num} value={num}>
                                     {num}

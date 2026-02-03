@@ -47,7 +47,7 @@ const HomeContent = () => {
   }, [getProducts])
 
   const hotProducts = (productsState.products || []).filter(
-    item => item.category === '熱銷商品'
+    item => item.category === '熱銷商品',
   )
 
   const testimonials = [

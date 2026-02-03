@@ -11,13 +11,12 @@ import { useTranslation } from 'react-i18next'
 
 import { useAuth } from '@/contexts/AuthContext'
 import { useGlobal } from '@/contexts/GlobalContext'
-import { adminSignIn } from '@/lib/firebase/auth'
 
 export default function LoginContent() {
   const { t } = useTranslation()
   const router = useRouter()
   const { updateMessage } = useGlobal()
-  const { user, loading } = useAuth()
+  const { user, loading, login } = useAuth()
   const [formData, setFormData] = useState({ username: '', password: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -32,13 +31,11 @@ export default function LoginContent() {
     e.preventDefault()
     setIsSubmitting(true)
     try {
-      // 直接在客戶端使用 Firebase Auth 登入
-      // Token 會自動由 Firebase Auth 管理，API 請求時會自動取得
-      await adminSignIn(formData.username, formData.password)
+      await login(formData.username, formData.password)
       updateMessage(t('LOGIN.SUCCESS'), 'success')
-      // AuthContext 會自動偵測到登入狀態變化，useEffect 會處理重定向
-    } catch (error: any) {
-      updateMessage(error.message || t('LOGIN.ERROR'), 'danger')
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : t('LOGIN.ERROR')
+      updateMessage(message, 'danger')
     } finally {
       setIsSubmitting(false)
     }

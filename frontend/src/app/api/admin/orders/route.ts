@@ -1,37 +1,50 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { getPaginatedDocuments } from '@/lib/firebase/firestore'
-import { withAuth } from '@/lib/firebase/middleware'
+import { backendFetch, getToken } from '@/lib/backendClient'
 
-const COLLECTION_NAME = 'orders'
+interface Order {
+  id: string
+  userId: string
+  total: number
+  isPaid: boolean
+  createdAt: string
+  user?: { email: string }
+}
 
 export async function GET(request: NextRequest) {
-  return withAuth(request, async (_request, _auth) => {
-    try {
-      const searchParams = request.nextUrl.searchParams
-      const page = parseInt(searchParams.get('page') || '1', 10)
-
-      const result = await getPaginatedDocuments(COLLECTION_NAME, {
-        page,
-        pageSize: 10,
-        orderByField: 'createdAt',
-        orderByDirection: 'desc',
-      })
-
-      return NextResponse.json({
-        success: true,
-        orders: result.data,
-        pagination: result.pagination,
-      })
-    } catch (error: any) {
-      console.error('Get orders error:', error)
+  try {
+    const token = getToken(request)
+    if (!token) {
       return NextResponse.json(
-        {
-          success: false,
-          message: error.message || '取得訂單列表失敗',
-        },
-        { status: 500 }
+        { success: false, message: '請先登入' },
+        { status: 401 },
       )
     }
-  })
+
+    const orders = await backendFetch<Order[]>('/orders/admin', { token })
+
+    // 轉換成前端期望的格式
+    const formattedOrders = orders.map(o => ({
+      id: o.id,
+      user_id: o.userId,
+      user_email: o.user?.email,
+      total: o.total,
+      is_paid: o.isPaid,
+      created_at: o.createdAt,
+    }))
+
+    return NextResponse.json({
+      success: true,
+      orders: formattedOrders,
+      pagination: {
+        current_page: 1,
+        total_pages: 1,
+        total: orders.length,
+      },
+    })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : '取得訂單列表失敗'
+    console.error('Get orders error:', message)
+    return NextResponse.json({ success: false, message }, { status: 500 })
+  }
 }

@@ -16,7 +16,7 @@ export default function MainLayout({
   const showCart = ['/', '/category', pathname?.startsWith('/detail')].some(
     path =>
       pathname === path ||
-      (typeof path === 'string' && pathname?.startsWith(path))
+      (typeof path === 'string' && pathname?.startsWith(path)),
   )
   const showFooter = pathname !== '/login'
 

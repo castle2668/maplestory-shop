@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { getDocument } from '@/lib/firebase/firestore'
+import { backendFetch } from '@/lib/backendClient'
 
 import ProductDetail from './_components/ProductDetail'
 
@@ -18,16 +18,36 @@ interface Product {
   is_enabled: boolean | number
 }
 
+interface BackendProduct {
+  id: string
+  title: string
+  content: string
+  description: string
+  imageUrl: string
+  category: string
+  price: number
+  originPrice: number
+  unit: string
+  isEnabled: boolean
+}
+
 interface PageProps {
   params: Promise<{ id: string }>
 }
 
 async function getProduct(id: string): Promise<Product | null> {
-  const product = await getDocument<Product>('products', id)
-  if (!product) return null
-  const isEnabled = product.is_enabled === 1 || product.is_enabled === true
-  if (!isEnabled) return null
-  return product
+  try {
+    const product = await backendFetch<BackendProduct>(`/products/${id}`)
+    if (!product || !product.isEnabled) return null
+    // 轉換成前端格式
+    return {
+      ...product,
+      origin_price: product.originPrice,
+      is_enabled: product.isEnabled,
+    }
+  } catch {
+    return null
+  }
 }
 
 export async function generateMetadata({

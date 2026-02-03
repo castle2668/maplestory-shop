@@ -23,8 +23,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useAuth } from '@/contexts/AuthContext'
 import { useGlobal } from '@/contexts/GlobalContext'
-import { adminSignOut } from '@/lib/firebase/auth'
 
 const AdminNavbar = () => {
   const { t } = useTranslation()
@@ -34,6 +34,7 @@ const AdminNavbar = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
   const [mobileOpen, setMobileOpen] = useState(false)
   const { updateMessage } = useGlobal()
+  const { logout } = useAuth()
 
   const navItems = [
     {
@@ -57,16 +58,10 @@ const AdminNavbar = () => {
     setMobileOpen(!mobileOpen)
   }
 
-  const handleSignout = async () => {
-    try {
-      // 直接使用 Firebase Auth 登出
-      // Firebase Auth 會自動清除 token，不需要手動清除 cookie
-      await adminSignOut()
-      // AuthContext 會自動偵測到登出狀態變化
-      router.push('/login')
-    } catch {
-      updateMessage(t('ADMIN.NAV.LOGOUT_ERROR'), 'danger')
-    }
+  const handleSignout = () => {
+    logout()
+    updateMessage(t('ADMIN.NAV.LOGOUT_SUCCESS'), 'success')
+    router.push('/login')
   }
 
   const drawer = (
