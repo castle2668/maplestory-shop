@@ -1,42 +1,44 @@
 'use client'
 
+import GoogleIcon from '@mui/icons-material/Google'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
 import Paper from '@mui/material/Paper'
-import TextField from '@mui/material/TextField'
-import { useRouter } from 'next/navigation'
-import { FormEvent, useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import Typography from '@mui/material/Typography'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
 import { useAuth } from '@/contexts/AuthContext'
 import { useGlobal } from '@/contexts/GlobalContext'
 
 export default function LoginContent() {
-  const { t } = useTranslation()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { updateMessage } = useGlobal()
-  const { user, loading, login } = useAuth()
-  const [formData, setFormData] = useState({ username: '', password: '' })
+  const { user, loading, loginWithGoogle } = useAuth()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // 如果已經登入，重定向到 admin 頁面
+  const callbackUrl = searchParams.get('callbackUrl') || '/'
+
+  // 如果已經登入，重定向
   useEffect(() => {
     if (!loading && user) {
-      router.push('/admin/products')
+      // 管理員導向後台，一般會員導向 callbackUrl
+      if (user.role === 'ADMIN') {
+        router.push('/admin/products')
+      } else {
+        router.push(callbackUrl)
+      }
     }
-  }, [user, loading, router])
+  }, [user, loading, router, callbackUrl])
 
-  const handleSignin = async (e: FormEvent) => {
-    e.preventDefault()
+  const handleGoogleLogin = async () => {
     setIsSubmitting(true)
     try {
-      await login(formData.username, formData.password)
-      updateMessage(t('LOGIN.SUCCESS'), 'success')
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : t('LOGIN.ERROR')
-      updateMessage(message, 'danger')
-    } finally {
+      await loginWithGoogle()
+    } catch {
+      updateMessage('Google 登入失敗', 'danger')
       setIsSubmitting(false)
     }
   }
@@ -62,14 +64,13 @@ export default function LoginContent() {
     >
       <Container maxWidth="sm">
         <Paper
-          component="form"
-          onSubmit={handleSignin}
           sx={{
             borderRadius: '5px',
-            backgroundColor: 'rgba(255, 255, 255, 0.65)',
-            p: { xs: 2, sm: 4 },
-            maxWidth: { xs: '330px', sm: '500px' },
+            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+            p: { xs: 3, sm: 5 },
+            maxWidth: { xs: '330px', sm: '450px' },
             mx: 'auto',
+            textAlign: 'center',
           }}
         >
           <Box
@@ -78,57 +79,41 @@ export default function LoginContent() {
               backgroundSize: 'contain',
               backgroundRepeat: 'no-repeat',
               backgroundPosition: 'center center',
-              height: { xs: 120, sm: 150 },
+              height: { xs: 100, sm: 130 },
               textIndent: '101%',
               overflow: 'hidden',
               whiteSpace: 'nowrap',
-              mb: 2,
+              mb: 3,
             }}
           >
             MapleStory
           </Box>
-          <TextField
+
+          <Typography variant="h6" sx={{ mb: 1, fontWeight: 500 }}>
+            歡迎來到楓之谷商城
+          </Typography>
+
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
+            登入後即可使用購物車與結帳功能
+          </Typography>
+
+          {/* Google 登入按鈕 */}
+          <Button
             fullWidth
-            label={t('LOGIN.USERNAME')}
-            type="email"
-            value={formData.username}
-            onChange={e =>
-              setFormData({ ...formData, username: e.target.value })
-            }
-            placeholder="Email address"
-            required
-            autoFocus
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            fullWidth
-            label={t('LOGIN.PASSWORD')}
-            type="password"
-            value={formData.password}
-            onChange={e =>
-              setFormData({ ...formData, password: e.target.value })
-            }
-            onKeyDown={e => {
-              if (e.key === 'Enter' && !isSubmitting) {
-                e.preventDefault()
-                handleSignin(e as unknown as FormEvent)
-              }
+            variant="contained"
+            size="large"
+            startIcon={<GoogleIcon />}
+            onClick={handleGoogleLogin}
+            disabled={isSubmitting}
+            sx={{
+              py: 1.5,
+              fontSize: '1rem',
+              backgroundColor: '#4285F4',
+              '&:hover': { backgroundColor: '#357ABD' },
             }}
-            placeholder="Password"
-            required
-            sx={{ mb: 2 }}
-          />
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <Button
-              type="submit"
-              variant="contained"
-              color="primary"
-              size="large"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? t('LOGIN.SUBMITTING') : t('LOGIN.SUBMIT')}
-            </Button>
-          </Box>
+          >
+            {isSubmitting ? '登入中...' : '使用 Google 帳號登入'}
+          </Button>
         </Paper>
       </Container>
     </Box>

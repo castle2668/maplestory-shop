@@ -4,9 +4,12 @@ import GitHubIcon from '@mui/icons-material/GitHub'
 import HomeIcon from '@mui/icons-material/Home'
 import InventoryIcon from '@mui/icons-material/Inventory'
 import LoginIcon from '@mui/icons-material/Login'
+import LogoutIcon from '@mui/icons-material/Logout'
 import MenuIcon from '@mui/icons-material/Menu'
+import PersonIcon from '@mui/icons-material/Person'
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart'
 import AppBar from '@mui/material/AppBar'
+import Avatar from '@mui/material/Avatar'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
@@ -16,6 +19,8 @@ import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
 import ListItemButton from '@mui/material/ListItemButton'
 import ListItemText from '@mui/material/ListItemText'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
 import Stack from '@mui/material/Stack'
 import { useTheme } from '@mui/material/styles'
 import Link from 'next/link'
@@ -23,11 +28,36 @@ import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useAuth } from '@/contexts/AuthContext'
+
 import LanguageSwitcher from './LanguageSwitcher'
 
-const useNavItems = () => {
+const Header = () => {
   const { t } = useTranslation()
-  return [
+  const pathname = usePathname()
+  const theme = useTheme()
+  const { user, isAuthenticated, logout } = useAuth()
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+
+  const handleDrawerToggle = () => {
+    setMobileOpen(!mobileOpen)
+  }
+
+  const handleUserMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget)
+  }
+
+  const handleUserMenuClose = () => {
+    setAnchorEl(null)
+  }
+
+  const handleLogout = async () => {
+    handleUserMenuClose()
+    await logout()
+  }
+
+  const navItems = [
     { href: '/', label: t('NAV.HOME'), icon: <HomeIcon /> },
     { href: '/category', label: t('NAV.PRODUCTS'), icon: <InventoryIcon /> },
     {
@@ -41,19 +71,7 @@ const useNavItems = () => {
       icon: <GitHubIcon />,
       external: true,
     },
-    { href: '/login', label: t('NAV.LOGIN'), icon: <LoginIcon /> },
   ]
-}
-
-const Header = () => {
-  const pathname = usePathname()
-  const theme = useTheme()
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const navItems = useNavItems()
-
-  const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen)
-  }
 
   const drawer = (
     <Box sx={{ textAlign: 'center' }}>
@@ -82,6 +100,42 @@ const Header = () => {
             </ListItemButton>
           </ListItem>
         ))}
+        {isAuthenticated ? (
+          <>
+            {user?.role === 'ADMIN' && (
+              <ListItem onClick={handleDrawerToggle}>
+                <ListItemButton component={Link} href="/admin/products">
+                  <Stack direction="row" spacing={1}>
+                    <PersonIcon />
+                    <ListItemText primary="管理後台" />
+                  </Stack>
+                </ListItemButton>
+              </ListItem>
+            )}
+            <ListItem
+              onClick={() => {
+                handleDrawerToggle()
+                logout()
+              }}
+            >
+              <ListItemButton>
+                <Stack direction="row" spacing={1}>
+                  <LogoutIcon />
+                  <ListItemText primary="登出" />
+                </Stack>
+              </ListItemButton>
+            </ListItem>
+          </>
+        ) : (
+          <ListItem onClick={handleDrawerToggle}>
+            <ListItemButton component={Link} href="/login">
+              <Stack direction="row" spacing={1}>
+                <LoginIcon />
+                <ListItemText primary={t('NAV.LOGIN')} />
+              </Stack>
+            </ListItemButton>
+          </ListItem>
+        )}
         <ListItem>
           <LanguageSwitcher />
         </ListItem>
@@ -185,6 +239,64 @@ const Header = () => {
                   {item.label}
                 </Button>
               ))}
+
+              {/* 登入/用戶選單 */}
+              {isAuthenticated ? (
+                <>
+                  <IconButton onClick={handleUserMenuOpen} size="small">
+                    <Avatar
+                      sx={{
+                        width: 32,
+                        height: 32,
+                        bgcolor:
+                          user?.role === 'ADMIN' ? 'primary.main' : 'grey.500',
+                        fontSize: '0.875rem',
+                      }}
+                    >
+                      {user?.name?.[0] || user?.email?.[0]?.toUpperCase()}
+                    </Avatar>
+                  </IconButton>
+                  <Menu
+                    anchorEl={anchorEl}
+                    open={Boolean(anchorEl)}
+                    onClose={handleUserMenuClose}
+                    anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                    transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                  >
+                    <MenuItem disabled sx={{ opacity: 1 }}>
+                      {user?.email}
+                    </MenuItem>
+                    {user?.role === 'ADMIN' && (
+                      <MenuItem
+                        component={Link}
+                        href="/admin/products"
+                        onClick={handleUserMenuClose}
+                      >
+                        <PersonIcon sx={{ mr: 1 }} /> 管理後台
+                      </MenuItem>
+                    )}
+                    <MenuItem onClick={handleLogout}>
+                      <LogoutIcon sx={{ mr: 1 }} /> 登出
+                    </MenuItem>
+                  </Menu>
+                </>
+              ) : (
+                <Button
+                  component={Link}
+                  href="/login"
+                  startIcon={<LoginIcon />}
+                  sx={{
+                    color:
+                      pathname === '/login'
+                        ? theme.palette.primary.main
+                        : 'inherit',
+                    fontWeight: 'bold',
+                  }}
+                >
+                  {t('NAV.LOGIN')}
+                </Button>
+              )}
+
               <LanguageSwitcher />
             </Box>
           </Stack>

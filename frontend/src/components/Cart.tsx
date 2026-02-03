@@ -2,6 +2,7 @@
 
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete'
+import GoogleIcon from '@mui/icons-material/Google'
 import RemoveIcon from '@mui/icons-material/Remove'
 import Badge from '@mui/material/Badge'
 import Box from '@mui/material/Box'
@@ -30,6 +31,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useAuth } from '@/contexts/AuthContext'
 import { useGlobal } from '@/contexts/GlobalContext'
 import { formatCurrency } from '@/utils/currency'
 
@@ -37,6 +39,7 @@ const Cart = () => {
   const { t } = useTranslation()
   const router = useRouter()
   const pathname = usePathname()
+  const { isAuthenticated, loading: authLoading, loginWithGoogle } = useAuth()
   const { state, removeCart, addCouponCode, updateQty, updateQtyBySelect } =
     useGlobal()
   const [open, setOpen] = useState(false)
@@ -87,6 +90,44 @@ const Cart = () => {
     updateQtyBySelect(cid, pid, newQty)
   }
 
+  const handleLogin = async () => {
+    handleClose()
+    await loginWithGoogle()
+  }
+
+  // 未登入時的購物車內容
+  const renderNotLoggedIn = () => (
+    <Box sx={{ textAlign: 'center', py: 4 }}>
+      <Image
+        src="/images/penguine.png"
+        alt="login required"
+        width={150}
+        height={150}
+        style={{ marginBottom: '1rem' }}
+      />
+      <Typography variant="h6" sx={{ mb: 1 }}>
+        請先登入以使用購物車
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+        登入後即可加入商品、管理購物車並完成結帳
+      </Typography>
+      <Button
+        variant="contained"
+        size="large"
+        startIcon={<GoogleIcon />}
+        onClick={handleLogin}
+        sx={{
+          py: 1.5,
+          px: 4,
+          backgroundColor: '#4285F4',
+          '&:hover': { backgroundColor: '#357ABD' },
+        }}
+      >
+        使用 Google 帳號登入
+      </Button>
+    </Box>
+  )
+
   return (
     <>
       <Fab
@@ -105,7 +146,10 @@ const Cart = () => {
           },
         }}
       >
-        {isMounted && state.cart?.carts && state.cart.carts.length > 0 ? (
+        {isMounted &&
+        isAuthenticated &&
+        state.cart?.carts &&
+        state.cart.carts.length > 0 ? (
           <Badge
             badgeContent={state.cart.carts.length}
             color="error"
@@ -139,7 +183,16 @@ const Cart = () => {
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
         <DialogTitle>{t('CART.DIALOG_TITLE')}</DialogTitle>
         <DialogContent>
-          {state.cart?.carts && state.cart.carts.length !== 0 ? (
+          {/* 載入中 */}
+          {authLoading ? (
+            <Box sx={{ textAlign: 'center', py: 4 }}>
+              <Typography color="text.secondary">載入中...</Typography>
+            </Box>
+          ) : !isAuthenticated ? (
+            /* 未登入 */
+            renderNotLoggedIn()
+          ) : state.cart?.carts && state.cart.carts.length !== 0 ? (
+            /* 已登入且有商品 */
             <Box>
               <TableContainer component={Paper} sx={{ mb: 2 }}>
                 <Table>
@@ -317,6 +370,7 @@ const Cart = () => {
               </Box>
             </Box>
           ) : (
+            /* 已登入但購物車空的 */
             <Box sx={{ textAlign: 'center', py: 4 }}>
               <Image
                 src="/images/penguine.png"
@@ -334,7 +388,9 @@ const Cart = () => {
           )}
         </DialogContent>
         <DialogActions>
-          {state.cart?.carts && state.cart.carts.length !== 0 ? (
+          {!isAuthenticated ? (
+            <Button onClick={handleClose}>{t('CART.CONTINUE_SHOPPING')}</Button>
+          ) : state.cart?.carts && state.cart.carts.length !== 0 ? (
             <>
               <Button onClick={handleClose}>
                 {t('CART.CONTINUE_SHOPPING')}

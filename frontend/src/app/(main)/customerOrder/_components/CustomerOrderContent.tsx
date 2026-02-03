@@ -2,6 +2,7 @@
 
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete'
+import GoogleIcon from '@mui/icons-material/Google'
 import RemoveIcon from '@mui/icons-material/Remove'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -14,15 +15,16 @@ import Select from '@mui/material/Select'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
 import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useAuth } from '@/contexts/AuthContext'
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiCreateOrder } from '@/lib/apiClient'
 import { formatCurrency } from '@/utils/currency'
@@ -30,6 +32,7 @@ import { formatCurrency } from '@/utils/currency'
 const CustomerOrderContent = () => {
   const { t } = useTranslation()
   const router = useRouter()
+  const { isAuthenticated, loading: authLoading, loginWithGoogle } = useAuth()
   const {
     state,
     removeCart,
@@ -103,6 +106,65 @@ const CustomerOrderContent = () => {
     updateQtyBySelect(cid, pid, newQty)
   }
 
+  // 未登入時顯示登入提示
+  if (!authLoading && !isAuthenticated) {
+    return (
+      <Container sx={{ py: 5 }}>
+        <Box sx={{ textAlign: 'center', mb: 4 }}>
+          <Typography
+            variant="h3"
+            sx={{
+              fontWeight: 600,
+              mb: 4,
+              pb: 2,
+              display: 'inline-block',
+              borderBottom: '3px solid #c1170c',
+            }}
+          >
+            {t('CART.TITLE')}
+          </Typography>
+        </Box>
+
+        <Paper
+          sx={{
+            textAlign: 'center',
+            py: 6,
+            px: 4,
+            maxWidth: 500,
+            mx: 'auto',
+          }}
+        >
+          <Typography variant="h6" sx={{ mb: 2 }}>
+            請先登入以使用購物車
+          </Typography>
+          <Typography color="text.secondary" sx={{ mb: 4 }}>
+            登入後即可加入商品、管理購物車並完成結帳
+          </Typography>
+          <Button
+            variant="contained"
+            size="large"
+            startIcon={<GoogleIcon />}
+            onClick={() => loginWithGoogle()}
+            sx={{
+              mb: 2,
+              py: 1.5,
+              px: 4,
+              backgroundColor: '#4285F4',
+              '&:hover': { backgroundColor: '#357ABD' },
+            }}
+          >
+            使用 Google 帳號登入
+          </Button>
+          <Box>
+            <Button component={Link} href="/category" color="primary">
+              {t('CART.ENTER_SHOP')}
+            </Button>
+          </Box>
+        </Paper>
+      </Container>
+    )
+  }
+
   return (
     <>
       <Container sx={{ py: 5 }}>
@@ -123,7 +185,7 @@ const CustomerOrderContent = () => {
 
         {state.cart?.carts && state.cart.carts.length !== 0 ? (
           <Box sx={{ mb: 4 }}>
-            <TableContainer component={Paper}>
+            <Paper>
               <Table>
                 <TableHead>
                   <TableRow>
@@ -233,7 +295,7 @@ const CustomerOrderContent = () => {
                   )}
                 </TableBody>
               </Table>
-            </TableContainer>
+            </Paper>
             <Box sx={{ mt: 2 }}>
               <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
                 <TextField
@@ -290,7 +352,7 @@ const CustomerOrderContent = () => {
             }}
           >
             <Typography sx={{ mb: 1 }}>{t('CART.EMPTY')}</Typography>
-            <Button component="a" href="/category" color="primary">
+            <Button component={Link} href="/category" color="primary">
               {t('CART.ENTER_SHOP')}
             </Button>
           </Box>
