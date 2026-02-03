@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.zeabur.app/schema.json",
+  "root_directory": "backend",
   "ignore_dockerfile": true,
   "build": {
     "type": "nodejs",
