@@ -15,8 +15,9 @@ datasource db {
 model User {
   id        String   @id @default(uuid())
   email     String   @unique
-  password  String   // 會用 bcrypt 加密
+  password  String?  // 可空，OAuth 用戶不需密碼
   name      String?
+  googleId  String?  @unique // Google OAuth 用戶識別
   role      Role     @default(USER)
   orders    Order[]
   cart      Cart?
