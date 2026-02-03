@@ -5,6 +5,7 @@ import '@/i18n'
 import CssBaseline from '@mui/material/CssBaseline'
 import { ThemeProvider } from '@mui/material/styles'
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter'
+import { SessionProvider } from 'next-auth/react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -22,19 +23,21 @@ const Providers = ({ children }: { children: React.ReactNode }) => {
   }, [i18n.language])
 
   return (
-    <AuthProvider>
-      <GlobalProvider>
-        <ProductsProvider>
-          <AppRouterCacheProvider>
-            <ThemeProvider defaultMode="light" theme={theme}>
-              <CssBaseline />
-              {children}
-              <LoadingOverlay />
-            </ThemeProvider>
-          </AppRouterCacheProvider>
-        </ProductsProvider>
-      </GlobalProvider>
-    </AuthProvider>
+    <SessionProvider>
+      <AuthProvider>
+        <GlobalProvider>
+          <ProductsProvider>
+            <AppRouterCacheProvider>
+              <ThemeProvider defaultMode="light" theme={theme}>
+                <CssBaseline />
+                {children}
+                <LoadingOverlay />
+              </ThemeProvider>
+            </AppRouterCacheProvider>
+          </ProductsProvider>
+        </GlobalProvider>
+      </AuthProvider>
+    </SessionProvider>
   )
 }
 

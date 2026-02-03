@@ -1,10 +1,18 @@
 'use client'
 
-import { createContext, ReactNode, useContext, useMemo, useState } from 'react'
+import { signIn, signOut, useSession } from 'next-auth/react'
+import {
+  createContext,
+  ReactNode,
+  useContext,
+  useMemo,
+  useSyncExternalStore,
+} from 'react'
 
 interface User {
   id: string
   email: string
+  name?: string | null
   role: 'USER' | 'ADMIN'
 }
 
@@ -12,55 +20,62 @@ interface AuthContextType {
   user: User | null
   loading: boolean
   isAuthenticated: boolean
-  login: (email: string, password: string) => Promise<void>
-  logout: () => void
+  loginWithGoogle: () => Promise<void>
+  logout: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-// 從 localStorage 讀取初始狀態
-function getInitialUser(): User | null {
-  if (typeof window === 'undefined') return null
-  const token = localStorage.getItem('accessToken')
-  const savedUser = localStorage.getItem('user')
-  if (token && savedUser) {
-    try {
-      return JSON.parse(savedUser)
-    } catch {
-      localStorage.removeItem('accessToken')
-      localStorage.removeItem('user')
-    }
+// localStorage 同步（只在客戶端執行）
+function syncLocalStorage(
+  session: { user?: User; accessToken?: string } | null,
+  status: string,
+) {
+  if (typeof window === 'undefined') return
+
+  if (session?.user && session?.accessToken) {
+    localStorage.setItem('accessToken', session.accessToken)
+    localStorage.setItem('user', JSON.stringify(session.user))
+  } else if (status === 'unauthenticated') {
+    localStorage.removeItem('accessToken')
+    localStorage.removeItem('user')
   }
-  return null
 }
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(getInitialUser)
-  const [loading] = useState(false)
+  const { data: session, status } = useSession()
+  const loading = status === 'loading'
 
-  const login = async (email: string, password: string) => {
-    const response = await fetch('/api/admin/signin', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: email, password }),
-    })
+  // 確保客戶端才執行
+  const isMounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  )
 
-    const data = await response.json()
-
-    if (!data.success) {
-      throw new Error(data.message || '登入失敗')
+  // 從 session 直接取得 user，不用 useState
+  const user = useMemo(() => {
+    if (session?.user && session?.accessToken) {
+      // 同步到 localStorage（副作用在 useMemo 外處理）
+      if (isMounted) {
+        syncLocalStorage(session, status)
+      }
+      return session.user
     }
+    if (status === 'unauthenticated' && isMounted) {
+      syncLocalStorage(null, status)
+    }
+    return null
+  }, [session, status, isMounted])
 
-    // 儲存 token 和用戶資料
-    localStorage.setItem('accessToken', data.token)
-    localStorage.setItem('user', JSON.stringify(data.user))
-    setUser(data.user)
+  const loginWithGoogle = async () => {
+    await signIn('google', { callbackUrl: '/' })
   }
 
-  const logout = () => {
+  const logout = async () => {
     localStorage.removeItem('accessToken')
     localStorage.removeItem('user')
-    setUser(null)
+    await signOut({ callbackUrl: '/' })
   }
 
   const value: AuthContextType = useMemo(
@@ -68,7 +83,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       user,
       loading,
       isAuthenticated: !!user,
-      login,
+      loginWithGoogle,
       logout,
     }),
     [user, loading],

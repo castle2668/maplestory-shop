@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useAuth } from '@/contexts/AuthContext'
 import {
   apiAddCart,
   apiAddCoupon,
@@ -131,6 +132,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
   const { t } = useTranslation()
   const [state, dispatch] = useReducer(globalReducer, initialState)
   const router = useRouter()
+  const { isAuthenticated, loading: authLoading } = useAuth()
 
   const updateLoading = useCallback((status: boolean) => {
     dispatch({ type: 'SET_LOADING', payload: status })
@@ -323,8 +325,11 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
   }
 
   useEffect(() => {
-    getCart()
-  }, [getCart])
+    // 只有登入後才取得購物車
+    if (!authLoading && isAuthenticated) {
+      getCart()
+    }
+  }, [authLoading, isAuthenticated, getCart])
 
   return (
     <GlobalContext.Provider
