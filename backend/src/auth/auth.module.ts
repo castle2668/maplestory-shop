@@ -11,10 +11,16 @@ import { JwtStrategy } from './strategies/jwt.strategy'
     PassportModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        secret: config.get('JWT_SECRET') || 'maple-secret-key',
-        signOptions: { expiresIn: '7d' },
-      }),
+      useFactory: (config: ConfigService) => {
+        const secret = config.get<string>('JWT_SECRET')
+        if (!secret) {
+          throw new Error('JWT_SECRET environment variable must be set')
+        }
+        return {
+          secret,
+          signOptions: { expiresIn: '15m' }, // 縮短為 15 分鐘，後續配合 refresh token
+        }
+      },
     }),
   ],
   controllers: [AuthController],

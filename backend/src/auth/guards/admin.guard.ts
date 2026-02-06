@@ -4,7 +4,7 @@ import {
   ExecutionContext,
   ForbiddenException,
 } from '@nestjs/common'
-import { Request } from 'express'
+import type { Request } from 'express'
 
 interface AuthenticatedRequest extends Request {
   user?: { id: string; email: string; role: string }
