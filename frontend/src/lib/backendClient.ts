@@ -1,5 +1,6 @@
 // 後端 API URL（只在伺服器端使用，不會暴露給瀏覽器）
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001'
+const API_PREFIX = '/v1'
 
 interface FetchOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
@@ -23,7 +24,7 @@ export async function backendFetch<T>(
     headers['Authorization'] = `Bearer ${accessToken}`
   }
 
-  const response = await fetch(`${BACKEND_URL}${endpoint}`, {
+  const response = await fetch(`${BACKEND_URL}${API_PREFIX}${endpoint}`, {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,

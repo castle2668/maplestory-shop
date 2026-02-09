@@ -1,16 +1,35 @@
 import { NestFactory } from '@nestjs/core'
-import { ValidationPipe } from '@nestjs/common'
+import { ValidationPipe, VersioningType } from '@nestjs/common'
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 import { AppModule } from './app.module'
 import { HttpExceptionFilter } from './common/filters/http-exception.filter'
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
 
+  // API 版本控制（URI 前綴: /v1/products, /v1/cart ...）
+  app.enableVersioning({
+    type: VersioningType.URI,
+    defaultVersion: '1',
+  })
+
   // 啟用驗證 Pipe（讓 DTO 的 class-validator 生效）
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }))
 
   // 全域 Exception Filter（統一錯誤回應格式，處理 Prisma 錯誤）
   app.useGlobalFilters(new HttpExceptionFilter())
+
+  // Swagger API 文件（開發環境）
+  if (process.env.NODE_ENV !== 'production') {
+    const config = new DocumentBuilder()
+      .setTitle('MapleStory Shop API')
+      .setDescription('MapleStory Shop 電商後端 API')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .build()
+    const document = SwaggerModule.createDocument(app, config)
+    SwaggerModule.setup('api-docs', app, document)
+  }
 
   // 啟用 CORS（雖然當前架構是 Next.js 伺服器對伺服器請求，CORS 不影響）
   // 但設定 credentials: true 以防未來需要瀏覽器直接呼叫後端

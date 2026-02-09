@@ -7,7 +7,7 @@ const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001'
 // 使用 Refresh Token 更新 Access Token
 async function refreshAccessToken(token: JWT): Promise<JWT> {
   try {
-    const response = await fetch(`${BACKEND_URL}/auth/refresh`, {
+    const response = await fetch(`${BACKEND_URL}/v1/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -51,7 +51,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async signOut() {
       // NextAuth 登出時，通知後端
       try {
-        await fetch(`${BACKEND_URL}/auth/logout`, {
+        await fetch(`${BACKEND_URL}/v1/auth/logout`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
         })
@@ -66,7 +66,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (account && profile) {
         try {
           // 將 Google 的 id_token 傳給後端驗證
-          const response = await fetch(`${BACKEND_URL}/auth/oauth/google`, {
+          const response = await fetch(`${BACKEND_URL}/v1/auth/oauth/google`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
