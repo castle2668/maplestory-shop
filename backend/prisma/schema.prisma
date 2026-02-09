@@ -64,6 +64,8 @@ model Product {
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
+  @@index([category])
+  @@index([isEnabled])
   @@map("products")
 }
 
@@ -90,6 +92,7 @@ model CartItem {
   quantity  Int     @default(1)
 
   @@unique([cartId, productId]) // 同商品不重複，改數量就好
+  @@index([cartId])
   @@map("cart_items")
 }
 
@@ -132,6 +135,8 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([userId])
+  @@index([isPaid])
   @@map("orders")
 }
 
