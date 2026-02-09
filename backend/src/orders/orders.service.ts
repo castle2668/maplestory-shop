@@ -54,31 +54,34 @@ export class OrdersService {
       finalTotal = Math.floor(total * (coupon.percent / 100))
     }
 
-    // 建立訂單
-    const order = await this.prisma.order.create({
-      data: {
-        userId,
-        total,
-        finalTotal,
-        couponId,
-        message: data.message,
-        recipientName: data.recipientName,
-        recipientPhone: data.recipientPhone,
-        recipientAddress: data.recipientAddress,
-        recipientEmail: data.recipientEmail,
-        items: {
-          create: cart.items.map(item => ({
-            productId: item.productId,
-            quantity: item.quantity,
-            price: item.product?.price ?? 0,
-          })),
+    // 建立訂單 + 清空購物車（用 Transaction 確保兩步操作一致性）
+    const order = await this.prisma.$transaction(async tx => {
+      const newOrder = await tx.order.create({
+        data: {
+          userId,
+          total,
+          finalTotal,
+          couponId,
+          message: data.message,
+          recipientName: data.recipientName,
+          recipientPhone: data.recipientPhone,
+          recipientAddress: data.recipientAddress,
+          recipientEmail: data.recipientEmail,
+          items: {
+            create: cart.items.map(item => ({
+              productId: item.productId,
+              quantity: item.quantity,
+              price: item.product?.price ?? 0,
+            })),
+          },
         },
-      },
-      include: { items: { include: { product: true } } },
-    })
+        include: { items: { include: { product: true } } },
+      })
 
-    // 清空購物車
-    await this.prisma.cartItem.deleteMany({ where: { cartId: cart.id } })
+      await tx.cartItem.deleteMany({ where: { cartId: cart.id } })
+
+      return newOrder
+    })
 
     return order
   }
