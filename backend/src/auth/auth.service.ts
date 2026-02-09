@@ -1,5 +1,7 @@
-import { Injectable } from '@nestjs/common'
+import { Injectable, UnauthorizedException } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
+import { OAuth2Client } from 'google-auth-library'
 import { PrismaService } from '../prisma/prisma.service'
 
 // 管理員 email 白名單
@@ -7,13 +9,51 @@ const ADMIN_EMAILS = ['castle2668@gmail.com']
 
 @Injectable()
 export class AuthService {
+  private googleClient: OAuth2Client
+
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
-  ) {}
+    private configService: ConfigService,
+  ) {
+    const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID')
+    if (!clientId) {
+      throw new Error('GOOGLE_CLIENT_ID environment variable must be set')
+    }
+    this.googleClient = new OAuth2Client(clientId)
+  }
+
+  // 驗證 Google ID Token
+  private async verifyGoogleToken(idToken: string) {
+    try {
+      const ticket = await this.googleClient.verifyIdToken({
+        idToken,
+        audience: this.configService.get<string>('GOOGLE_CLIENT_ID'),
+      })
+      const payload = ticket.getPayload()
+      if (!payload) {
+        throw new UnauthorizedException('Invalid Google token payload')
+      }
+      return payload
+    } catch {
+      throw new UnauthorizedException('Invalid Google token')
+    }
+  }
 
   // Google OAuth 登入/註冊
-  async googleOAuth(email: string, googleId: string, name?: string) {
+  async googleOAuth(idToken: string) {
+    // 驗證 Google ID Token
+    const googlePayload = await this.verifyGoogleToken(idToken)
+
+    // 從已驗證的 token 中提取資料
+    const email = googlePayload.email
+    const googleId = googlePayload.sub
+    const name = googlePayload.name
+
+    if (!email || !googleId) {
+      throw new UnauthorizedException('Invalid token payload')
+    }
+
     // 判斷是否為管理員
     const isAdmin = ADMIN_EMAILS.includes(email)
     const role = isAdmin ? 'ADMIN' : 'USER'
@@ -51,8 +91,8 @@ export class AuthService {
     }
 
     // 產生 JWT Token
-    const payload = { sub: user.id, email: user.email, role: user.role }
-    const accessToken = this.jwtService.sign(payload)
+    const jwtPayload = { sub: user.id, email: user.email, role: user.role }
+    const accessToken = this.jwtService.sign(jwtPayload)
 
     return {
       accessToken,

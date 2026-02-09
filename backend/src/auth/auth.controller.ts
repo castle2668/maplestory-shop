@@ -22,11 +22,7 @@ export class AuthController {
     @Body() dto: GoogleOAuthDto,
     @Response({ passthrough: true }) res: ExpressResponse,
   ) {
-    const result = await this.authService.googleOAuth(
-      dto.email,
-      dto.googleId,
-      dto.name,
-    )
+    const result = await this.authService.googleOAuth(dto.idToken)
 
     // 設置 httpOnly cookie
     res.cookie('accessToken', result.accessToken, {

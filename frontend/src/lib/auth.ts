@@ -28,14 +28,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // 首次登入時，呼叫 backend 取得 JWT（會設置 httpOnly cookie）
       if (account && profile) {
         try {
+          // 將 Google 的 id_token 傳給後端驗證
           const response = await fetch(`${BACKEND_URL}/auth/oauth/google`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include', // 允許接收和發送 cookie
             body: JSON.stringify({
-              email: profile.email,
-              googleId: profile.sub,
-              name: profile.name,
+              idToken: account.id_token,
             }),
           })
 
