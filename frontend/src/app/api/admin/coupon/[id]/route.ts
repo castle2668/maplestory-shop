@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getToken } from 'next-auth/jwt'
 
-import { backendFetch, getToken } from '@/lib/backendClient'
+import { backendFetch } from '@/lib/backendClient'
 
 export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> | { id: string } },
 ) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
@@ -28,7 +30,7 @@ export async function PUT(
 
     await backendFetch(`/coupons/${resolvedParams.id}`, {
       method: 'PUT',
-      token,
+      accessToken,
       body: {
         code: data.code,
         title: data.title,
@@ -54,8 +56,9 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> | { id: string } },
 ) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
@@ -66,7 +69,7 @@ export async function DELETE(
 
     await backendFetch(`/coupons/${resolvedParams.id}`, {
       method: 'DELETE',
-      token,
+      accessToken,
     })
 
     return NextResponse.json({

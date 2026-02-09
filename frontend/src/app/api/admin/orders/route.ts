@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getToken } from 'next-auth/jwt'
 
-import { backendFetch, getToken } from '@/lib/backendClient'
+import { backendFetch } from '@/lib/backendClient'
 
 interface Order {
   id: string
@@ -13,15 +14,16 @@ interface Order {
 
 export async function GET(request: NextRequest) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
       )
     }
 
-    const orders = await backendFetch<Order[]>('/orders/admin', { token })
+    const orders = await backendFetch<Order[]>('/orders/admin', { accessToken })
 
     // 轉換成前端期望的格式
     const formattedOrders = orders.map(o => ({

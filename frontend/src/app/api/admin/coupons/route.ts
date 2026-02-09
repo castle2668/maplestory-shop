@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getToken } from 'next-auth/jwt'
 
-import { backendFetch, getToken } from '@/lib/backendClient'
+import { backendFetch } from '@/lib/backendClient'
 
 interface Coupon {
   id: string
@@ -13,15 +14,16 @@ interface Coupon {
 
 export async function GET(request: NextRequest) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
       )
     }
 
-    const coupons = await backendFetch<Coupon[]>('/coupons', { token })
+    const coupons = await backendFetch<Coupon[]>('/coupons', { accessToken })
 
     // 轉換成前端期望的格式
     const formattedCoupons = coupons.map(c => ({
@@ -52,8 +54,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
@@ -72,7 +75,7 @@ export async function POST(request: NextRequest) {
 
     const coupon = await backendFetch<{ id: string }>('/coupons', {
       method: 'POST',
-      token,
+      accessToken,
       body: {
         code: data.code,
         title: data.title,

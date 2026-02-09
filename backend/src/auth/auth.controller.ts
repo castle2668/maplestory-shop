@@ -1,13 +1,4 @@
-import {
-  Controller,
-  Post,
-  Get,
-  Body,
-  UseGuards,
-  Request,
-  Response,
-} from '@nestjs/common'
-import type { Response as ExpressResponse } from 'express'
+import { Controller, Post, Get, Body, UseGuards, Request } from '@nestjs/common'
 import { AuthService } from './auth.service'
 import { GoogleOAuthDto } from './dto/google-oauth.dto'
 import { JwtAuthGuard } from './guards/jwt-auth.guard'
@@ -18,22 +9,14 @@ export class AuthController {
 
   // POST /auth/oauth/google - Google OAuth 登入
   @Post('oauth/google')
-  async googleOAuth(
-    @Body() dto: GoogleOAuthDto,
-    @Response({ passthrough: true }) res: ExpressResponse,
-  ) {
+  async googleOAuth(@Body() dto: GoogleOAuthDto) {
     const result = await this.authService.googleOAuth(dto.idToken)
 
-    // 設置 httpOnly cookie
-    res.cookie('accessToken', result.accessToken, {
-      httpOnly: true, // 防止 XSS 攻擊，JavaScript 無法存取
-      secure: process.env.NODE_ENV === 'production', // 生產環境使用 HTTPS
-      sameSite: 'lax', // CSRF 防護
-      maxAge: 15 * 60 * 1000, // 15 分鐘（與 JWT expiresIn 一致）
-    })
-
-    // 回傳用戶資料（不包含 accessToken，因為已存在 cookie）
-    return { user: result.user }
+    // 回傳用戶資料和 accessToken（前端會存在 NextAuth JWT 中）
+    return {
+      user: result.user,
+      accessToken: result.accessToken,
+    }
   }
 
   // GET /auth/profile - 取得當前用戶資料（需要登入）
@@ -43,10 +26,10 @@ export class AuthController {
     return this.authService.getProfile(req.user.id)
   }
 
-  // POST /auth/logout - 登出（清除 cookie）
+  // POST /auth/logout - 登出
   @Post('logout')
-  logout(@Response({ passthrough: true }) res: ExpressResponse) {
-    res.clearCookie('accessToken')
+  logout() {
+    // NextAuth 會處理登出，這裡只是預留端點
     return { message: '登出成功' }
   }
 }

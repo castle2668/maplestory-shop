@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getToken } from 'next-auth/jwt'
 
-import { backendFetch, getToken } from '@/lib/backendClient'
+import { backendFetch } from '@/lib/backendClient'
 
 export async function POST(request: NextRequest) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
@@ -25,7 +27,7 @@ export async function POST(request: NextRequest) {
     // 呼叫後端建立訂單
     const order = await backendFetch<{ id: string }>('/orders', {
       method: 'POST',
-      token,
+      accessToken,
       body: {
         couponCode: data.coupon?.code,
         message: data.message || '',

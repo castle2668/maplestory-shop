@@ -12,11 +12,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   ],
   events: {
     async signOut() {
-      // NextAuth 登出時，呼叫後端清除 httpOnly cookie
+      // NextAuth 登出時，通知後端
       try {
         await fetch(`${BACKEND_URL}/auth/logout`, {
           method: 'POST',
-          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
         })
       } catch (error) {
         console.error('Failed to logout from backend:', error)
@@ -25,14 +25,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   callbacks: {
     async jwt({ token, account, profile }) {
-      // 首次登入時，呼叫 backend 取得 JWT（會設置 httpOnly cookie）
+      // 首次登入時，呼叫 backend 取得 JWT
       if (account && profile) {
         try {
           // 將 Google 的 id_token 傳給後端驗證
           const response = await fetch(`${BACKEND_URL}/auth/oauth/google`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            credentials: 'include', // 允許接收和發送 cookie
             body: JSON.stringify({
               idToken: account.id_token,
             }),
@@ -40,7 +39,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
           if (response.ok) {
             const data = await response.json()
-            // 後端已將 accessToken 存入 httpOnly cookie，這裡只存用戶資料
+            // 將後端返回的 accessToken 存入 NextAuth JWT token 中
+            token.accessToken = data.accessToken
             token.user = {
               ...data.user,
               image: profile.picture, // Google 頭像
@@ -53,7 +53,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return token
     },
     async session({ session, token }) {
-      // 只把用戶資料放到 session，accessToken 在 httpOnly cookie 中
+      // 將 accessToken 和用戶資料放到 session 中
+      session.accessToken = token.accessToken as string
       session.user = token.user as typeof session.user
       return session
     },

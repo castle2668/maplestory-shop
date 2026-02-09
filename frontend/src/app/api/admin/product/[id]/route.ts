@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getToken } from 'next-auth/jwt'
 
-import { backendFetch, getToken } from '@/lib/backendClient'
+import { backendFetch } from '@/lib/backendClient'
 
 interface Product {
   id: string
@@ -19,8 +20,9 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> | { id: string } },
 ) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
@@ -30,7 +32,7 @@ export async function GET(
     const resolvedParams = params instanceof Promise ? await params : params
     const product = await backendFetch<Product>(
       `/products/${resolvedParams.id}`,
-      { token },
+      { accessToken },
     )
 
     // 轉換成前端期望的格式
@@ -62,8 +64,9 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> | { id: string } },
 ) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
@@ -83,7 +86,7 @@ export async function PUT(
 
     await backendFetch(`/products/${resolvedParams.id}`, {
       method: 'PUT',
-      token,
+      accessToken,
       body: {
         title: data.title,
         price: data.price,
@@ -111,8 +114,9 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> | { id: string } },
 ) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
@@ -123,7 +127,7 @@ export async function DELETE(
 
     await backendFetch(`/products/${resolvedParams.id}`, {
       method: 'DELETE',
-      token,
+      accessToken,
     })
 
     return NextResponse.json({

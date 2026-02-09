@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getToken } from 'next-auth/jwt'
 
-import { backendFetch, getToken } from '@/lib/backendClient'
+import { backendFetch } from '@/lib/backendClient'
 
 interface CartResponse {
   id: string
@@ -21,15 +22,16 @@ interface CartResponse {
 
 export async function GET(request: NextRequest) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
       )
     }
 
-    const cart = await backendFetch<CartResponse>('/cart', { token })
+    const cart = await backendFetch<CartResponse>('/cart', { accessToken })
 
     // 轉換成前端期望的格式
     const carts = cart.items.map(item => ({
@@ -63,8 +65,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
@@ -83,7 +86,7 @@ export async function POST(request: NextRequest) {
 
     await backendFetch('/cart', {
       method: 'POST',
-      token,
+      accessToken,
       body: {
         productId: data.product_id,
         quantity: data.qty || 1,
@@ -103,8 +106,9 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
@@ -113,7 +117,7 @@ export async function DELETE(request: NextRequest) {
 
     await backendFetch('/cart', {
       method: 'DELETE',
-      token,
+      accessToken,
     })
 
     return NextResponse.json({

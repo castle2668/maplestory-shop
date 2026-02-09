@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getToken } from 'next-auth/jwt'
 
-import { backendFetch, getToken } from '@/lib/backendClient'
+import { backendFetch } from '@/lib/backendClient'
 
 interface ProfileResponse {
   id: string
@@ -11,16 +12,19 @@ interface ProfileResponse {
 
 export async function POST(request: NextRequest) {
   try {
-    const token = getToken(request)
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
 
-    if (!token) {
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '未登入' },
         { status: 401 },
       )
     }
 
-    const user = await backendFetch<ProfileResponse>('/auth/profile', { token })
+    const user = await backendFetch<ProfileResponse>('/auth/profile', {
+      accessToken,
+    })
 
     return NextResponse.json({
       success: true,

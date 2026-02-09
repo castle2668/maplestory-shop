@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { PassportStrategy } from '@nestjs/passport'
 import { ExtractJwt, Strategy } from 'passport-jwt'
-import type { Request } from 'express'
 
 // JWT Payload 的型別
 interface JwtPayload {
@@ -19,12 +18,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new Error('JWT_SECRET environment variable must be set')
     }
     super({
-      // 從 cookie 中提取 JWT（名稱為 'accessToken'）
-      jwtFromRequest: ExtractJwt.fromExtractors([
-        (request: Request) => {
-          return request?.cookies?.accessToken as string | null
-        },
-      ]),
+      // 從 Authorization header 提取 JWT (Bearer token)
+      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
       secretOrKey: secret,
     })
