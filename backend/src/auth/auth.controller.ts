@@ -1,4 +1,5 @@
 import { Controller, Post, Get, Body, UseGuards, Request } from '@nestjs/common'
+import { Throttle } from '@nestjs/throttler'
 import { AuthService } from './auth.service'
 import { GoogleOAuthDto } from './dto/google-oauth.dto'
 import { JwtAuthGuard } from './guards/jwt-auth.guard'
@@ -8,6 +9,7 @@ export class AuthController {
   constructor(private authService: AuthService) {}
 
   // POST /auth/oauth/google - Google OAuth 登入
+  @Throttle({ default: { limit: 5, ttl: 60000 } }) // 限制：每分鐘最多 5 次登入請求
   @Post('oauth/google')
   async googleOAuth(@Body() dto: GoogleOAuthDto) {
     const result = await this.authService.googleOAuth(dto.idToken)
@@ -27,6 +29,7 @@ export class AuthController {
   }
 
   // POST /auth/logout - 登出
+  @Throttle({ default: { limit: 20, ttl: 60000 } }) // 限制：每分鐘最多 20 次登出請求
   @Post('logout')
   logout() {
     // NextAuth 會處理登出，這裡只是預留端點
