@@ -10,19 +10,19 @@
     "lint": "turbo lint"
   },
   "devDependencies": {
-    "@commitlint/config-conventional": "^20.3.0",
-    "@eslint/compat": "^2.0.0",
-    "@eslint/js": "^9.39.2",
-    "commitlint": "^20.3.0",
-    "eslint": "^9.39.2",
-    "eslint-config-next": "^16.1.1",
+    "@commitlint/config-conventional": "^20.4.1",
+    "@eslint/compat": "^2.0.2",
+    "@eslint/js": "^10.0.1",
+    "commitlint": "^20.4.1",
+    "eslint": "^10.0.0",
+    "eslint-config-next": "^16.1.6",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.5",
     "eslint-plugin-simple-import-sort": "^12.1.1",
-    "globals": "^16.0.0",
+    "globals": "^17.3.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
-    "turbo": "^2.5.0",
+    "turbo": "^2.8.3",
     "typescript-eslint": "^8.54.0"
   },
   "lint-staged": {
@@ -33,5 +33,5 @@
       "prettier --write"
     ]
   },
-  "packageManager": "pnpm@9.15.0"
+  "packageManager": "pnpm@10.29.2"
 }

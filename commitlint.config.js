@@ -30,7 +30,7 @@ module.exports = {
         'Style',
       ],
     ],
-    'type-case': [2, 'never'],
+    'type-case': [0, 'never'],
     'scope-enum': [
       2,
       'always',
