@@ -35,6 +35,40 @@
 - 後端：NestJS、Prisma、TypeScript、PostgreSQL、Passport + JWT、Swagger
 - 開發工具：pnpm、TurboRepo、Docker
 
+## 🌐 部署架構
+
+本專案部署於三個平台：
+
+- **Neon** — PostgreSQL 雲端資料庫
+- **Zeabur** — 後端 NestJS API 服務
+- **Vercel** — 前端 Next.js 網站
+
+### Neon（Database）
+
+建立 PostgreSQL 資料庫後，取得連線字串填入 Zeabur 的 `DATABASE_URL`。
+
+### Zeabur（Backend）
+
+| 環境變數 | 說明 |
+|---------|------|
+| `DATABASE_URL` | Neon PostgreSQL 連線字串 |
+| `JWT_SECRET` | JWT 簽名密鑰 |
+| `GOOGLE_CLIENT_ID` | Google OAuth Client ID |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret |
+| `FRONTEND_URL` | Vercel 前端網址（CORS 設定用） |
+| `PORT` | 服務埠號（Zeabur 設為 `8080`） |
+| `PASSWORD` | Zeabur 平台存取密碼（非程式碼使用） |
+
+### Vercel（Frontend）
+
+| 環境變數 | 說明 |
+|---------|------|
+| `BACKEND_URL` | Zeabur 後端 API 網址 |
+| `NEXTAUTH_URL` | Vercel 前端網址 |
+| `NEXTAUTH_SECRET` | NextAuth 加密密鑰 |
+| `GOOGLE_CLIENT_ID` | Google OAuth Client ID |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret |
+
 ## 🔍 Introduction | 前端畫面介紹
 
 ### 過場動畫
