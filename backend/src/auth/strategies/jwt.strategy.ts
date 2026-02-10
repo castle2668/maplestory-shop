@@ -13,10 +13,15 @@ interface JwtPayload {
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(configService: ConfigService) {
+    const secret = configService.get<string>('JWT_SECRET')
+    if (!secret) {
+      throw new Error('JWT_SECRET environment variable must be set')
+    }
     super({
+      // 從 Authorization header 提取 JWT (Bearer token)
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: configService.get('JWT_SECRET') || 'maple-secret-key',
+      secretOrKey: secret,
     })
   }
 

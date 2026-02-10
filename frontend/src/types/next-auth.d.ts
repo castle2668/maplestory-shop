@@ -2,7 +2,9 @@ import 'next-auth'
 
 declare module 'next-auth' {
   interface Session {
-    accessToken?: string
+    accessToken: string
+    refreshToken: string
+    accessTokenExpires: number
     user: {
       id: string
       email: string
@@ -16,6 +18,8 @@ declare module 'next-auth' {
 declare module 'next-auth/jwt' {
   interface JWT {
     accessToken?: string
+    refreshToken?: string
+    accessTokenExpires?: number
     user?: {
       id: string
       email: string

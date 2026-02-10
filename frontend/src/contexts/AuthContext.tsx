@@ -1,13 +1,7 @@
 'use client'
 
 import { signIn, signOut, useSession } from 'next-auth/react'
-import {
-  createContext,
-  ReactNode,
-  useContext,
-  useMemo,
-  useSyncExternalStore,
-} from 'react'
+import { createContext, ReactNode, useContext, useMemo } from 'react'
 
 interface User {
   id: string
@@ -27,55 +21,23 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-// localStorage 同步（只在客戶端執行）
-function syncLocalStorage(
-  session: { user?: User; accessToken?: string } | null,
-  status: string,
-) {
-  if (typeof window === 'undefined') return
-
-  if (session?.user && session?.accessToken) {
-    localStorage.setItem('accessToken', session.accessToken)
-    localStorage.setItem('user', JSON.stringify(session.user))
-  } else if (status === 'unauthenticated') {
-    localStorage.removeItem('accessToken')
-    localStorage.removeItem('user')
-  }
-}
-
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { data: session, status } = useSession()
   const loading = status === 'loading'
 
-  // 確保客戶端才執行
-  const isMounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  )
-
-  // 從 session 直接取得 user，不用 useState
+  // 從 session 直接取得 user（不使用 localStorage）
   const user = useMemo(() => {
-    if (session?.user && session?.accessToken) {
-      // 同步到 localStorage（副作用在 useMemo 外處理）
-      if (isMounted) {
-        syncLocalStorage(session, status)
-      }
+    if (session?.user) {
       return session.user
     }
-    if (status === 'unauthenticated' && isMounted) {
-      syncLocalStorage(null, status)
-    }
     return null
-  }, [session, status, isMounted])
+  }, [session])
 
   const loginWithGoogle = async () => {
     await signIn('google', { callbackUrl: '/' })
   }
 
   const logout = async () => {
-    localStorage.removeItem('accessToken')
-    localStorage.removeItem('user')
     await signOut({ callbackUrl: '/' })
   }
 

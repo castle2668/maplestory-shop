@@ -85,7 +85,12 @@ export default function AdminOrders() {
             {orders.map(order => (
               <TableRow key={order.id}>
                 <TableCell>{order.id}</TableCell>
-                <TableCell>{order.user?.name}</TableCell>
+                <TableCell>
+                  <Typography variant="body2">{order.user?.name}</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {order.user?.email}
+                  </Typography>
+                </TableCell>
                 <TableCell>
                   {order.products?.map((p: any) => p.product.title).join(', ')}
                 </TableCell>

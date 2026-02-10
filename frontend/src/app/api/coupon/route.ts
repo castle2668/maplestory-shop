@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getToken } from 'next-auth/jwt'
 
-import { backendFetch, getToken } from '@/lib/backendClient'
+import { backendFetch } from '@/lib/backendClient'
 
 interface CouponResponse {
   code: string
@@ -11,8 +12,9 @@ interface CouponResponse {
 
 export async function POST(request: NextRequest) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
@@ -29,9 +31,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const coupon = await backendFetch<CouponResponse>('/coupons/validate', {
+    const coupon = await backendFetch<CouponResponse>('/cart/coupon', {
       method: 'POST',
-      token,
+      accessToken,
       body: { code: data.code },
     })
 

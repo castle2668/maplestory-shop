@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getToken } from 'next-auth/jwt'
 
-import { backendFetch, getToken } from '@/lib/backendClient'
+import { backendFetch } from '@/lib/backendClient'
 
 interface OrderItem {
   id: string
@@ -35,8 +36,9 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> | { id: string } },
 ) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
@@ -46,7 +48,7 @@ export async function GET(
     const resolvedParams = params instanceof Promise ? await params : params
     const order = await backendFetch<OrderResponse>(
       `/orders/${resolvedParams.id}`,
-      { token },
+      { accessToken },
     )
 
     // 轉換成前端期望的格式

@@ -13,16 +13,17 @@ datasource db {
 
 // 使用者（買家 & 管理員）
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
+  id            String         @id @default(uuid())
+  email         String         @unique
 
-  name      String?
-  googleId  String?  @unique // Google OAuth 用戶識別
-  role      Role     @default(USER)
-  orders    Order[]
-  cart      Cart?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  name          String?
+  googleId      String?        @unique // Google OAuth 用戶識別
+  role          Role           @default(USER)
+  orders        Order[]
+  cart          Cart?
+  refreshTokens RefreshToken[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 
   @@map("users") // 資料表名稱
 }
@@ -30,6 +31,19 @@ model User {
 enum Role {
   USER
   ADMIN
+}
+
+// Refresh Token（用於更新 Access Token）
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("refresh_tokens")
 }
 
 // 商品
@@ -50,6 +64,8 @@ model Product {
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
+  @@index([category])
+  @@index([isEnabled])
   @@map("products")
 }
 
@@ -76,6 +92,7 @@ model CartItem {
   quantity  Int     @default(1)
 
   @@unique([cartId, productId]) // 同商品不重複，改數量就好
+  @@index([cartId])
   @@map("cart_items")
 }
 
@@ -118,6 +135,8 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([userId])
+  @@index([isPaid])
   @@map("orders")
 }
 

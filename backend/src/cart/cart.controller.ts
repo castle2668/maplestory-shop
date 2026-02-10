@@ -12,6 +12,7 @@ import {
 import { CartService } from './cart.service'
 import { AddToCartDto } from './dto/add-to-cart.dto'
 import { UpdateCartItemDto } from './dto/update-cart-item.dto'
+import { ValidateCouponDto } from '../coupons/dto/validate-coupon.dto'
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard'
 
 interface AuthRequest {
@@ -33,6 +34,18 @@ export class CartController {
   @Post()
   addItem(@Request() req: AuthRequest, @Body() dto: AddToCartDto) {
     return this.cartService.addItem(req.user.id, dto.productId, dto.quantity)
+  }
+
+  // POST /cart/coupon - 套用優惠券
+  @Post('coupon')
+  applyCoupon(@Request() req: AuthRequest, @Body() dto: ValidateCouponDto) {
+    return this.cartService.applyCoupon(req.user.id, dto.code)
+  }
+
+  // DELETE /cart/coupon - 移除優惠券
+  @Delete('coupon')
+  removeCoupon(@Request() req: AuthRequest) {
+    return this.cartService.removeCoupon(req.user.id)
   }
 
   // PUT /cart/:itemId - 更新數量

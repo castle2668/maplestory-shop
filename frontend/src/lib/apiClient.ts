@@ -12,36 +12,6 @@ const apiRequest = axios.create({
   withCredentials: true,
 })
 
-// 請求攔截器：自動加入 JWT Token
-apiRequest.interceptors.request.use(
-  config => {
-    // 只在客戶端執行
-    if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('accessToken')
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`
-      }
-    }
-    return config
-  },
-  error => {
-    return Promise.reject(error)
-  },
-)
-
-// 回應攔截器：處理 401 錯誤
-apiRequest.interceptors.response.use(
-  response => response,
-  error => {
-    if (error.response?.status === 401 && typeof window !== 'undefined') {
-      // Token 過期，清除
-      localStorage.removeItem('accessToken')
-      localStorage.removeItem('user')
-    }
-    return Promise.reject(error)
-  },
-)
-
 // 登入與驗證
 export const apiSignin = (json: { username: string; password: string }) =>
   apiRequest.post('/api/admin/signin', json)

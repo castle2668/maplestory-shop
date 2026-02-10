@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getToken } from 'next-auth/jwt'
 
-import { backendFetch, getToken } from '@/lib/backendClient'
+import { backendFetch } from '@/lib/backendClient'
 
 interface ProductsResponse {
   data: Array<{
@@ -23,8 +24,9 @@ interface ProductsResponse {
 
 export async function GET(request: NextRequest) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
@@ -37,7 +39,7 @@ export async function GET(request: NextRequest) {
 
     const result = await backendFetch<ProductsResponse>(
       `/products?page=${page}&limit=${limit}`,
-      { token },
+      { accessToken },
     )
 
     // 轉換成前端期望的格式
@@ -70,8 +72,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const token = getToken(request)
-    if (!token) {
+    const token = await getToken({ req: request })
+    const accessToken = token?.accessToken
+    if (!accessToken) {
       return NextResponse.json(
         { success: false, message: '請先登入' },
         { status: 401 },
@@ -90,7 +93,7 @@ export async function POST(request: NextRequest) {
 
     const product = await backendFetch<{ id: string }>('/products', {
       method: 'POST',
-      token,
+      accessToken,
       body: {
         title: data.title,
         price: data.price,
