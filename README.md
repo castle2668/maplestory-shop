@@ -115,45 +115,42 @@
 
 ### 2020
 
-- [2020/01/22]：完成 Vue Router 路由配置
-- [2020/01/24]：建立前台初始版型
-- [2020/01/26]：新增商品列表的響應式排版
-- [2020/01/27]：修正 Navbar 錯誤
-- [2020/01/28]：完善商品列表頁面
-- [2020/01/29]：新增頁碼至商品列表頁面、新增個別商品頁面
-- [2020/02/01]：完成首頁
-- [2020/02/03]：修改地板元件與讀取效果的樣式，新增 Footer 的版權聲明
-- [2020/02/04]：完成購物車頁面、結帳頁面、後台頁面
-- [2020/02/05]：完成登入頁面
-- [2020/02/07]：新增打字動畫，首頁新增顧客評價區塊
-- [2020/02/09]：新增懸浮購物車元件與 AlertMessage 功能
-- [2020/02/10]：為 GitHub 的 Repository 新增 README，部署 GitHub Pages
-- [2020/02/12]：升級 Vue CLI 版本並加入 ESLint (Airbnb)
-- [2020/02/13]：前台畫面修改與調整
-- [2020/02/15]：修正套件未正確載入的問題，修改產品詳細頁的畫面
-- [2020/02/16]：修改購物車與行動版的畫面
-- [2020/03/12]：完成 Vue CLI 4 + Vuex 的版本
+- 使用 Vue CLI 4 + Vue Router + Vuex 建立初版電商網站
+- 完成商品列表、購物車、結帳、後台管理等核心頁面
+- 新增懸浮購物車、打字動畫、顧客評價等互動功能
+- 部署至 GitHub Pages
 
 ### 2021
 
-- [2021/01/17]：檢查更新專案內的套件
-- [2021/01/18]：使用 Axios instance 的寫法串接 API，並重構 Vuex 模組化
-- [2021/04/25]：設置 ESLint 搭配 Vue.js Style Guide
-- [2021/04/26]：修改專案 SCSS 設定
-- [2021/04/27]：VeeValidate V2 to V3 Upgrade
+- 使用 Axios instance 重構 API 串接，Vuex 模組化
+- 升級 VeeValidate V2 → V3
 
 ### 2023
 
-- [2023/03/22]：Fix Security Vulnerabilities
-- [2023/03/23]：Downgrade to Node 14
+- 修復安全漏洞，調整 Node.js 版本相容性
 
 ### 2024
 
-- [2024/11/25]：遷移到 Next.js 16 + React 19
-- [2024/11/25]：使用 TypeScript 重寫所有組件
-- [2024/11/25]：從 Vuex 遷移到 React Context API
-- [2024/11/25]：從 Bootstrap 遷移到 Material-UI (MUI)
-- [2024/11/25]：使用 Next.js App Router 重構路由系統
+- 全面遷移至 Next.js 16 + React 19 + TypeScript
+- 從 Vuex 遷移至 React Context API，Bootstrap 遷移至 Material-UI
+- 使用 Next.js App Router 重構路由系統
+
+### 2025
+
+- 實作 Admin 後台管理介面與 Firebase 認證機制
+- 新增 Open Graph / Twitter Card metadata、Loading 動畫元件
+- 整合 SonarCloud 程式碼品質分析
+
+### 2026
+
+- 新增 i18next 多語系支援（前台 + 後台）
+- 重構為 pnpm + TurboRepo Monorepo 架構
+- 新增 NestJS 後端，取代 Firebase（Auth / Cart / Orders / Products / Coupons 模組）
+- 整合 NextAuth + Google OAuth 認證流程
+- 部署至 Vercel（前端）+ Zeabur（後端）+ Neon（PostgreSQL）
+- 新增 API 版本控制、Swagger 文件、Rate Limiting、Refresh Token
+- 新增 Exception Filter、Health Check、資料庫索引優化
+- 修復購物車優惠券套用流程與訂單收件人資訊顯示
 
 ## 🎨 Sources | 圖片來源
 
