@@ -16,3 +16,7 @@ package-lock.json
 # Build outputs
 backend/dist
 .turbo
+*.tsbuildinfo
+
+# Claude Code
+.claude/

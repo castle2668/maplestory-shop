@@ -26,6 +26,7 @@ const config = [
       '**/next-env.d.ts',
       '**/playwright-report/**',
       '**/test-results/**',
+      'commitlint.config.js',
     ],
   },
 
