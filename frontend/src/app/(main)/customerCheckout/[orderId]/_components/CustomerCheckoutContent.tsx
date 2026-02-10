@@ -173,16 +173,12 @@ const CustomerCheckoutContent = () => {
                   order.products.map((item: any) => (
                     <TableRow key={item.id}>
                       <TableCell>{item.product?.title}</TableCell>
-                      <TableCell>
-                        {item.qty}/{item.product?.unit}
-                      </TableCell>
+                      <TableCell>{item.qty}</TableCell>
                       <TableCell align="right">
                         {formatCurrency(item.final_total)}
                       </TableCell>
                     </TableRow>
                   ))}
-              </TableBody>
-              <TableBody>
                 <TableRow>
                   <TableCell colSpan={2} align="right">
                     <Typography fontWeight="bold">
