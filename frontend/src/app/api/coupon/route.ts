@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const coupon = await backendFetch<CouponResponse>('/coupons/validate', {
+    const coupon = await backendFetch<CouponResponse>('/cart/coupon', {
       method: 'POST',
       accessToken,
       body: { code: data.code },

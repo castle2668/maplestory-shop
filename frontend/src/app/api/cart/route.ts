@@ -18,6 +18,12 @@ interface CartResponse {
     subtotal: number
   }>
   total: number
+  finalTotal: number
+  coupon: {
+    code: string
+    title: string
+    percent: number
+  } | null
 }
 
 export async function GET(request: NextRequest) {
@@ -52,8 +58,8 @@ export async function GET(request: NextRequest) {
       data: {
         carts,
         total: cart.total,
-        final_total: cart.total,
-        coupon: null,
+        final_total: cart.finalTotal,
+        coupon: cart.coupon,
       },
     })
   } catch (error: unknown) {
