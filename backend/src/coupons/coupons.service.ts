@@ -36,6 +36,7 @@ export class CouponsService {
     }
 
     return {
+      id: coupon.id,
       code: coupon.code,
       title: coupon.title,
       percent: coupon.percent,

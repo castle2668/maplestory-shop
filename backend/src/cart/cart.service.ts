@@ -4,10 +4,14 @@ import {
   BadRequestException,
 } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
+import { CouponsService } from '../coupons/coupons.service'
 
 @Injectable()
 export class CartService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private couponsService: CouponsService,
+  ) {}
 
   // 取得或建立用戶的購物車
   private async getOrCreateCart(userId: string) {
@@ -17,6 +21,7 @@ export class CartService {
         items: {
           include: { product: true },
         },
+        coupon: true,
       },
     })
 
@@ -27,6 +32,7 @@ export class CartService {
           items: {
             include: { product: true },
           },
+          coupon: true,
         },
       })
     }
@@ -44,6 +50,11 @@ export class CartService {
       0,
     )
 
+    // 計算折扣後金額
+    const finalTotal = cart.coupon
+      ? Math.round(total * (cart.coupon.percent / 100))
+      : total
+
     return {
       id: cart.id,
       items: cart.items.map(item => ({
@@ -59,7 +70,40 @@ export class CartService {
         subtotal: (item.product?.price ?? 0) * item.quantity,
       })),
       total,
+      finalTotal,
+      coupon: cart.coupon
+        ? {
+            code: cart.coupon.code,
+            title: cart.coupon.title,
+            percent: cart.coupon.percent,
+          }
+        : null,
     }
+  }
+
+  // 套用優惠券
+  async applyCoupon(userId: string, code: string) {
+    const validated = await this.couponsService.validate(code)
+    const cart = await this.getOrCreateCart(userId)
+
+    await this.prisma.cart.update({
+      where: { id: cart.id },
+      data: { couponId: validated.id },
+    })
+
+    return this.getCart(userId)
+  }
+
+  // 移除優惠券
+  async removeCoupon(userId: string) {
+    const cart = await this.getOrCreateCart(userId)
+
+    await this.prisma.cart.update({
+      where: { id: cart.id },
+      data: { couponId: null },
+    })
+
+    return this.getCart(userId)
   }
 
   // 加入購物車
@@ -138,6 +182,11 @@ export class CartService {
 
     await this.prisma.cartItem.deleteMany({
       where: { cartId: cart.id },
+    })
+
+    await this.prisma.cart.update({
+      where: { id: cart.id },
+      data: { couponId: null },
     })
 
     return { message: '購物車已清空' }
