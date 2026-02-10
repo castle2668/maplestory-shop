@@ -209,6 +209,14 @@ pnpm test:cov            # 測試覆蓋率
   - `apiGetAllProducts()`, `apiAddCart()`, `apiCreateOrder()`
   - `apiAdminGetProducts()`, `apiAdminAddCoupon()`
 
+## Coding Principles
+
+- **KISS (Keep It Simple, Stupid):** 選擇最簡單可行的方案，避免過度設計
+- **DRY (Don't Repeat Yourself):** 消除重複邏輯，但不要為了 DRY 而做不必要的抽象——三行重複的程式碼優於一個過早的抽象
+- **YAGNI (You Aren't Gonna Need It):** 只實作當前需求，不為假設的未來預留擴充
+- **單一職責:** 每個函數、模組只做一件事
+- **最小變更:** 修改程式碼時只動需要動的部分，不順手重構無關程式碼
+
 ## Important Notes
 
 ### 前端開發注意事項
@@ -232,6 +240,20 @@ pnpm test:cov            # 測試覆蓋率
 - 開發分支: `dev`
 - 使用 Husky + lint-staged 進行 pre-commit 檢查
 - Commit message 遵循 Conventional Commits（透過 commitlint 檢查）
+- Commit message 格式：
+
+  ```text
+  Type(Scope): Subject sentence case.
+
+  1. First change description.
+  2. Second change description.
+
+  Reference: Claude Opus 4.6 <noreply@anthropic.com>
+  ```
+
+  - **Header:** `Type(Scope): Subject`，Type 和 Scope 首字大寫，Subject 用 sentence case
+  - **Body:** 條列式以數字開頭，每行以 `.` 結尾，格式為 `1. xxxx.`
+  - **Footer:** 使用 `Reference:` 標記（非 `Co-Authored-By:`）
 
 ### Deployment
 

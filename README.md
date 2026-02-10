@@ -11,36 +11,35 @@
 
 ## 🚀 安裝與啟動
 
-1. 安裝依賴：
+1. 啟動資料庫：
+
+   ```bash
+   docker compose up -d
+   ```
+
+2. 安裝依賴：
 
    ```bash
    pnpm install
    ```
 
-2. 啟動前後端（開發模式）：
+3. 啟動前後端（開發模式）：
 
    ```bash
    pnpm dev
    ```
 
-3. 其他指令請參考各子專案 README
-
 ## 🛠 技術總覽
 
-- 前端：Next.js 16、React 19、TypeScript、Material-UI (MUI)、i18next、Swiper
-- 後端：NestJS、Prisma、TypeScript、PostgreSQL
-- Monorepo 工具：pnpm、TurboRepo
+- 前端：Next.js 16、React 19、TypeScript、Material-UI (MUI)、NextAuth、Axios、i18next、Swiper
+- 後端：NestJS、Prisma、TypeScript、PostgreSQL、Passport + JWT、Swagger
+- 開發工具：pnpm、TurboRepo、Docker
 
-## 📚 子專案說明
-
-- [frontend/README.md](frontend/README.md) — 前端專案說明
-- [backend/README.md](backend/README.md) — 後端專案說明
-
-## :mag: Introduction | 前端畫面介紹
+## 🔍 Introduction | 前端畫面介紹
 
 ### 過場動畫
 
-![聖誕綠水靈](https://pic.pimg.tw/a60814billy/4969f831c31f0.gif)
+![聖誕綠水靈](frontend/public/images/GIFs/KingSlime.gif)
 
 ### 首頁畫面
 
@@ -78,7 +77,7 @@
 
 其餘更多細節部分，歡迎至 Demo 網站觀看：<https://sealman234.github.io/MapleStoryShopV4/>
 
-## :pencil: Change Log | 更新日誌
+## ✏️ Change Log | 更新日誌
 
 ### 2020
 
@@ -122,7 +121,7 @@
 - [2024/11/25]：從 Bootstrap 遷移到 Material-UI (MUI)
 - [2024/11/25]：使用 Next.js App Router 重構路由系統
 
-## :art: Sources | 圖片來源
+## 🎨 Sources | 圖片來源
 
 - [Google](https://www.google.com/)
 - [MapleStory.Wiki](https://maplestory.wiki/)
@@ -133,14 +132,14 @@
 - [RE:【情報】春風櫻爛漫，楓谷抽福袋](https://forum.gamer.com.tw/Co.php?bsn=7650&sn=6222785)
 - [新楓之谷 maplestory 中文官方網站—最團結的冒險！](https://tw.beanfun.com/maplestory/main.aspx)
 
-## :maple_leaf: About Shop | 關於楓之谷電商
+## 🍁 About Shop | 關於楓之谷電商
 
 - 網站名稱：MapleStory Shop
 - 網站描述：楓之谷電子商務網站
 - 網站網址：<https://maplestory-shop.vercel.app/>
 - 網站狀態：開發中
 
-## :hamburger: About Author | 關於作者
+## 🍔 About Author | 關於作者
 
 - 暱稱：Sean Huang
 - 描述：你不需要很厲害才能開始，但你需要開始才會很厲害
@@ -148,6 +147,6 @@
 - 專業：前端開發與資訊管理
 - 信箱：[castle2668@gmail.com](mailto:castle2668@gmail.com)
 
-## :paperclip: Statement | 聲明
+## 📎 Statement | 聲明
 
 本作品內的圖片與內容，純粹為個人練習前端使用，不做任何商業用途。
