@@ -3,13 +3,35 @@ import { getToken } from 'next-auth/jwt'
 
 import { backendFetch } from '@/lib/backendClient'
 
+interface OrderItem {
+  id: string
+  quantity: number
+  price: number
+  product: {
+    id: string
+    title: string
+    imageUrl: string
+  }
+}
+
 interface Order {
   id: string
   userId: string
   total: number
+  finalTotal: number
   isPaid: boolean
   createdAt: string
-  user?: { email: string }
+  recipientName: string
+  recipientPhone: string
+  recipientAddress: string
+  recipientEmail: string
+  user?: { id: string; email: string; name: string }
+  items: OrderItem[]
+  coupon?: {
+    code: string
+    title: string
+    percent: number
+  } | null
 }
 
 export async function GET(request: NextRequest) {
@@ -28,11 +50,26 @@ export async function GET(request: NextRequest) {
     // 轉換成前端期望的格式
     const formattedOrders = orders.map(o => ({
       id: o.id,
-      user_id: o.userId,
-      user_email: o.user?.email,
+      user: {
+        name: o.recipientName,
+        email: o.recipientEmail,
+        tel: o.recipientPhone,
+        address: o.recipientAddress,
+      },
+      products: o.items.map(item => ({
+        id: item.id,
+        product: {
+          title: item.product.title,
+          imageUrl: item.product.imageUrl,
+        },
+        qty: item.quantity,
+        price: item.price,
+      })),
       total: o.total,
+      finalTotal: o.finalTotal,
       is_paid: o.isPaid,
-      created_at: o.createdAt,
+      coupon: o.coupon ?? null,
+      createdAt: o.createdAt,
     }))
 
     return NextResponse.json({

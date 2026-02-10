@@ -79,6 +79,10 @@ export class OrdersService {
       })
 
       await tx.cartItem.deleteMany({ where: { cartId: cart.id } })
+      await tx.cart.update({
+        where: { id: cart.id },
+        data: { couponId: null },
+      })
 
       return newOrder
     })
