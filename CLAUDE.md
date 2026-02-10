@@ -254,6 +254,7 @@ pnpm test:cov            # 測試覆蓋率
   - **Header:** `Type(Scope): Subject`，Type 和 Scope 首字大寫，Subject 用 sentence case
   - **Body:** 條列式以數字開頭，每行以 `.` 結尾，格式為 `1. xxxx.`
   - **Footer:** 使用 `Reference:` 標記（非 `Co-Authored-By:`）
+  - **分批 Commit:** 相關的變更歸為同一個 commit，不需要把所有修改塞進一個 commit。例如後端修復一個、前端修復一個、測試修復一個，依功能或模組分門別類提交。
 
 ### Deployment
 
