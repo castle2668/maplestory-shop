@@ -10,10 +10,10 @@ const adminPaths = ['/admin']
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // NextAuth v5 的 session token cookie 名稱
+  // NextAuth v4 的 session token cookie 名稱
   const sessionToken =
-    request.cookies.get('authjs.session-token')?.value ||
-    request.cookies.get('__Secure-authjs.session-token')?.value
+    request.cookies.get('next-auth.session-token')?.value ||
+    request.cookies.get('__Secure-next-auth.session-token')?.value
 
   // 檢查是否為需要登入的路徑
   const isProtectedPath = protectedPaths.some(path => pathname.startsWith(path))
