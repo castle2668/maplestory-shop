@@ -1,11 +1,15 @@
 import { NestFactory } from '@nestjs/core'
 import { ValidationPipe, VersioningType } from '@nestjs/common'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
+import helmet from 'helmet'
 import { AppModule } from './app.module'
 import { HttpExceptionFilter } from './common/filters/http-exception.filter'
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
+
+  // Security headers（防 clickjacking、MIME sniffing 等常見攻擊）
+  app.use(helmet())
 
   // API 版本控制（URI 前綴: /v1/products, /v1/cart ...）
   app.enableVersioning({
