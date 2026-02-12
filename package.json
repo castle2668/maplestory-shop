@@ -34,5 +34,5 @@
       "prettier --write"
     ]
   },
-  "packageManager": "pnpm@10.29.2"
+  "packageManager": "pnpm@8.9.0"
 }
