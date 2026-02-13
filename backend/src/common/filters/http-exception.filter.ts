@@ -1,11 +1,12 @@
 import {
   ExceptionFilter,
   Catch,
-  ArgumentsHost,
   HttpException,
   HttpStatus,
   Logger,
 } from '@nestjs/common'
+import type { ArgumentsHost } from '@nestjs/common'
+import { SentryExceptionCaptured } from '@sentry/nestjs'
 import { Prisma } from '@prisma/client'
 import type { Response } from 'express'
 
@@ -13,6 +14,7 @@ import type { Response } from 'express'
 export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(HttpExceptionFilter.name)
 
+  @SentryExceptionCaptured()
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp()
     const response = ctx.getResponse<Response>()
