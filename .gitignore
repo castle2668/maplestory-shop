@@ -13,6 +13,12 @@
 node_modules/
 package-lock.json
 
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.local.example
+
 # Build outputs
 backend/dist
 .turbo
