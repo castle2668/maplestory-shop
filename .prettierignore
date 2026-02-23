@@ -3,3 +3,4 @@ node_modules
 build
 dist
 public
+next-env.d.ts
