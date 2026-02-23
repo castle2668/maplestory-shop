@@ -39,7 +39,7 @@ async function bootstrap() {
   // 啟用 CORS（雖然當前架構是 Next.js 伺服器對伺服器請求，CORS 不影響）
   // 但設定 credentials: true 以防未來需要瀏覽器直接呼叫後端
   app.enableCors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    origin: process.env.FRONTEND_URL || 'http://localhost:3100',
     credentials: true,
   })
 

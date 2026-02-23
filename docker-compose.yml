@@ -12,7 +12,7 @@ services:
       POSTGRES_PASSWORD: postgres      # 密碼（開發環境用，正式環境要改）
       POSTGRES_DB: maplestory          # 資料庫名稱
     ports:
-      - "5432:5432"              # 對外開放 5432 port
+      - "5433:5432"              # 對外開放 5433 port（避免與其他專案衝突）
     volumes:
       - postgres_data:/var/lib/postgresql/data  # 資料持久化
 

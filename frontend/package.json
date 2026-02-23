@@ -5,7 +5,7 @@
   "license": "UNLICENSED",
   "author": "Sean Huang<castle2668@gmail.com>",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --port 3100",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
