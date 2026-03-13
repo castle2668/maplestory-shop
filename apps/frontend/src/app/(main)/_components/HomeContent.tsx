@@ -105,10 +105,12 @@ const HomeContent = () => {
 
       {/* About Us */}
       <div className="container mx-auto px-4 py-10 text-center">
-        <h3 className="mb-6 inline-block border-b-[3px] border-primary pb-2 text-4xl font-semibold">
+        <h3 className="mb-6 inline-block border-b-[3px] border-primary pb-2 text-3xl md:text-4xl font-semibold">
           {t('HOME.ABOUT.TITLE')}
         </h3>
-        <h4 className="pb-2 text-3xl">{t('HOME.ABOUT.SHOP_NAME')}</h4>
+        <h4 className="pb-2 text-xl md:text-3xl">
+          {t('HOME.ABOUT.SHOP_NAME')}
+        </h4>
         <div className="mx-auto mb-6 max-w-[600px]">
           <p>{t('HOME.ABOUT.DESCRIPTION')}</p>
         </div>
@@ -120,7 +122,7 @@ const HomeContent = () => {
       {/* Best Seller */}
       <div className="bg-[#ededed] py-10">
         <div className="container mx-auto pb-10 text-center">
-          <h3 className="mb-8 inline-block border-b-[3px] border-primary pb-2 text-4xl font-semibold">
+          <h3 className="mb-8 inline-block border-b-[3px] border-primary pb-2 text-3xl md:text-4xl font-semibold">
             {t('HOME.BEST_SELLER.TITLE')}
           </h3>
           {hotProducts.length > 0 && (
@@ -206,7 +208,7 @@ const HomeContent = () => {
       {/* Comment */}
       <div className="bg-[#ededed] py-10">
         <div className="container mx-auto text-center">
-          <h3 className="mb-8 inline-block border-b-[3px] border-primary pb-2 text-4xl font-semibold">
+          <h3 className="mb-8 inline-block border-b-[3px] border-primary pb-2 text-3xl md:text-4xl font-semibold">
             {t('HOME.TESTIMONIALS.TITLE')}
           </h3>
           <div className="mb-8 flex flex-col gap-6 md:flex-row">
@@ -238,39 +240,57 @@ const HomeContent = () => {
 
       {/* Job Swiper */}
       <div className="container mx-auto px-4 py-10 text-center">
-        <h3 className="mb-6 inline-block border-b-[3px] border-primary pb-2 text-4xl font-semibold">
+        <h3 className="mb-6 inline-block border-b-[3px] border-primary pb-2 text-3xl md:text-4xl font-semibold">
           {t('HOME.JOBS.TITLE')}
         </h3>
-        <h4 className="mb-8 text-3xl">{t('HOME.JOBS.DESCRIPTION')}</h4>
-        <Swiper
-          modules={[Navigation, Autoplay]}
-          spaceBetween={30}
-          slidesPerView={4}
-          centeredSlides
-          autoplay={{ delay: 5000, disableOnInteraction: false }}
-          loop
-          navigation
-          breakpoints={{
-            320: { slidesPerView: 1, spaceBetween: 10 },
-            768: { slidesPerView: 2, centeredSlides: true },
-            992: { slidesPerView: 3, centeredSlides: true },
-            1024: { slidesPerView: 4, centeredSlides: false },
-          }}
-        >
-          {jobImages.map((image, index) => (
-            <SwiperSlide key={index}>
-              <div className="relative h-[250px]">
-                <Image
-                  src={image}
-                  alt={`Job ${index + 1}`}
-                  fill
-                  style={{ objectFit: 'contain' }}
-                  unoptimized
-                />
-              </div>
-            </SwiperSlide>
-          ))}
-        </Swiper>
+        <h4 className="mb-8 text-xl md:text-3xl">
+          {t('HOME.JOBS.DESCRIPTION')}
+        </h4>
+        <div className="relative px-8 md:px-12">
+          <Swiper
+            modules={[Navigation, Autoplay]}
+            autoplay={{ delay: 5000, disableOnInteraction: false }}
+            loop
+            navigation
+            breakpoints={{
+              0: { slidesPerView: 1.5, spaceBetween: 16, centeredSlides: true },
+              480: {
+                slidesPerView: 2.5,
+                spaceBetween: 20,
+                centeredSlides: true,
+              },
+              768: {
+                slidesPerView: 3,
+                spaceBetween: 24,
+                centeredSlides: false,
+              },
+              1024: {
+                slidesPerView: 4,
+                spaceBetween: 28,
+                centeredSlides: false,
+              },
+              1280: {
+                slidesPerView: 5,
+                spaceBetween: 30,
+                centeredSlides: false,
+              },
+            }}
+          >
+            {jobImages.map((image, index) => (
+              <SwiperSlide key={index}>
+                <div className="relative h-[250px]">
+                  <Image
+                    src={image}
+                    alt={`Job ${index + 1}`}
+                    fill
+                    style={{ objectFit: 'contain' }}
+                    unoptimized
+                  />
+                </div>
+              </SwiperSlide>
+            ))}
+          </Swiper>
+        </div>
       </div>
     </>
   )
