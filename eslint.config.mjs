@@ -36,10 +36,10 @@ const config = [
   // Backend: TypeScript 嚴格檢查
   ...tseslint.configs.recommendedTypeChecked.map((config) => ({
     ...config,
-    files: ['backend/**/*.ts'],
+    files: ['apps/backend/**/*.ts'],
   })),
   {
-    files: ['backend/**/*.ts'],
+    files: ['apps/backend/**/*.ts'],
     languageOptions: {
       globals: {
         ...globals.node,
@@ -47,7 +47,7 @@ const config = [
       },
       parserOptions: {
         projectService: true,
-        tsconfigRootDir: join(__dirname, 'backend'),
+        tsconfigRootDir: join(__dirname, 'apps/backend'),
       },
     },
     plugins: {
@@ -72,10 +72,10 @@ const config = [
   // Frontend: Next.js + React
   ...fixupConfigRules(nextConfig).map((config) => ({
     ...config,
-    files: ['frontend/**/*.{js,jsx,ts,tsx}'],
+    files: ['apps/frontend/**/*.{js,jsx,ts,tsx}'],
   })),
   {
-    files: ['frontend/**/*.{js,jsx,ts,tsx}'],
+    files: ['apps/frontend/**/*.{js,jsx,ts,tsx}'],
     languageOptions: {
       globals: {
         React: 'readonly',
