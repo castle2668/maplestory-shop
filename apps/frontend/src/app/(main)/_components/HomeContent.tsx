@@ -4,14 +4,6 @@ import 'swiper/css'
 import 'swiper/css/navigation'
 import 'swiper/css/pagination'
 
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Card from '@mui/material/Card'
-import CardActions from '@mui/material/CardActions'
-import CardContent from '@mui/material/CardContent'
-import Chip from '@mui/material/Chip'
-import Container from '@mui/material/Container'
-import Typography from '@mui/material/Typography'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect } from 'react'
@@ -19,6 +11,9 @@ import { useTranslation } from 'react-i18next'
 import { Autoplay, Navigation } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
 
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { useGlobal } from '@/contexts/GlobalContext'
 import { useProducts } from '@/contexts/ProductsContext'
 import { formatCurrency } from '@/utils/currency'
@@ -70,101 +65,67 @@ const HomeContent = () => {
 
   return (
     <>
+      <style>{`
+        @keyframes typing {
+          from { width: 0 }
+          to { width: 10em }
+        }
+        @keyframes blink-caret {
+          from, to { box-shadow: 2px 0 0 0 transparent }
+          50% { box-shadow: 2px 0 0 0 }
+        }
+      `}</style>
+
       {/* Banner */}
-      <Box
-        sx={{
+      <div
+        className="flex h-[30vh] items-center justify-center md:h-[50vh]"
+        style={{
           backgroundImage: 'url(/images/Banner/pocket.png)',
           backgroundSize: 'cover',
           backgroundRepeat: 'no-repeat',
           backgroundPosition: 'center bottom',
-          height: { xs: '30vh', md: '50vh' },
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
         }}
       >
-        <Box
-          sx={{
-            color: '#fff',
-            backgroundColor: 'rgba(0, 0, 0, 0.55)',
-            padding: '10px',
-            borderRadius: '10px',
-            width: '300px',
-            minHeight: '90px',
-            textAlign: 'center',
-          }}
-        >
-          <Typography variant="h5" sx={{ lineHeight: 1.4 }}>
-            {t('HOME.BANNER.TITLE')}
-          </Typography>
-          <Typography
-            variant="h5"
-            sx={{
+        <div className="min-h-[90px] w-[300px] rounded-[10px] bg-black/55 p-[10px] text-center text-white">
+          <h5 className="text-xl leading-[1.4]">{t('HOME.BANNER.TITLE')}</h5>
+          <h5
+            className="overflow-hidden whitespace-nowrap text-xl"
+            style={{
               width: '10em',
-              whiteSpace: 'nowrap',
               borderRight: '2px solid transparent',
+              letterSpacing: 0,
               animation:
                 'typing 3.5s steps(10, end), blink-caret 0.75s step-end infinite',
-              overflow: 'hidden',
-              letterSpacing: 0,
-              '@keyframes typing': {
-                from: { width: 0 },
-                to: { width: '10em' },
-              },
-              '@keyframes blink-caret': {
-                'from, to': { boxShadow: '2px 0 0 0 transparent' },
-                '50%': { boxShadow: '2px 0 0 0' },
-              },
             }}
           >
             {t('HOME.BANNER.SUBTITLE')}
-          </Typography>
-        </Box>
-      </Box>
+          </h5>
+        </div>
+      </div>
 
       {/* About Us */}
-      <Container sx={{ py: 5, textAlign: 'center' }}>
-        <Typography
-          variant="h3"
-          sx={{
-            fontWeight: 600,
-            mb: 3,
-            pb: 2,
-            display: 'inline-block',
-            borderBottom: '3px solid #c1170c',
-          }}
-        >
+      <div className="container mx-auto py-10 text-center">
+        <h3 className="mb-6 inline-block border-b-[3px] border-[#c1170c] pb-2 text-4xl font-semibold">
           {t('HOME.ABOUT.TITLE')}
-        </Typography>
-        <Typography variant="h4" sx={{ pb: 2 }}>
-          {t('HOME.ABOUT.SHOP_NAME')}
-        </Typography>
-        <Box sx={{ maxWidth: '600px', mx: 'auto', mb: 3 }}>
-          <Typography>{t('HOME.ABOUT.DESCRIPTION')}</Typography>
-        </Box>
+        </h3>
+        <h4 className="pb-2 text-3xl">{t('HOME.ABOUT.SHOP_NAME')}</h4>
+        <div className="mx-auto mb-6 max-w-[600px]">
+          <p>{t('HOME.ABOUT.DESCRIPTION')}</p>
+        </div>
         <Link
           href="/category"
           style={{ color: '#c1170c', textDecoration: 'none' }}
         >
           {t('HOME.ABOUT.ENTER_SHOP')}
         </Link>
-      </Container>
+      </div>
 
       {/* Best Seller */}
-      <Box sx={{ backgroundColor: '#ededed', py: 5 }}>
-        <Container sx={{ pb: 5, textAlign: 'center' }}>
-          <Typography
-            variant="h3"
-            sx={{
-              fontWeight: 600,
-              mb: 4,
-              pb: 2,
-              display: 'inline-block',
-              borderBottom: '3px solid #c1170c',
-            }}
-          >
+      <div className="bg-[#ededed] py-10">
+        <div className="container mx-auto pb-10 text-center">
+          <h3 className="mb-8 inline-block border-b-[3px] border-[#c1170c] pb-2 text-4xl font-semibold">
             {t('HOME.BEST_SELLER.TITLE')}
-          </Typography>
+          </h3>
           {hotProducts.length > 0 && (
             <Swiper
               modules={[Navigation, Autoplay]}
@@ -179,210 +140,111 @@ const HomeContent = () => {
                 992: { slidesPerView: 3 },
               }}
             >
-              {hotProducts.length > 0 &&
-                hotProducts.map(item => (
-                  <SwiperSlide key={item.id}>
-                    <Card
-                      sx={{
-                        height: '100%',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        boxShadow: '0px 4px 16px rgba(0, 0, 0, 0.16)',
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          position: 'relative',
-                          borderBottom: '1px solid #dee2e6',
-                        }}
+              {hotProducts.map(item => (
+                <SwiperSlide key={item.id}>
+                  <Card className="flex h-full flex-col shadow-[0px_4px_16px_rgba(0,0,0,0.16)]">
+                    <div className="relative border-b border-[#dee2e6]">
+                      <Badge
+                        variant="destructive"
+                        className="absolute right-2 top-2 z-10"
                       >
-                        <Chip
-                          label={t('CATEGORY.HOT')}
-                          color="error"
-                          sx={{
-                            position: 'absolute',
-                            top: 8,
-                            right: 8,
-                            zIndex: 1,
-                          }}
-                        />
-                        <Box
-                          sx={{
-                            height: { xs: 100, sm: 120 },
-                            backgroundImage: `url(${item.imageUrl})`,
-                            backgroundSize: 'contain',
-                            backgroundRepeat: 'no-repeat',
-                            backgroundPosition: 'center',
-                            mt: 4,
-                            mb: 4,
-                          }}
-                        />
-                      </Box>
-                      <CardContent sx={{ flexGrow: 1 }}>
-                        <Typography
-                          variant="h6"
-                          component="div"
-                          textAlign="center"
-                          fontWeight="bold"
-                        >
-                          {item.title}
-                        </Typography>
-                        <Typography
-                          variant="body2"
-                          color="text.secondary"
-                          textAlign="center"
-                          sx={{
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {item.content}
-                        </Typography>
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            justifyContent: 'center',
-                            alignItems: 'flex-end',
-                            mt: 2,
-                          }}
-                        >
-                          {!item.price ? (
-                            <Typography variant="h5">
+                        {t('CATEGORY.HOT')}
+                      </Badge>
+                      <div
+                        className="my-8 h-[100px] sm:h-[120px]"
+                        style={{
+                          backgroundImage: `url(${item.imageUrl})`,
+                          backgroundSize: 'contain',
+                          backgroundRepeat: 'no-repeat',
+                          backgroundPosition: 'center',
+                        }}
+                      />
+                    </div>
+                    <CardContent className="flex-1">
+                      <p className="text-center text-base font-bold">
+                        {item.title}
+                      </p>
+                      <p className="overflow-hidden text-ellipsis whitespace-nowrap text-center text-sm text-muted-foreground">
+                        {item.content}
+                      </p>
+                      <div className="mt-4 flex items-end justify-center">
+                        {!item.price ? (
+                          <span className="text-2xl">
+                            {formatCurrency(item.originPrice)}
+                          </span>
+                        ) : (
+                          <>
+                            <del className="pr-2 text-xl text-muted-foreground">
                               {formatCurrency(item.originPrice)}
-                            </Typography>
-                          ) : (
-                            <>
-                              <Typography
-                                variant="h6"
-                                component="del"
-                                color="text.secondary"
-                                sx={{ pr: 1 }}
-                              >
-                                {formatCurrency(item.originPrice)}
-                              </Typography>
-                              <Typography
-                                variant="h5"
-                                color="primary"
-                                fontWeight="bold"
-                              >
-                                {formatCurrency(item.price)}
-                              </Typography>
-                            </>
-                          )}
-                        </Box>
-                      </CardContent>
-                      <CardActions
-                        sx={{
-                          flexDirection: { xs: 'column', xl: 'row' },
-                          gap: 1,
-                          p: 2,
-                        }}
-                      >
-                        <Button
-                          component={Link}
-                          href={`/detail/${item.id}`}
-                          variant="outlined"
-                          color="secondary"
-                          fullWidth
-                        >
+                            </del>
+                            <span className="text-2xl font-bold text-primary">
+                              {formatCurrency(item.price)}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </CardContent>
+                    <CardFooter className="flex-col gap-2 xl:flex-row">
+                      <Button asChild variant="outline" className="w-full">
+                        <Link href={`/detail/${item.id}`}>
                           {t('PRODUCT.VIEW_MORE')}
-                        </Button>
-                        <Button
-                          variant="outlined"
-                          color="primary"
-                          fullWidth
-                          onClick={() => buyNow(item.id, 1)}
-                        >
-                          {t('PRODUCT.BUY_NOW')}
-                        </Button>
-                      </CardActions>
-                    </Card>
-                  </SwiperSlide>
-                ))}
+                        </Link>
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => buyNow(item.id, 1)}
+                      >
+                        {t('PRODUCT.BUY_NOW')}
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                </SwiperSlide>
+              ))}
             </Swiper>
           )}
-        </Container>
-      </Box>
+        </div>
+      </div>
 
       {/* Comment */}
-      <Box sx={{ backgroundColor: '#ededed', py: 5 }}>
-        <Container sx={{ textAlign: 'center' }}>
-          <Typography
-            variant="h3"
-            sx={{
-              fontWeight: 600,
-              mb: 4,
-              pb: 2,
-              display: 'inline-block',
-              borderBottom: '3px solid #c1170c',
-            }}
-          >
+      <div className="bg-[#ededed] py-10">
+        <div className="container mx-auto text-center">
+          <h3 className="mb-8 inline-block border-b-[3px] border-[#c1170c] pb-2 text-4xl font-semibold">
             {t('HOME.TESTIMONIALS.TITLE')}
-          </Typography>
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: { xs: 'column', md: 'row' },
-              gap: 3,
-              mb: 4,
-            }}
-          >
+          </h3>
+          <div className="mb-8 flex flex-col gap-6 md:flex-row">
             {testimonials.map((person, index) => (
-              <Box key={index} sx={{ flex: 1 }}>
-                <Box
-                  sx={{
-                    width: 200,
-                    height: 200,
-                    borderRadius: '50%',
+              <div key={index} className="flex-1">
+                <div
+                  className="mx-auto mb-6 h-[200px] w-[200px] rounded-full bg-[#f8f9fa]"
+                  style={{
                     backgroundImage: `url(${person.image})`,
                     backgroundSize: 'contain',
                     backgroundRepeat: 'no-repeat',
                     backgroundPosition: 'center',
-                    mx: 'auto',
-                    mb: 3,
-                    backgroundColor: '#f8f9fa',
                   }}
                 />
-                <Typography variant="h5" sx={{ mb: 3 }}>
-                  {person.name}
-                </Typography>
-                <Typography>{person.comment}</Typography>
-              </Box>
+                <h5 className="mb-6 text-2xl">{person.name}</h5>
+                <p>{person.comment}</p>
+              </div>
             ))}
-          </Box>
-          <Box sx={{ textAlign: 'center', mb: 4 }}>
-            <Button
-              component={Link}
-              href="/category"
-              variant="contained"
-              color="primary"
-              size="large"
-              sx={{ fontWeight: 'bold', fontSize: { xs: 20, md: 24 } }}
-            >
-              {t('HOME.TESTIMONIALS.VIEW_ALL_PRODUCTS')}
+          </div>
+          <div className="mb-8 text-center">
+            <Button asChild size="lg" className="text-xl font-bold md:text-2xl">
+              <Link href="/category">
+                {t('HOME.TESTIMONIALS.VIEW_ALL_PRODUCTS')}
+              </Link>
             </Button>
-          </Box>
-        </Container>
-      </Box>
+          </div>
+        </div>
+      </div>
 
       {/* Job Swiper */}
-      <Container sx={{ py: 5, textAlign: 'center' }}>
-        <Typography
-          variant="h3"
-          sx={{
-            fontWeight: 600,
-            mb: 3,
-            pb: 2,
-            display: 'inline-block',
-            borderBottom: '3px solid #c1170c',
-          }}
-        >
+      <div className="container mx-auto py-10 text-center">
+        <h3 className="mb-6 inline-block border-b-[3px] border-[#c1170c] pb-2 text-4xl font-semibold">
           {t('HOME.JOBS.TITLE')}
-        </Typography>
-        <Typography variant="h4" sx={{ mb: 4 }}>
-          {t('HOME.JOBS.DESCRIPTION')}
-        </Typography>
+        </h3>
+        <h4 className="mb-8 text-3xl">{t('HOME.JOBS.DESCRIPTION')}</h4>
         <Swiper
           modules={[Navigation, Autoplay]}
           spaceBetween={30}
@@ -400,12 +262,7 @@ const HomeContent = () => {
         >
           {jobImages.map((image, index) => (
             <SwiperSlide key={index}>
-              <Box
-                sx={{
-                  position: 'relative',
-                  height: 250,
-                }}
-              >
+              <div className="relative h-[250px]">
                 <Image
                   src={image}
                   alt={`Job ${index + 1}`}
@@ -413,11 +270,11 @@ const HomeContent = () => {
                   style={{ objectFit: 'contain' }}
                   unoptimized
                 />
-              </Box>
+              </div>
             </SwiperSlide>
           ))}
         </Swiper>
-      </Container>
+      </div>
     </>
   )
 }

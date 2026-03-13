@@ -1,37 +1,21 @@
 'use client'
 
-import InventoryIcon from '@mui/icons-material/Inventory'
-import LocalOfferIcon from '@mui/icons-material/LocalOffer'
-import LogoutIcon from '@mui/icons-material/Logout'
-import MenuIcon from '@mui/icons-material/Menu'
-import ShoppingCartIcon from '@mui/icons-material/ShoppingCart'
-import AppBar from '@mui/material/AppBar'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Container from '@mui/material/Container'
-import Drawer from '@mui/material/Drawer'
-import IconButton from '@mui/material/IconButton'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import ListItemButton from '@mui/material/ListItemButton'
-import ListItemText from '@mui/material/ListItemText'
-import { useTheme } from '@mui/material/styles'
-import Toolbar from '@mui/material/Toolbar'
-import useMediaQuery from '@mui/material/useMediaQuery'
+import { LogOut, Menu, Package, ShoppingCart, Tag } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Button } from '@/components/ui/button'
+import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { useAuth } from '@/contexts/AuthContext'
 import { useGlobal } from '@/contexts/GlobalContext'
+import { cn } from '@/lib/utils'
 
 const AdminNavbar = () => {
   const { t } = useTranslation()
   const pathname = usePathname()
   const router = useRouter()
-  const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'))
   const [mobileOpen, setMobileOpen] = useState(false)
   const { updateMessage } = useGlobal()
   const { logout } = useAuth()
@@ -40,23 +24,19 @@ const AdminNavbar = () => {
     {
       href: '/admin/products',
       label: t('ADMIN.NAV.PRODUCTS'),
-      icon: <InventoryIcon />,
+      icon: <Package className="h-4 w-4" />,
     },
     {
       href: '/admin/orders',
       label: t('ADMIN.NAV.ORDERS'),
-      icon: <ShoppingCartIcon />,
+      icon: <ShoppingCart className="h-4 w-4" />,
     },
     {
       href: '/admin/coupons',
       label: t('ADMIN.NAV.COUPONS'),
-      icon: <LocalOfferIcon />,
+      icon: <Tag className="h-4 w-4" />,
     },
   ]
-
-  const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen)
-  }
 
   const handleSignout = () => {
     logout()
@@ -64,155 +44,94 @@ const AdminNavbar = () => {
     router.push('/login')
   }
 
-  const drawer = (
-    <Box onClick={handleDrawerToggle} sx={{ textAlign: 'center' }}>
-      <List>
-        {navItems.map(item => (
-          <ListItem key={item.href} disablePadding>
-            <ListItemButton
-              component={Link}
-              href={item.href}
-              sx={{
-                color:
-                  pathname === item.href
-                    ? theme.palette.primary.main
-                    : 'inherit',
-                '&:hover': {
-                  color: theme.palette.primary.main,
-                },
-              }}
-            >
-              <Box sx={{ mr: 1 }}>{item.icon}</Box>
-              <ListItemText primary={item.label} />
-            </ListItemButton>
-          </ListItem>
-        ))}
-        <ListItem disablePadding>
-          <ListItemButton onClick={handleSignout}>
-            <Box sx={{ mr: 1 }}>
-              <LogoutIcon />
-            </Box>
-            <ListItemText primary={t('ADMIN.NAV.LOGOUT')} />
-          </ListItemButton>
-        </ListItem>
-      </List>
-    </Box>
-  )
-
   return (
     <>
-      <AppBar
-        position="fixed"
-        sx={{
-          backgroundColor: '#f8f9fa',
-          color: 'inherit',
-          borderBottom: '3px solid #d3d3d3',
-          boxShadow: '0 3px 10px rgba(0, 0, 0, 0.15)',
-        }}
-      >
-        <Container maxWidth="lg">
-          <Toolbar sx={{ justifyContent: 'space-between' }}>
-            {isMobile && (
-              <IconButton
-                color="inherit"
-                aria-label="open drawer"
-                edge="start"
-                onClick={handleDrawerToggle}
-                sx={{ mr: 2 }}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-[#f8f9fa] border-b-[3px] border-gray-300 shadow-[0_3px_10px_rgba(0,0,0,0.15)] h-16">
+        <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+          {/* Mobile menu button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            onClick={() => setMobileOpen(true)}
+            aria-label="open drawer"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+
+          {/* Logo */}
+          <Link
+            href="/"
+            className="block w-[130px] h-[50px] bg-[url('/images/MapleStory.svg')] bg-contain bg-no-repeat bg-left-top overflow-hidden whitespace-nowrap indent-[101%] mx-auto md:mx-0"
+          >
+            MapleStory
+          </Link>
+
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-1">
+            {navItems.map(item => (
+              <Button
+                key={item.href}
+                variant="ghost"
+                asChild
+                className={cn(
+                  'font-bold gap-2 relative after:absolute after:bottom-[-5px] after:left-0 after:w-0 after:h-[3px] after:bg-primary hover:after:w-full after:transition-all',
+                  pathname === item.href
+                    ? 'text-primary after:w-full'
+                    : 'text-foreground',
+                )}
               >
-                <MenuIcon />
-              </IconButton>
-            )}
-            <Box
-              component={Link}
-              href="/"
-              sx={{
-                backgroundImage: 'url(/images/MapleStory.svg)',
-                backgroundSize: 'contain',
-                backgroundRepeat: 'no-repeat',
-                backgroundPosition: 'left top',
-                width: '129.802699896px',
-                height: '50px',
-                display: 'block',
-                textIndent: '101%',
-                overflow: 'hidden',
-                whiteSpace: 'nowrap',
-                mx: isMobile ? 'auto' : 0,
-              }}
+                <Link href={item.href}>
+                  {item.icon}
+                  {item.label}
+                </Link>
+              </Button>
+            ))}
+            <Button
+              variant="ghost"
+              onClick={handleSignout}
+              className="font-bold gap-2"
             >
-              MapleStory
-            </Box>
-            {!isMobile && (
-              <Box sx={{ display: 'flex', gap: 1 }}>
-                {navItems.map(item => (
-                  <Button
-                    key={item.href}
-                    component={Link}
-                    href={item.href}
-                    startIcon={item.icon}
-                    sx={{
-                      color:
-                        pathname === item.href
-                          ? theme.palette.primary.main
-                          : 'inherit',
-                      fontWeight: 'bold',
-                      position: 'relative',
-                      '&:hover': {
-                        color: theme.palette.primary.main,
-                        '&::after': {
-                          content: '""',
-                          position: 'absolute',
-                          width: '100%',
-                          bottom: '-5px',
-                          borderBottom: '3px solid #c1170c',
-                        },
-                      },
-                      ...(pathname === item.href && {
-                        '&::after': {
-                          content: '""',
-                          position: 'absolute',
-                          width: '100%',
-                          bottom: '-5px',
-                          borderBottom: '3px solid #c1170c',
-                        },
-                      }),
-                    }}
-                  >
-                    {item.label}
-                  </Button>
-                ))}
-                <Button
-                  startIcon={<LogoutIcon />}
-                  onClick={handleSignout}
-                  sx={{
-                    color: 'inherit',
-                    fontWeight: 'bold',
-                  }}
-                >
-                  {t('ADMIN.NAV.LOGOUT')}
-                </Button>
-              </Box>
-            )}
-          </Toolbar>
-        </Container>
-      </AppBar>
-      <Box component="nav">
-        <Drawer
-          variant="temporary"
-          open={mobileOpen}
-          onClose={handleDrawerToggle}
-          ModalProps={{
-            keepMounted: true,
-          }}
-          sx={{
-            display: { xs: 'block', md: 'none' },
-            '& .MuiDrawer-paper': { boxSizing: 'border-box', width: 240 },
-          }}
-        >
-          {drawer}
-        </Drawer>
-      </Box>
-      <Toolbar />
+              <LogOut className="h-4 w-4" />
+              {t('ADMIN.NAV.LOGOUT')}
+            </Button>
+          </nav>
+        </div>
+      </header>
+
+      {/* Mobile drawer */}
+      <Sheet
+        open={mobileOpen}
+        onOpenChange={val => !val && setMobileOpen(false)}
+      >
+        <SheetContent side="left" className="w-60 p-0 md:hidden">
+          <nav className="flex flex-col py-2">
+            {navItems.map(item => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  'flex items-center gap-3 px-4 py-3 text-sm font-medium hover:text-primary hover:bg-accent transition-colors',
+                  pathname === item.href ? 'text-primary' : 'text-foreground',
+                )}
+              >
+                {item.icon}
+                {item.label}
+              </Link>
+            ))}
+            <button
+              onClick={handleSignout}
+              className="flex items-center gap-3 px-4 py-3 text-sm font-medium hover:text-primary hover:bg-accent transition-colors"
+            >
+              <LogOut className="h-5 w-5" />
+              {t('ADMIN.NAV.LOGOUT')}
+            </button>
+          </nav>
+        </SheetContent>
+      </Sheet>
+
+      <div className="h-16" />
     </>
   )
 }

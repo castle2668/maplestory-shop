@@ -1,20 +1,19 @@
 'use client'
 
-import Chip from '@mui/material/Chip'
-import Container from '@mui/material/Container'
-import Paper from '@mui/material/Paper'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
-import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import Pagination from '@/components/shared/Pagination'
+import { Badge } from '@/components/ui/badge'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiAdminGetOrder } from '@/lib/apiClient'
 import { formatCurrency } from '@/utils/currency'
@@ -43,70 +42,57 @@ export default function AdminOrders() {
   }
 
   return (
-    <Container sx={{ py: 5 }}>
-      <Typography
-        variant="h4"
-        sx={{
-          fontWeight: 600,
-          mb: 4,
-          pb: 2,
-          display: 'inline-block',
-          borderBottom: '3px solid #c1170c',
-        }}
-      >
+    <div className="container mx-auto py-10">
+      <h4 className="mb-8 inline-block border-b-[3px] border-[#c1170c] pb-2 text-2xl font-semibold">
         {t('ADMIN.ORDERS.TITLE')}
-      </Typography>
+      </h4>
 
-      <TableContainer component={Paper}>
+      <div className="rounded-md border">
         <Table>
-          <TableHead>
+          <TableHeader>
             <TableRow>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.ORDERS.ORDER_ID')}
-              </TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.ORDERS.BUYER')}
-              </TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.ORDERS.ITEMS')}
-              </TableCell>
-              <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap text-right">
                 {t('ADMIN.ORDERS.AMOUNT')}
-              </TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.ORDERS.PAYMENT_STATUS')}
-              </TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.ORDERS.CREATED_AT')}
-              </TableCell>
+              </TableHead>
             </TableRow>
-          </TableHead>
+          </TableHeader>
           <TableBody>
             {orders.map(order => (
               <TableRow key={order.id}>
                 <TableCell>{order.id}</TableCell>
                 <TableCell>
-                  <Typography variant="body2">{order.user?.name}</Typography>
-                  <Typography variant="caption" color="text.secondary">
+                  <p className="text-sm">{order.user?.name}</p>
+                  <p className="text-xs text-muted-foreground">
                     {order.user?.email}
-                  </Typography>
+                  </p>
                 </TableCell>
                 <TableCell>
                   {order.products?.map((p: any) => p.product.title).join(', ')}
                 </TableCell>
-                <TableCell align="right">
+                <TableCell className="text-right">
                   {formatCurrency(order.total)}
                 </TableCell>
                 <TableCell>
-                  <Chip
-                    label={
-                      order.isPaid
-                        ? t('ADMIN.ORDERS.PAID')
-                        : t('ADMIN.ORDERS.UNPAID')
-                    }
-                    color={order.isPaid ? 'success' : 'default'}
-                    size="small"
-                  />
+                  <Badge variant={order.isPaid ? 'default' : 'secondary'}>
+                    {order.isPaid
+                      ? t('ADMIN.ORDERS.PAID')
+                      : t('ADMIN.ORDERS.UNPAID')}
+                  </Badge>
                 </TableCell>
                 <TableCell>
                   {order.createdAt
@@ -117,7 +103,7 @@ export default function AdminOrders() {
             ))}
           </TableBody>
         </Table>
-      </TableContainer>
+      </div>
 
       {pagination && (
         <Pagination
@@ -125,6 +111,6 @@ export default function AdminOrders() {
           onChange={page => getOrders(page)}
         />
       )}
-    </Container>
+    </div>
   )
 }

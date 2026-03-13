@@ -1,12 +1,15 @@
 'use client'
 
-import LanguageIcon from '@mui/icons-material/Language'
-import Button from '@mui/material/Button'
-import Menu from '@mui/material/Menu'
-import MenuItem from '@mui/material/MenuItem'
-import { useState } from 'react'
+import { Globe } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import {
   LANGUAGE_NAMES,
   SUPPORTED_LANGUAGES,
@@ -15,65 +18,30 @@ import {
 
 const LanguageSwitcher = () => {
   const { i18n } = useTranslation()
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
-  const open = Boolean(anchorEl)
-
-  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget)
-  }
-
-  const handleClose = () => {
-    setAnchorEl(null)
-  }
-
-  const handleLanguageChange = (lang: SupportedLanguage) => {
-    i18n.changeLanguage(lang)
-    handleClose()
-  }
-
   const currentLanguage = (i18n.language || 'zh-TW') as SupportedLanguage
 
   return (
-    <>
-      <Button
-        onClick={handleClick}
-        startIcon={<LanguageIcon />}
-        aria-controls={open ? 'language-menu' : undefined}
-        aria-haspopup="true"
-        aria-expanded={open ? 'true' : undefined}
-        sx={{
-          color: 'inherit',
-          minWidth: 'auto',
-          px: 1.5,
-          py: 0.5,
-          fontWeight: 'bold',
-          '& .MuiButton-startIcon': {
-            marginRight: 0.5,
-          },
-        }}
-      >
-        {LANGUAGE_NAMES[currentLanguage]}
-      </Button>
-      <Menu
-        id="language-menu"
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleClose}
-        MenuListProps={{
-          'aria-labelledby': 'language-button',
-        }}
-      >
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="font-bold gap-1.5 px-2">
+          <Globe className="h-4 w-4" />
+          {LANGUAGE_NAMES[currentLanguage]}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
         {SUPPORTED_LANGUAGES.map(lang => (
-          <MenuItem
+          <DropdownMenuItem
             key={lang}
-            onClick={() => handleLanguageChange(lang)}
-            selected={currentLanguage === lang}
+            onClick={() => i18n.changeLanguage(lang)}
+            className={
+              currentLanguage === lang ? 'font-semibold text-primary' : ''
+            }
           >
             {LANGUAGE_NAMES[lang]}
-          </MenuItem>
+          </DropdownMenuItem>
         ))}
-      </Menu>
-    </>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 

@@ -1,18 +1,12 @@
 import './globals.css'
 
 import type { Metadata } from 'next'
-import { Roboto } from 'next/font/google'
+import { Geist } from 'next/font/google'
 
 import Providers from '@/app/Providers'
+import { cn } from '@/lib/utils'
 
-const roboto = Roboto({
-  weight: ['300', '400', '500', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-roboto',
-  preload: true,
-  fallback: ['system-ui', 'arial'],
-})
+const geist = Geist({ subsets: ['latin'], variable: '--font-sans' })
 
 export const metadata: Metadata = {
   title: {
@@ -69,7 +63,7 @@ const RootLayout = (props: { children: React.ReactNode }) => {
   const { children } = props
 
   return (
-    <html lang="zh-TW" className={roboto.variable}>
+    <html lang="zh-TW" className={cn('font-sans', geist.variable)}>
       <body>
         <Providers>{children}</Providers>
       </body>

@@ -1,33 +1,54 @@
 'use client'
 
-import AddIcon from '@mui/icons-material/Add'
-import DeleteIcon from '@mui/icons-material/Delete'
-import GoogleIcon from '@mui/icons-material/Google'
-import RemoveIcon from '@mui/icons-material/Remove'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Container from '@mui/material/Container'
-import FormControl from '@mui/material/FormControl'
-import IconButton from '@mui/material/IconButton'
-import MenuItem from '@mui/material/MenuItem'
-import Paper from '@mui/material/Paper'
-import Select from '@mui/material/Select'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
+import { Minus, Plus, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { useAuth } from '@/contexts/AuthContext'
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiCreateOrder } from '@/lib/apiClient'
 import { formatCurrency } from '@/utils/currency'
+
+const GoogleIcon = () => (
+  <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+    <path
+      fill="#4285F4"
+      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+    />
+    <path
+      fill="#34A853"
+      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+    />
+    <path
+      fill="#EA4335"
+      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+    />
+  </svg>
+)
 
 const CustomerOrderContent = () => {
   const { t } = useTranslation()
@@ -92,294 +113,228 @@ const CustomerOrderContent = () => {
   }
 
   const handleAddQty = (cid: string, pid: string, qty: number) => {
-    const newQty = Number(qty) + 1
-    updateQty(cid, pid, newQty)
+    updateQty(cid, pid, Number(qty) + 1)
   }
 
   const handleMinusQty = (cid: string, pid: string, qty: number) => {
-    const newQty = Number(qty) - 1
-    updateQty(cid, pid, newQty)
+    updateQty(cid, pid, Number(qty) - 1)
   }
 
-  const handleSelectQty = (cid: string, pid: string, event: any) => {
-    const newQty = Number(event.target.value)
-    updateQtyBySelect(cid, pid, newQty)
+  const handleSelectQty = (cid: string, pid: string, value: string) => {
+    updateQtyBySelect(cid, pid, Number(value))
   }
+
+  const isCartEmpty = !state.cart?.items || state.cart.items.length === 0
 
   // 未登入時顯示登入提示
   if (!authLoading && !isAuthenticated) {
     return (
-      <Container sx={{ py: 5 }}>
-        <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Typography
-            variant="h3"
-            sx={{
-              fontWeight: 600,
-              mb: 4,
-              pb: 2,
-              display: 'inline-block',
-              borderBottom: '3px solid #c1170c',
-            }}
-          >
+      <div className="container mx-auto px-4 py-10">
+        <div className="mb-8 text-center">
+          <h3 className="mb-4 inline-block border-b-[3px] border-[#c1170c] pb-2 text-4xl font-semibold">
             {t('CART.TITLE')}
-          </Typography>
-        </Box>
+          </h3>
+        </div>
 
-        <Paper
-          sx={{
-            textAlign: 'center',
-            py: 6,
-            px: 4,
-            maxWidth: 500,
-            mx: 'auto',
-          }}
-        >
-          <Typography variant="h6" sx={{ mb: 2 }}>
-            請先登入以使用購物車
-          </Typography>
-          <Typography color="text.secondary" sx={{ mb: 4 }}>
+        <div className="mx-auto max-w-lg rounded-lg border bg-background px-8 py-10 text-center shadow">
+          <h6 className="mb-2 text-lg font-semibold">請先登入以使用購物車</h6>
+          <p className="mb-8 text-muted-foreground">
             登入後即可加入商品、管理購物車並完成結帳
-          </Typography>
+          </p>
           <Button
-            variant="contained"
-            size="large"
-            startIcon={<GoogleIcon />}
+            size="lg"
             onClick={() => loginWithGoogle()}
-            sx={{
-              mb: 2,
-              py: 1.5,
-              px: 4,
-              backgroundColor: '#4285F4',
-              '&:hover': { backgroundColor: '#357ABD' },
-            }}
+            className="mb-4 bg-[#4285F4] px-8 hover:bg-[#357ABD]"
           >
+            <GoogleIcon />
             使用 Google 帳號登入
           </Button>
-          <Box>
-            <Button component={Link} href="/category" color="primary">
-              {t('CART.ENTER_SHOP')}
+          <div>
+            <Button variant="link" asChild>
+              <Link href="/category">{t('CART.ENTER_SHOP')}</Link>
             </Button>
-          </Box>
-        </Paper>
-      </Container>
+          </div>
+        </div>
+      </div>
     )
   }
 
   return (
-    <>
-      <Container sx={{ py: 5 }}>
-        <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Typography
-            variant="h3"
-            sx={{
-              fontWeight: 600,
-              mb: 4,
-              pb: 2,
-              display: 'inline-block',
-              borderBottom: '3px solid #c1170c',
-            }}
-          >
-            {t('CART.TITLE')}
-          </Typography>
-        </Box>
+    <div className="container mx-auto px-4 py-10">
+      <div className="mb-8 text-center">
+        <h3 className="mb-4 inline-block border-b-[3px] border-[#c1170c] pb-2 text-4xl font-semibold">
+          {t('CART.TITLE')}
+        </h3>
+      </div>
 
-        {state.cart?.items && state.cart.items.length !== 0 ? (
-          <Box sx={{ mb: 4 }}>
-            <Paper>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell sx={{ whiteSpace: 'nowrap' }}></TableCell>
-                    <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                      {t('CART.PRODUCT_NAME')}
+      {state.cart?.items && state.cart.items.length !== 0 ? (
+        <div className="mb-8">
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="whitespace-nowrap"></TableHead>
+                  <TableHead className="whitespace-nowrap">
+                    {t('CART.PRODUCT_NAME')}
+                  </TableHead>
+                  <TableHead className="whitespace-nowrap">
+                    {t('CART.QUANTITY')}
+                  </TableHead>
+                  <TableHead className="whitespace-nowrap text-right">
+                    {t('CART.SUBTOTAL')}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {state.cart.items.map(item => (
+                  <TableRow key={item.id}>
+                    <TableCell>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-primary"
+                        onClick={() => removeCart(item.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </TableCell>
-                    <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                      {t('CART.QUANTITY')}
+                    <TableCell>{item.product.title}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="hidden h-8 w-8 sm:flex"
+                          onClick={() =>
+                            handleMinusQty(
+                              item.id,
+                              item.product.id,
+                              item.quantity,
+                            )
+                          }
+                        >
+                          <Minus className="h-4 w-4" />
+                        </Button>
+                        <Select
+                          value={String(item.quantity)}
+                          onValueChange={value =>
+                            handleSelectQty(item.id, item.product.id, value)
+                          }
+                        >
+                          <SelectTrigger className="w-24">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {Array.from({ length: 10 }, (_, i) => i + 1).map(
+                              num => (
+                                <SelectItem key={num} value={String(num)}>
+                                  {num}
+                                </SelectItem>
+                              ),
+                            )}
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="hidden h-8 w-8 sm:flex"
+                          onClick={() =>
+                            handleAddQty(
+                              item.id,
+                              item.product.id,
+                              item.quantity,
+                            )
+                          }
+                        >
+                          <Plus className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </TableCell>
-                    <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                      {t('CART.SUBTOTAL')}
+                    <TableCell className="text-right">
+                      {formatCurrency(item.finalTotal)}
                     </TableCell>
                   </TableRow>
-                </TableHead>
-                <TableBody>
-                  {state.cart?.items?.map(item => (
-                    <TableRow key={item.id}>
-                      <TableCell>
-                        <IconButton
-                          size="small"
-                          color="primary"
-                          onClick={() => removeCart(item.id)}
-                        >
-                          <DeleteIcon />
-                        </IconButton>
-                      </TableCell>
-                      <TableCell>{item.product.title}</TableCell>
-                      <TableCell>
-                        <Box
-                          sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
-                        >
-                          <IconButton
-                            size="small"
-                            onClick={() =>
-                              handleMinusQty(
-                                item.id,
-                                item.product.id,
-                                item.quantity,
-                              )
-                            }
-                            sx={{ display: { xs: 'none', sm: 'flex' } }}
-                          >
-                            <RemoveIcon />
-                          </IconButton>
-                          <FormControl size="small" sx={{ minWidth: 100 }}>
-                            <Select
-                              value={item.quantity}
-                              onChange={e =>
-                                handleSelectQty(item.id, item.product.id, e)
-                              }
-                            >
-                              {Array.from({ length: 10 }, (_, i) => i + 1).map(
-                                num => (
-                                  <MenuItem key={num} value={num}>
-                                    {num}
-                                  </MenuItem>
-                                ),
-                              )}
-                            </Select>
-                          </FormControl>
-                          <IconButton
-                            size="small"
-                            onClick={() =>
-                              handleAddQty(
-                                item.id,
-                                item.product.id,
-                                item.quantity,
-                              )
-                            }
-                            sx={{ display: { xs: 'none', sm: 'flex' } }}
-                          >
-                            <AddIcon />
-                          </IconButton>
-                        </Box>
-                      </TableCell>
-                      <TableCell align="right">
-                        {formatCurrency(item.finalTotal)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-                <TableBody>
+                ))}
+              </TableBody>
+              <TableFooter>
+                <TableRow>
+                  <TableCell colSpan={3} className="text-right font-bold">
+                    {t('CART.TOTAL')}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {formatCurrency(state.cart.total || 0)}
+                  </TableCell>
+                </TableRow>
+                {state.cart.total !== state.cart.finalTotal && (
                   <TableRow>
-                    <TableCell colSpan={3} align="right">
-                      <Typography fontWeight="bold">
-                        {t('CART.TOTAL')}
-                      </Typography>
+                    <TableCell
+                      colSpan={3}
+                      className="text-right font-bold text-green-600"
+                    >
+                      {t('CART.DISCOUNT_PRICE')}
                     </TableCell>
-                    <TableCell align="right">
-                      {formatCurrency(state.cart?.total || 0)}
+                    <TableCell className="text-right text-green-600">
+                      {formatCurrency(state.cart.finalTotal || 0)}
                     </TableCell>
                   </TableRow>
-                  {state.cart?.total !== state.cart?.finalTotal && (
-                    <TableRow>
-                      <TableCell colSpan={3} align="right">
-                        <Typography fontWeight="bold" color="success.main">
-                          {t('CART.DISCOUNT_PRICE')}
-                        </Typography>
-                      </TableCell>
-                      <TableCell align="right" sx={{ color: 'success.main' }}>
-                        {formatCurrency(state.cart?.finalTotal || 0)}
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </Paper>
-            <Box sx={{ mt: 2 }}>
-              <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
-                <TextField
-                  fullWidth
-                  placeholder={t('CART.COUPON_PLACEHOLDER')}
-                  value={couponCode}
-                  onChange={e => setCouponCode(e.target.value)}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter') {
-                      addCouponCode(couponCode)
-                      setCouponCode('')
-                    }
-                  }}
-                />
-                <Button
-                  variant="outlined"
-                  color="primary"
-                  onClick={() => {
+                )}
+              </TableFooter>
+            </Table>
+          </div>
+          <div className="mt-4">
+            <div className="mb-2 flex gap-2">
+              <Input
+                placeholder={t('CART.COUPON_PLACEHOLDER')}
+                value={couponCode}
+                onChange={e => setCouponCode(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
                     addCouponCode(couponCode)
                     setCouponCode('')
-                  }}
-                  sx={{ whiteSpace: 'nowrap' }}
-                >
-                  {t('CART.APPLY_COUPON')}
-                </Button>
-              </Box>
-              {state.cart?.coupon && (
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1,
-                    p: 1,
-                    bgcolor: 'success.light',
-                    borderRadius: 1,
-                  }}
-                >
-                  <Typography variant="body2" color="success.dark">
-                    {t('CART.COUPON_APPLIED')}: {state.cart.coupon.code} (
-                    {state.cart.coupon.percent}% {t('CART.DISCOUNT')})
-                  </Typography>
-                </Box>
-              )}
-            </Box>
-          </Box>
-        ) : (
-          <Box
-            sx={{
-              textAlign: 'center',
-              backgroundColor: '#ededed',
-              borderRadius: '10px',
-              py: 4,
-              mb: 4,
-            }}
-          >
-            <Typography sx={{ mb: 1 }}>{t('CART.EMPTY')}</Typography>
-            <Button component={Link} href="/category" color="primary">
-              {t('CART.ENTER_SHOP')}
-            </Button>
-          </Box>
-        )}
+                  }
+                }}
+              />
+              <Button
+                variant="outline"
+                onClick={() => {
+                  addCouponCode(couponCode)
+                  setCouponCode('')
+                }}
+                className="whitespace-nowrap"
+              >
+                {t('CART.APPLY_COUPON')}
+              </Button>
+            </div>
+            {state.cart?.coupon && (
+              <div className="flex items-center gap-2 rounded-md bg-green-100 p-2">
+                <p className="text-sm text-green-800">
+                  {t('CART.COUPON_APPLIED')}: {state.cart.coupon.code} (
+                  {state.cart.coupon.percent}% {t('CART.DISCOUNT')})
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="mb-8 rounded-[10px] bg-[#ededed] py-8 text-center">
+          <p className="mb-2">{t('CART.EMPTY')}</p>
+          <Button variant="link" asChild>
+            <Link href="/category">{t('CART.ENTER_SHOP')}</Link>
+          </Button>
+        </div>
+      )}
 
-        <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Typography
-            variant="h3"
-            sx={{
-              fontWeight: 600,
-              mb: 4,
-              pb: 2,
-              display: 'inline-block',
-              borderBottom: '3px solid #c1170c',
-            }}
-          >
-            {t('CHECKOUT.TITLE')}
-          </Typography>
-        </Box>
+      <div className="mb-8 text-center">
+        <h3 className="mb-4 inline-block border-b-[3px] border-[#c1170c] pb-2 text-4xl font-semibold">
+          {t('CHECKOUT.TITLE')}
+        </h3>
+      </div>
 
-        <Box
-          component="form"
-          onSubmit={handleSubmit}
-          sx={{ maxWidth: '800px', mx: 'auto' }}
-        >
-          <TextField
-            fullWidth
-            label={t('CHECKOUT.EMAIL')}
+      <form onSubmit={handleSubmit} className="mx-auto max-w-3xl">
+        <div className="mb-4">
+          <Input
             type="email"
+            placeholder={t('CHECKOUT.EMAIL')}
             value={form.user.email}
             onChange={e =>
               setForm({
@@ -387,45 +342,48 @@ const CustomerOrderContent = () => {
                 user: { ...form.user, email: e.target.value },
               })
             }
-            error={!!errors.email}
-            helperText={errors.email}
-            required
-            disabled={!state.cart?.items || state.cart.items.length === 0}
-            sx={{ mb: 2 }}
+            disabled={isCartEmpty}
+            className={errors.email ? 'border-red-500' : ''}
           />
+          {errors.email && (
+            <p className="mt-1 text-sm text-red-500">{errors.email}</p>
+          )}
+        </div>
 
-          <TextField
-            fullWidth
-            label={t('CHECKOUT.RECIPIENT_NAME')}
+        <div className="mb-4">
+          <Input
+            placeholder={t('CHECKOUT.RECIPIENT_NAME')}
             value={form.user.name}
             onChange={e =>
               setForm({ ...form, user: { ...form.user, name: e.target.value } })
             }
-            error={!!errors.name}
-            helperText={errors.name}
-            required
-            disabled={!state.cart?.items || state.cart.items.length === 0}
-            sx={{ mb: 2 }}
+            disabled={isCartEmpty}
+            className={errors.name ? 'border-red-500' : ''}
           />
+          {errors.name && (
+            <p className="mt-1 text-sm text-red-500">{errors.name}</p>
+          )}
+        </div>
 
-          <TextField
-            fullWidth
-            label={t('CHECKOUT.RECIPIENT_PHONE')}
+        <div className="mb-4">
+          <Input
             type="tel"
+            placeholder={t('CHECKOUT.RECIPIENT_PHONE')}
             value={form.user.tel}
             onChange={e =>
               setForm({ ...form, user: { ...form.user, tel: e.target.value } })
             }
-            error={!!errors.tel}
-            helperText={errors.tel}
-            required
-            disabled={!state.cart?.items || state.cart.items.length === 0}
-            sx={{ mb: 2 }}
+            disabled={isCartEmpty}
+            className={errors.tel ? 'border-red-500' : ''}
           />
+          {errors.tel && (
+            <p className="mt-1 text-sm text-red-500">{errors.tel}</p>
+          )}
+        </div>
 
-          <TextField
-            fullWidth
-            label={t('CHECKOUT.RECIPIENT_ADDRESS')}
+        <div className="mb-4">
+          <Input
+            placeholder={t('CHECKOUT.RECIPIENT_ADDRESS')}
             value={form.user.address}
             onChange={e =>
               setForm({
@@ -433,38 +391,32 @@ const CustomerOrderContent = () => {
                 user: { ...form.user, address: e.target.value },
               })
             }
-            error={!!errors.address}
-            helperText={errors.address}
-            required
-            disabled={!state.cart?.items || state.cart.items.length === 0}
-            sx={{ mb: 2 }}
+            disabled={isCartEmpty}
+            className={errors.address ? 'border-red-500' : ''}
           />
+          {errors.address && (
+            <p className="mt-1 text-sm text-red-500">{errors.address}</p>
+          )}
+        </div>
 
-          <TextField
-            fullWidth
-            label={t('CHECKOUT.MESSAGE')}
-            multiline
-            rows={4}
+        <div className="mb-4">
+          <textarea
+            placeholder={t('CHECKOUT.MESSAGE')}
             value={form.message}
             onChange={e => setForm({ ...form, message: e.target.value })}
-            disabled={!state.cart?.items || state.cart.items.length === 0}
-            sx={{ mb: 2 }}
+            disabled={isCartEmpty}
+            rows={4}
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           />
+        </div>
 
-          <Box sx={{ textAlign: 'right' }}>
-            <Button
-              type="submit"
-              variant="contained"
-              color="primary"
-              size="large"
-              disabled={!state.cart?.items || state.cart.items.length === 0}
-            >
-              {t('CHECKOUT.SUBMIT_ORDER')}
-            </Button>
-          </Box>
-        </Box>
-      </Container>
-    </>
+        <div className="text-right">
+          <Button type="submit" size="lg" disabled={isCartEmpty}>
+            {t('CHECKOUT.SUBMIT_ORDER')}
+          </Button>
+        </div>
+      </form>
+    </div>
   )
 }
 

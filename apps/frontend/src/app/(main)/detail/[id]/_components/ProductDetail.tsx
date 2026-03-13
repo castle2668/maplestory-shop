@@ -1,31 +1,43 @@
 'use client'
 
 import type { IProduct } from '@maplestory-shop/shared-types'
-import Box from '@mui/material/Box'
-import Breadcrumbs from '@mui/material/Breadcrumbs'
-import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import Container from '@mui/material/Container'
-import FormControl from '@mui/material/FormControl'
-import InputLabel from '@mui/material/InputLabel'
-import MenuItem from '@mui/material/MenuItem'
-import Paper from '@mui/material/Paper'
-import Select from '@mui/material/Select'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableRow from '@mui/material/TableRow'
-import Typography from '@mui/material/Typography'
 import Link from 'next/link'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Badge } from '@/components/ui/badge'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
+import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
 import { useGlobal } from '@/contexts/GlobalContext'
 import { formatCurrency } from '@/utils/currency'
 
 interface ProductDetailProps {
   product: IProduct
+}
+
+const getBadgeClassName = (category: string): string => {
+  if (category === '熱銷商品')
+    return 'bg-red-500 text-white hover:bg-red-500/80'
+  if (category === '最新商品')
+    return 'bg-yellow-500 text-white hover:bg-yellow-500/80'
+  if (category === '楓葉武器' || category === '楓葉防具')
+    return 'bg-primary text-primary-foreground hover:bg-primary/80'
+  return 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
 }
 
 const ProductDetail = ({ product }: ProductDetailProps) => {
@@ -39,229 +51,165 @@ const ProductDetail = ({ product }: ProductDetailProps) => {
     }
   }
 
-  const getBadgeColor = (category: string) => {
-    if (category === '熱銷商品') return 'error'
-    if (category === '最新商品') return 'warning'
-    if (category === '楓葉武器' || category === '楓葉防具') return 'primary'
-    if (category === '不速之客') return 'default'
-    return 'default'
-  }
-
   return (
-    <Container sx={{ py: 5 }}>
-      <Breadcrumbs sx={{ mb: 3 }}>
-        <Button component={Link} href="/" color="primary">
-          {t('NAV.HOME')}
-        </Button>
-        <Button component={Link} href="/category" color="primary">
-          {t('NAV.PRODUCTS')}
-        </Button>
-        <Typography color="text.primary">{product.title}</Typography>
-      </Breadcrumbs>
+    <div className="container mx-auto px-4 py-10">
+      <Breadcrumb className="mb-6">
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link href="/">{t('NAV.HOME')}</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link href="/category">{t('NAV.PRODUCTS')}</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>{product.title}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
 
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
-          gap: 3,
-        }}
-      >
+      <div className="flex flex-col md:flex-row gap-6">
         {/* Left Column - Product Image and Description */}
-        <Box sx={{ flex: 1 }}>
-          <Box
-            sx={{
-              border: '4px double #939699',
-              borderRadius: '10px',
-              p: { xs: 3, sm: 4 },
-            }}
+        <div className="flex-1">
+          <div
+            className="rounded-[10px] p-6 sm:p-8"
+            style={{ border: '4px double #939699' }}
           >
-            <Box
-              sx={{
-                height: { xs: 120, sm: 220 },
-                backgroundImage: `url(${product.imageUrl})`,
-                backgroundSize: 'contain',
-                backgroundRepeat: 'no-repeat',
-                backgroundPosition: 'center',
-                mb: 4,
-              }}
+            <div
+              className="h-[120px] sm:h-[220px] bg-contain bg-no-repeat bg-center mb-8"
+              style={{ backgroundImage: `url(${product.imageUrl})` }}
             />
-            <Typography
-              variant="h6"
-              color="primary"
-              sx={{ pt: 4, borderTop: '1px solid #dee2e6' }}
-            >
+            <h6 className="text-base font-semibold text-primary pt-4 border-t border-[#dee2e6] mb-2">
               {t('PRODUCT.PRODUCT_DESCRIPTION')}
-            </Typography>
-            <Typography sx={{ mb: 4 }}>{product.content}</Typography>
-            <Typography
-              variant="h6"
-              color="primary"
-              sx={{ pt: 4, borderTop: '1px solid #dee2e6' }}
-            >
+            </h6>
+            <p className="mb-8">{product.content}</p>
+            <h6 className="text-base font-semibold text-primary pt-4 border-t border-[#dee2e6] mb-2">
               {t('PRODUCT.PRODUCT_SPECS')}
-            </Typography>
-            <Typography>{product.description}</Typography>
-          </Box>
-        </Box>
+            </h6>
+            <p>{product.description}</p>
+          </div>
+        </div>
 
         {/* Right Column - Product Info */}
-        <Box sx={{ flex: 1 }}>
-          <Box
-            sx={{
-              border: '4px double #939699',
-              borderRadius: '10px',
-              p: { xs: 3, sm: 4 },
-            }}
+        <div className="flex-1">
+          <div
+            className="rounded-[10px] p-6 sm:p-8"
+            style={{ border: '4px double #939699' }}
           >
-            <Chip
-              label={product.category}
-              color={getBadgeColor(product.category)}
-              sx={{
-                float: 'right',
-                mb: 2,
-              }}
-            />
-            <Typography
-              variant="h4"
-              sx={{
-                fontWeight: 600,
-                letterSpacing: 3,
-                position: 'relative',
-                pb: 4,
-                borderBottom: '1px solid #dee2e6',
-                mb: 4,
-                '&::after': {
-                  content: '""',
-                  position: 'absolute',
-                  bottom: '3px',
-                  left: 0,
-                  right: 0,
-                  height: '2px',
-                  background: '#adb5bd',
-                },
-              }}
+            <div className="flex justify-end mb-2">
+              <Badge className={getBadgeClassName(product.category)}>
+                {product.category}
+              </Badge>
+            </div>
+
+            <h2
+              className="text-3xl font-semibold tracking-[3px] relative pb-4 border-b border-[#dee2e6] mb-8
+                after:content-[''] after:absolute after:bottom-[3px] after:left-0 after:right-0 after:h-[2px] after:bg-[#adb5bd]"
             >
               {product.title}
-            </Typography>
+            </h2>
 
             {!product.price ? (
-              <Typography variant="h5" sx={{ mt: 4, mb: 3 }}>
+              <p className="text-2xl mt-6 mb-4">
                 NT{formatCurrency(product.originPrice)}
-              </Typography>
+              </p>
             ) : (
               <>
-                <Typography variant="h6" color="text.secondary" sx={{ mt: 4 }}>
+                <p className="text-base text-muted-foreground mt-6">
                   {t('PRODUCT.ORIGINAL_PRICE')} NT
                   {formatCurrency(product.originPrice)}
-                </Typography>
-                <Typography
-                  variant="h5"
-                  color="primary"
-                  fontWeight={600}
-                  sx={{ mb: 3, fontSize: 22 }}
-                >
+                </p>
+                <p className="text-[22px] font-semibold text-primary mb-4">
                   {t('PRODUCT.SPECIAL_PRICE')} NT{formatCurrency(product.price)}
-                </Typography>
+                </p>
               </>
             )}
 
-            <FormControl fullWidth sx={{ my: 3 }}>
-              <InputLabel>{t('PRODUCT.SELECT_QUANTITY')}</InputLabel>
+            <div className="my-6">
               <Select
-                value={selectedQty}
-                onChange={e => {
-                  setSelectedQty(Number(e.target.value))
-                }}
-                label={t('PRODUCT.SELECT_QUANTITY')}
+                value={selectedQty === 0 ? '' : String(selectedQty)}
+                onValueChange={val => setSelectedQty(Number(val))}
               >
-                <MenuItem value={0} disabled>
-                  {t('PRODUCT.SELECT_QUANTITY')}
-                </MenuItem>
-                {Array.from({ length: 10 }, (_, i) => i + 1).map(num => (
-                  <MenuItem key={num} value={num}>
-                    {t('PRODUCT.SELECT_QTY_OPTION', {
-                      num,
-                      unit: product.unit,
-                    })}
-                  </MenuItem>
-                ))}
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder={t('PRODUCT.SELECT_QUANTITY')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {Array.from({ length: 10 }, (_, i) => i + 1).map(num => (
+                    <SelectItem key={num} value={String(num)}>
+                      {t('PRODUCT.SELECT_QTY_OPTION', {
+                        num,
+                        unit: product.unit,
+                      })}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
-            </FormControl>
+            </div>
 
-            <Typography sx={{ mb: 3 }}>
+            <p className="mb-6">
               {t('PRODUCT.SUBTOTAL')}{' '}
               <strong>{formatCurrency(product.price * selectedQty)}</strong>{' '}
               {t('PRODUCT.CURRENCY_UNIT')}
-            </Typography>
+            </p>
 
             <Button
-              variant="contained"
-              color="primary"
-              fullWidth
-              size="large"
+              className="w-full mb-8"
+              size="lg"
               disabled={selectedQty === 0}
               onClick={handleAddToCart}
-              sx={{ mb: 4 }}
             >
               {t('PRODUCT.ADD_TO_CART')}
             </Button>
 
-            <Typography
-              variant="h6"
-              color="primary"
-              sx={{ pt: 4, borderTop: '1px solid #dee2e6' }}
-            >
+            <h6 className="text-base font-semibold text-primary pt-4 border-t border-[#dee2e6] mb-2">
               {t('PRODUCT.SHIPPING_INFO')}
-            </Typography>
-            <Typography sx={{ mb: 3 }}>
-              {t('PRODUCT.SHIPPING_NOTICE')}
-            </Typography>
+            </h6>
+            <p className="mb-6">{t('PRODUCT.SHIPPING_NOTICE')}</p>
 
-            <TableContainer
-              component={Paper}
-              sx={{
-                border: '3px solid #ccc',
-                borderRadius: '10px',
-              }}
-            >
+            <div className="border-[3px] border-[#ccc] rounded-[10px] overflow-hidden">
               <Table>
                 <TableBody>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 'bold', width: '96px' }}>
+                    <TableCell className="font-bold w-24">
                       {t('PRODUCT.DELIVERY_TIME')}
                     </TableCell>
                     <TableCell>
-                      <Typography color="error">
+                      <span className="text-destructive">
                         {t('PRODUCT.DELIVERY_TIME_HIGHLIGHT')}
-                      </Typography>
+                      </span>
                       {t('PRODUCT.DELIVERY_TIME_DESC')}
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 'bold' }}>
+                    <TableCell className="font-bold">
                       {t('PRODUCT.DELIVERY_METHOD')}
                     </TableCell>
                     <TableCell>{t('PRODUCT.DELIVERY_METHOD_DESC')}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 'bold' }}>
+                    <TableCell className="font-bold">
                       {t('PRODUCT.DELIVERY_RANGE')}
                     </TableCell>
                     <TableCell>{t('PRODUCT.DELIVERY_RANGE_DESC')}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 'bold' }}>
+                    <TableCell className="font-bold">
                       {t('PRODUCT.AFTER_SALES')}
                     </TableCell>
                     <TableCell>{t('PRODUCT.AFTER_SALES_DESC')}</TableCell>
                   </TableRow>
                 </TableBody>
               </Table>
-            </TableContainer>
-          </Box>
-        </Box>
-      </Box>
-    </Container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
 

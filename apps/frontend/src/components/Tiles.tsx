@@ -1,58 +1,36 @@
 'use client'
 
-import Box from '@mui/material/Box'
-import Link from '@mui/material/Link'
-import Typography from '@mui/material/Typography'
-
 const Tiles = () => {
   return (
-    <Box
-      sx={{
-        height: '148px',
-        backgroundImage: 'url(/images/OmegaSector-thick.png)',
-        backgroundRepeat: 'repeat-x',
-        zIndex: 9,
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
+    <div
+      className="h-[148px] bg-repeat-x z-[9] flex justify-center items-center"
+      style={{ backgroundImage: 'url(/images/OmegaSector-thick.png)' }}
     >
-      <Typography
-        sx={{
-          fontSize: '14px',
-          color: '#fff',
+      <p
+        className="text-sm text-white font-bold italic text-center rounded-sm px-1 py-0.5 opacity-90"
+        style={{
           background: '#332200',
-          fontWeight: 'bold',
           textShadow: '0px -1px 0px rgba(0, 0, 0, 0.6)',
-          fontStyle: 'italic',
-          textAlign: 'center',
           boxShadow: '0px 1px 0px rgba(255, 255, 255, 0.15)',
-          borderRadius: '2px',
           border: '1px solid #221111',
-          padding: '3px',
           width: '60%',
-          opacity: 0.9,
         }}
       >
         Copyright © 2020-2025{' '}
-        <Link
+        <a
           href="https://github.com/castle2668"
           target="_blank"
           rel="noopener noreferrer"
-          sx={{
-            color: '#fff',
-            textDecoration: 'underline',
-            '&:hover': { color: '#ffd700' },
-          }}
+          className="text-white underline hover:text-yellow-300 transition-colors"
         >
           Sean Huang
-        </Link>
+        </a>
         .
         <br />
         All images and other contents related to MapleStory are the property of
         Nexon.
-      </Typography>
-    </Box>
+      </p>
+    </div>
   )
 }
 

@@ -1,28 +1,30 @@
 'use client'
 
-import HomeIcon from '@mui/icons-material/Home'
-import InventoryIcon from '@mui/icons-material/Inventory'
-import LoginIcon from '@mui/icons-material/Login'
-import LogoutIcon from '@mui/icons-material/Logout'
-import MenuIcon from '@mui/icons-material/Menu'
-import PersonIcon from '@mui/icons-material/Person'
-import ShoppingCartIcon from '@mui/icons-material/ShoppingCart'
-import AppBar from '@mui/material/AppBar'
-import Avatar from '@mui/material/Avatar'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Container from '@mui/material/Container'
-import IconButton from '@mui/material/IconButton'
-import Menu from '@mui/material/Menu'
-import MenuItem from '@mui/material/MenuItem'
-import Stack from '@mui/material/Stack'
-import { useTheme } from '@mui/material/styles'
+import {
+  Home,
+  LogIn,
+  LogOut,
+  Menu,
+  Package,
+  ShoppingCart,
+  User,
+} from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { useAuth } from '@/contexts/AuthContext'
+import { cn } from '@/lib/utils'
 
 import LanguageSwitcher from './LanguageSwitcher'
 import MobileDrawer from './MobileDrawer'
@@ -30,204 +32,134 @@ import MobileDrawer from './MobileDrawer'
 const Header = () => {
   const { t } = useTranslation()
   const pathname = usePathname()
-  const theme = useTheme()
   const { user, isAuthenticated, logout } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
-
-  const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen)
-  }
-
-  const handleUserMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget)
-  }
-
-  const handleUserMenuClose = () => {
-    setAnchorEl(null)
-  }
-
-  const handleLogout = async () => {
-    handleUserMenuClose()
-    await logout()
-  }
 
   const navItems = [
-    { href: '/', label: t('NAV.HOME'), icon: <HomeIcon /> },
-    { href: '/category', label: t('NAV.PRODUCTS'), icon: <InventoryIcon /> },
+    { href: '/', label: t('NAV.HOME'), icon: <Home className="h-4 w-4" /> },
+    {
+      href: '/category',
+      label: t('NAV.PRODUCTS'),
+      icon: <Package className="h-4 w-4" />,
+    },
     {
       href: '/customerOrder',
       label: t('NAV.CART'),
-      icon: <ShoppingCartIcon />,
+      icon: <ShoppingCart className="h-4 w-4" />,
     },
   ]
 
   return (
     <>
-      <AppBar
-        position="fixed"
-        sx={{
-          backgroundColor: 'white',
-          color: 'inherit',
-          borderBottom: '3px solid #d3d3d3',
-          boxShadow: '0 3px 10px rgba(0, 0, 0, 0.15)',
-          minHeight: 64,
-        }}
-      >
-        <Container maxWidth="lg">
-          <Stack
-            height={64}
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
+      <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b-[3px] border-gray-300 shadow-[0_3px_10px_rgba(0,0,0,0.15)] min-h-16">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+          {/* Mobile menu button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            onClick={() => setMobileOpen(true)}
+            aria-label="open drawer"
           >
-            {/* Menu Button */}
-            <IconButton
-              color="inherit"
-              aria-label="open drawer"
-              onClick={handleDrawerToggle}
-              sx={{ display: { xs: 'flex', md: 'none' } }}
-            >
-              <MenuIcon />
-            </IconButton>
+            <Menu className="h-5 w-5" />
+          </Button>
 
-            {/* Logo */}
-            <Box
-              component={Link}
-              href="/"
-              sx={{
-                backgroundImage: 'url(/images/MapleStory.svg)',
-                backgroundSize: 'contain',
-                backgroundRepeat: 'no-repeat',
-                backgroundPosition: 'left top',
-                width: '130px',
-                height: '50px',
-                display: 'block',
-                textIndent: '101%',
-                overflow: 'hidden',
-                whiteSpace: 'nowrap',
-                mx: { xs: 'auto', md: 0 },
-                textAlign: { xs: 'center', md: 'left' },
-              }}
-            >
-              MapleStory
-            </Box>
+          {/* Logo */}
+          <Link
+            href="/"
+            className="block w-[130px] h-[50px] bg-[url('/images/MapleStory.svg')] bg-contain bg-no-repeat bg-left-top overflow-hidden whitespace-nowrap indent-[101%] mx-auto md:mx-0"
+          >
+            MapleStory
+          </Link>
 
-            {/* Navigation Buttons */}
-            <Box
-              sx={{
-                display: { xs: 'none', md: 'flex' },
-                gap: 2,
-                alignItems: 'center',
-              }}
-            >
-              {navItems.map(item => (
-                <Button
-                  key={item.href}
-                  component={Link}
-                  href={item.href}
-                  startIcon={item.icon}
-                  sx={{
-                    color:
-                      pathname === item.href
-                        ? theme.palette.primary.main
-                        : 'inherit',
-                    fontWeight: 'bold',
-                    position: 'relative',
-                    '&:hover': {
-                      color: theme.palette.primary.main,
-                      '&::after': {
-                        content: '""',
-                        position: 'absolute',
-                        width: '100%',
-                        bottom: '-4px',
-                        borderBottom: '3px solid #c1170c',
-                      },
-                    },
-                    ...(pathname === item.href && {
-                      '&::after': {
-                        content: '""',
-                        position: 'absolute',
-                        width: '100%',
-                        bottom: '-4px',
-                        borderBottom: '3px solid #c1170c',
-                      },
-                    }),
-                  }}
-                >
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-2">
+            {navItems.map(item => (
+              <Button
+                key={item.href}
+                variant="ghost"
+                asChild
+                className={cn(
+                  'font-bold gap-2 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[3px] after:bg-primary hover:after:w-full after:transition-all',
+                  pathname === item.href
+                    ? 'text-primary after:w-full'
+                    : 'text-foreground',
+                )}
+              >
+                <Link href={item.href}>
+                  {item.icon}
                   {item.label}
-                </Button>
-              ))}
+                </Link>
+              </Button>
+            ))}
 
-              {/* 語言切換 */}
-              <LanguageSwitcher />
+            <LanguageSwitcher />
 
-              {/* 登入/用戶選單 */}
-              {isAuthenticated ? (
-                <>
-                  <IconButton onClick={handleUserMenuOpen} size="small">
-                    <Avatar
-                      src={user?.image || undefined}
-                      sx={{
-                        width: 32,
-                        height: 32,
-                        bgcolor:
-                          user?.role === 'ADMIN' ? 'primary.main' : 'grey.500',
-                        fontSize: '0.875rem',
-                      }}
-                    >
-                      {user?.name?.[0] || user?.email?.[0]?.toUpperCase()}
-                    </Avatar>
-                  </IconButton>
-                  <Menu
-                    anchorEl={anchorEl}
-                    open={Boolean(anchorEl)}
-                    onClose={handleUserMenuClose}
-                    anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                    transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-                  >
-                    <MenuItem disabled sx={{ opacity: 1 }}>
-                      {user?.email}
-                    </MenuItem>
-                    {user?.role === 'ADMIN' && (
-                      <MenuItem
-                        component={Link}
-                        href="/admin/products"
-                        onClick={handleUserMenuClose}
+            {isAuthenticated ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="rounded-full">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={user?.image || undefined} />
+                      <AvatarFallback
+                        className={
+                          user?.role === 'ADMIN'
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-gray-500 text-white'
+                        }
                       >
-                        <PersonIcon sx={{ mr: 1 }} /> {t('NAV.ADMIN_PANEL')}
-                      </MenuItem>
-                    )}
-                    <MenuItem onClick={handleLogout}>
-                      <LogoutIcon sx={{ mr: 1 }} /> {t('NAV.LOGOUT')}
-                    </MenuItem>
-                  </Menu>
-                </>
-              ) : (
-                <Button
-                  component={Link}
-                  href="/login"
-                  startIcon={<LoginIcon />}
-                  sx={{
-                    color:
-                      pathname === '/login'
-                        ? theme.palette.primary.main
-                        : 'inherit',
-                    fontWeight: 'bold',
-                  }}
-                >
+                        {(user?.name?.[0] || user?.email?.[0])?.toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem disabled className="opacity-100">
+                    {user?.email}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  {user?.role === 'ADMIN' && (
+                    <DropdownMenuItem asChild>
+                      <Link
+                        href="/admin/products"
+                        className="flex items-center gap-2"
+                      >
+                        <User className="h-4 w-4" />
+                        {t('NAV.ADMIN_PANEL')}
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem
+                    onClick={logout}
+                    className="flex items-center gap-2"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    {t('NAV.LOGOUT')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button
+                variant="ghost"
+                asChild
+                className={cn(
+                  'font-bold gap-2',
+                  pathname === '/login' ? 'text-primary' : 'text-foreground',
+                )}
+              >
+                <Link href="/login">
+                  <LogIn className="h-4 w-4" />
                   {t('NAV.LOGIN')}
-                </Button>
-              )}
-            </Box>
-          </Stack>
-        </Container>
-      </AppBar>
+                </Link>
+              </Button>
+            )}
+          </nav>
+        </div>
+      </header>
 
-      {/* Mobile Drawer */}
-      <MobileDrawer open={mobileOpen} onClose={handleDrawerToggle} />
+      <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} />
 
-      <Box height={64} />
+      <div className="h-16" />
     </>
   )
 }

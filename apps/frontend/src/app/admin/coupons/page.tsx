@@ -1,26 +1,29 @@
 'use client'
 
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import Container from '@mui/material/Container'
-import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContent from '@mui/material/DialogContent'
-import DialogTitle from '@mui/material/DialogTitle'
-import Paper from '@mui/material/Paper'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
-import TextField from '@mui/material/TextField'
 import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import Pagination from '@/components/shared/Pagination'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { useGlobal } from '@/contexts/GlobalContext'
 import {
   apiAdminAddCoupon,
@@ -117,41 +120,37 @@ const AdminCoupons = () => {
   }
 
   return (
-    <Container sx={{ py: 5 }}>
-      <Box sx={{ textAlign: 'right', mb: 3 }}>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={() => handleOpen(false)}
-        >
+    <div className="container mx-auto py-10">
+      <div className="mb-4 text-right">
+        <Button onClick={() => handleOpen(false)}>
           {t('ADMIN.COUPONS.CREATE_NEW')}
         </Button>
-      </Box>
+      </div>
 
-      <TableContainer component={Paper}>
+      <div className="rounded-md border">
         <Table>
-          <TableHead>
+          <TableHeader>
             <TableRow>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.COUPONS.TITLE')}
-              </TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.COUPONS.CODE')}
-              </TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.COUPONS.DISCOUNT')}
-              </TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.COUPONS.DUE_DATE')}
-              </TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.COUPONS.STATUS')}
-              </TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.COUPONS.EDIT')}
-              </TableCell>
+              </TableHead>
             </TableRow>
-          </TableHead>
+          </TableHeader>
           <TableBody>
             {coupons.map(coupon => (
               <TableRow key={coupon.id}>
@@ -164,40 +163,36 @@ const AdminCoupons = () => {
                     : '-'}
                 </TableCell>
                 <TableCell>
-                  <Chip
-                    label={
-                      coupon.isEnabled
-                        ? t('ADMIN.COUPONS.ENABLED')
-                        : t('ADMIN.COUPONS.DISABLED')
-                    }
-                    color={coupon.isEnabled ? 'success' : 'default'}
-                    size="small"
-                  />
+                  <Badge variant={coupon.isEnabled ? 'default' : 'secondary'}>
+                    {coupon.isEnabled
+                      ? t('ADMIN.COUPONS.ENABLED')
+                      : t('ADMIN.COUPONS.DISABLED')}
+                  </Badge>
                 </TableCell>
                 <TableCell>
-                  <Box sx={{ display: 'flex', gap: 1 }}>
+                  <div className="flex gap-2">
                     <Button
-                      size="small"
-                      variant="outlined"
+                      size="sm"
+                      variant="outline"
                       onClick={() => handleOpen(true, coupon)}
                     >
                       {t('ADMIN.COUPONS.EDIT')}
                     </Button>
                     <Button
-                      size="small"
-                      variant="outlined"
-                      color="error"
+                      size="sm"
+                      variant="outline"
+                      className="text-destructive hover:text-destructive"
                       onClick={() => handleDelete(coupon.id)}
                     >
                       {t('ADMIN.COUPONS.DELETE')}
                     </Button>
-                  </Box>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
-      </TableContainer>
+      </div>
 
       {pagination && (
         <Pagination
@@ -206,83 +201,93 @@ const AdminCoupons = () => {
         />
       )}
 
-      <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-        <DialogTitle>
-          {isEdit
-            ? t('ADMIN.COUPONS.EDIT_COUPON')
-            : t('ADMIN.COUPONS.CREATE_NEW')}
-        </DialogTitle>
-        <DialogContent>
-          <TextField
-            id="title"
-            fullWidth
-            label={t('ADMIN.COUPONS.TITLE')}
-            value={currentCoupon.title}
-            onChange={e =>
-              setCurrentCoupon({ ...currentCoupon, title: e.target.value })
-            }
-            sx={{ mb: 2, mt: 2 }}
-          />
-          <TextField
-            id="code"
-            fullWidth
-            label={t('ADMIN.COUPONS.CODE')}
-            value={currentCoupon.code}
-            onChange={e =>
-              setCurrentCoupon({ ...currentCoupon, code: e.target.value })
-            }
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            id="percent"
-            fullWidth
-            label={t('ADMIN.COUPONS.DISCOUNT_PERCENT')}
-            type="number"
-            value={currentCoupon.percent}
-            onChange={e =>
-              setCurrentCoupon({
-                ...currentCoupon,
-                percent: Number(e.target.value),
-              })
-            }
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            id="dueDate"
-            fullWidth
-            label={t('ADMIN.COUPONS.DUE_DATE')}
-            type="datetime-local"
-            value={
-              currentCoupon.dueDate
-                ? dayjs(currentCoupon.dueDate).format('YYYY-MM-DDTHH:mm')
-                : ''
-            }
-            onChange={e => {
-              // datetime-local 輸入的是本地時間字串 (例如: "2024-12-31T23:59")
-              // new Date() 會自動將本地時間轉換為 UTC timestamp
-              // 我們需要儲存 UTC timestamp (秒)
-              const localDate = new Date(e.target.value)
-              // 轉換為 UTC timestamp (秒)
-              const utcTimestamp = Math.floor(localDate.getTime() / 1000)
-              setCurrentCoupon({
-                ...currentCoupon,
-                dueDate: utcTimestamp,
-              })
-            }}
-            slotProps={{
-              inputLabel: { shrink: true },
-            }}
-            sx={{ mb: 2 }}
-          />
+      <Dialog open={open} onOpenChange={open => !open && handleClose()}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              {isEdit
+                ? t('ADMIN.COUPONS.EDIT_COUPON')
+                : t('ADMIN.COUPONS.CREATE_NEW')}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-4 py-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="title">{t('ADMIN.COUPONS.TITLE')}</Label>
+              <Input
+                id="title"
+                value={currentCoupon.title}
+                onChange={e =>
+                  setCurrentCoupon({ ...currentCoupon, title: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="code">{t('ADMIN.COUPONS.CODE')}</Label>
+              <Input
+                id="code"
+                value={currentCoupon.code}
+                onChange={e =>
+                  setCurrentCoupon({ ...currentCoupon, code: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="percent">
+                {t('ADMIN.COUPONS.DISCOUNT_PERCENT')}
+              </Label>
+              <Input
+                id="percent"
+                type="number"
+                value={currentCoupon.percent}
+                onChange={e =>
+                  setCurrentCoupon({
+                    ...currentCoupon,
+                    percent: Number(e.target.value),
+                  })
+                }
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="dueDate">{t('ADMIN.COUPONS.DUE_DATE')}</Label>
+              <Input
+                id="dueDate"
+                type="datetime-local"
+                value={
+                  currentCoupon.dueDate
+                    ? dayjs(currentCoupon.dueDate).format('YYYY-MM-DDTHH:mm')
+                    : ''
+                }
+                onChange={e => {
+                  // datetime-local 輸入的是本地時間字串 (例如: "2024-12-31T23:59")
+                  // new Date() 會自動將本地時間轉換為 UTC timestamp
+                  // 我們需要儲存 UTC timestamp (秒)
+                  const localDate = new Date(e.target.value)
+                  // 轉換為 UTC timestamp (秒)
+                  const utcTimestamp = Math.floor(localDate.getTime() / 1000)
+                  setCurrentCoupon({
+                    ...currentCoupon,
+                    dueDate: utcTimestamp,
+                  })
+                }}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={handleClose}>
+              {t('COMMON.CANCEL')}
+            </Button>
+            <Button onClick={handleSubmit}>
+              {isEdit ? t('ADMIN.COUPONS.UPDATE') : t('ADMIN.COUPONS.CREATE')}
+            </Button>
+          </DialogFooter>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={handleClose}>{t('COMMON.CANCEL')}</Button>
-          <Button variant="contained" onClick={handleSubmit}>
-            {isEdit ? t('ADMIN.COUPONS.UPDATE') : t('ADMIN.COUPONS.CREATE')}
-          </Button>
-        </DialogActions>
       </Dialog>
-    </Container>
+    </div>
   )
 }
 

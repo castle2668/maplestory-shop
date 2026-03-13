@@ -1,29 +1,35 @@
 'use client'
 
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import Container from '@mui/material/Container'
-import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContent from '@mui/material/DialogContent'
-import DialogTitle from '@mui/material/DialogTitle'
-import FormControl from '@mui/material/FormControl'
-import InputLabel from '@mui/material/InputLabel'
-import MenuItem from '@mui/material/MenuItem'
-import Paper from '@mui/material/Paper'
-import Select from '@mui/material/Select'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
-import TextField from '@mui/material/TextField'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import Pagination from '@/components/shared/Pagination'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { useGlobal } from '@/contexts/GlobalContext'
 import {
   apiAdminAddProduct,
@@ -127,87 +133,79 @@ const AdminProducts = () => {
   }
 
   return (
-    <Container sx={{ py: 5 }}>
-      <Box sx={{ textAlign: 'right', mb: 3 }}>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={() => handleOpen(false)}
-        >
+    <div className="container mx-auto py-10">
+      <div className="mb-4 text-right">
+        <Button onClick={() => handleOpen(false)}>
           {t('ADMIN.PRODUCTS.CREATE_NEW')}
         </Button>
-      </Box>
+      </div>
 
-      <TableContainer component={Paper}>
+      <div className="rounded-md border">
         <Table>
-          <TableHead>
+          <TableHeader>
             <TableRow>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.PRODUCTS.CATEGORY')}
-              </TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.PRODUCTS.TITLE')}
-              </TableCell>
-              <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap text-right">
                 {t('ADMIN.PRODUCTS.ORIGINAL_PRICE')}
-              </TableCell>
-              <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap text-right">
                 {t('ADMIN.PRODUCTS.PRICE')}
-              </TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.PRODUCTS.STATUS')}
-              </TableCell>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>
+              </TableHead>
+              <TableHead className="whitespace-nowrap">
                 {t('ADMIN.PRODUCTS.EDIT')}
-              </TableCell>
+              </TableHead>
             </TableRow>
-          </TableHead>
+          </TableHeader>
           <TableBody>
             {products.map(item => (
               <TableRow key={item.id}>
                 <TableCell>{item.category}</TableCell>
                 <TableCell>{item.title}</TableCell>
-                <TableCell align="right">
+                <TableCell className="text-right">
                   {formatCurrency(item.originPrice)}
                 </TableCell>
-                <TableCell align="right">
+                <TableCell className="text-right">
                   {formatCurrency(item.price)}
                 </TableCell>
                 <TableCell>
-                  <Chip
-                    label={
-                      item.isEnabled
-                        ? t('ADMIN.PRODUCTS.ENABLED')
-                        : t('ADMIN.PRODUCTS.DISABLED')
-                    }
-                    color={item.isEnabled ? 'success' : 'default'}
-                    size="small"
-                  />
+                  <Badge variant={item.isEnabled ? 'default' : 'secondary'}>
+                    {item.isEnabled
+                      ? t('ADMIN.PRODUCTS.ENABLED')
+                      : t('ADMIN.PRODUCTS.DISABLED')}
+                  </Badge>
                 </TableCell>
                 <TableCell>
-                  <Box sx={{ display: 'flex', gap: 1 }}>
+                  <div className="flex gap-2">
                     <Button
-                      size="small"
-                      variant="outlined"
+                      size="sm"
+                      variant="outline"
                       onClick={() => handleOpen(true, item)}
                     >
                       {t('ADMIN.PRODUCTS.EDIT')}
                     </Button>
                     <Button
-                      size="small"
-                      variant="outlined"
-                      color="error"
+                      size="sm"
+                      variant="outline"
+                      className="text-destructive hover:text-destructive"
                       onClick={() => handleDelete(item.id)}
                     >
                       {t('ADMIN.PRODUCTS.DELETE')}
                     </Button>
-                  </Box>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
-      </TableContainer>
+      </div>
 
       {pagination && (
         <Pagination
@@ -216,137 +214,184 @@ const AdminProducts = () => {
         />
       )}
 
-      <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
-        <DialogTitle>
-          {isEdit
-            ? t('ADMIN.PRODUCTS.EDIT_PRODUCT')
-            : t('ADMIN.PRODUCTS.CREATE_NEW')}
-        </DialogTitle>
-        <DialogContent>
-          <TextField
-            fullWidth
-            label={t('ADMIN.PRODUCTS.PRODUCT_NAME')}
-            value={currentProduct.title}
-            onChange={e =>
-              setCurrentProduct({ ...currentProduct, title: e.target.value })
-            }
-            sx={{ mb: 2, mt: 2 }}
-          />
-          <FormControl fullWidth sx={{ mb: 2 }}>
-            <InputLabel>{t('ADMIN.PRODUCTS.CATEGORY')}</InputLabel>
-            <Select
-              value={currentProduct.category}
-              onChange={e =>
-                setCurrentProduct({
-                  ...currentProduct,
-                  category: e.target.value,
-                })
-              }
-              label={t('ADMIN.PRODUCTS.CATEGORY')}
-            >
-              <MenuItem value="熱銷商品">{t('CATEGORY.HOT')}</MenuItem>
-              <MenuItem value="最新商品">{t('CATEGORY.NEW')}</MenuItem>
-              <MenuItem value="楓葉武器">{t('CATEGORY.MAPLE_WEAPON')}</MenuItem>
-              <MenuItem value="楓葉防具">{t('CATEGORY.MAPLE_ARMOR')}</MenuItem>
-              <MenuItem value="不速之客">
-                {t('CATEGORY.UNWELCOME_GUEST')}
-              </MenuItem>
-            </Select>
-          </FormControl>
-          <TextField
-            fullWidth
-            label={t('ADMIN.PRODUCTS.ORIGINAL_PRICE')}
-            type="number"
-            value={currentProduct.originPrice}
-            onChange={e =>
-              setCurrentProduct({
-                ...currentProduct,
-                originPrice: Number(e.target.value),
-              })
-            }
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            fullWidth
-            label={t('ADMIN.PRODUCTS.PRICE')}
-            type="number"
-            value={currentProduct.price}
-            onChange={e =>
-              setCurrentProduct({
-                ...currentProduct,
-                price: Number(e.target.value),
-              })
-            }
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            fullWidth
-            label={t('ADMIN.PRODUCTS.UNIT')}
-            value={currentProduct.unit}
-            onChange={e =>
-              setCurrentProduct({ ...currentProduct, unit: e.target.value })
-            }
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            fullWidth
-            label={t('ADMIN.PRODUCTS.IMAGE_URL')}
-            value={currentProduct.imageUrl}
-            onChange={e =>
-              setCurrentProduct({ ...currentProduct, imageUrl: e.target.value })
-            }
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            fullWidth
-            label={t('ADMIN.PRODUCTS.DESCRIPTION')}
-            multiline
-            rows={3}
-            value={currentProduct.content}
-            onChange={e =>
-              setCurrentProduct({ ...currentProduct, content: e.target.value })
-            }
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            fullWidth
-            label={t('ADMIN.PRODUCTS.SPECS')}
-            multiline
-            rows={3}
-            value={currentProduct.description}
-            onChange={e =>
-              setCurrentProduct({
-                ...currentProduct,
-                description: e.target.value,
-              })
-            }
-            sx={{ mb: 2 }}
-          />
-          <FormControl fullWidth>
-            <InputLabel>{t('ADMIN.PRODUCTS.STATUS')}</InputLabel>
-            <Select
-              value={currentProduct.isEnabled ? 1 : 0}
-              onChange={e =>
-                setCurrentProduct({
-                  ...currentProduct,
-                  isEnabled: e.target.value === 1,
-                })
-              }
-              label={t('ADMIN.PRODUCTS.STATUS')}
-            >
-              <MenuItem value={1}>{t('ADMIN.PRODUCTS.ENABLED')}</MenuItem>
-              <MenuItem value={0}>{t('ADMIN.PRODUCTS.DISABLED')}</MenuItem>
-            </Select>
-          </FormControl>
+      <Dialog open={open} onOpenChange={open => !open && handleClose()}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {isEdit
+                ? t('ADMIN.PRODUCTS.EDIT_PRODUCT')
+                : t('ADMIN.PRODUCTS.CREATE_NEW')}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-4 py-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="title">{t('ADMIN.PRODUCTS.PRODUCT_NAME')}</Label>
+              <Input
+                id="title"
+                value={currentProduct.title}
+                onChange={e =>
+                  setCurrentProduct({
+                    ...currentProduct,
+                    title: e.target.value,
+                  })
+                }
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label>{t('ADMIN.PRODUCTS.CATEGORY')}</Label>
+              <Select
+                value={currentProduct.category}
+                onValueChange={value =>
+                  setCurrentProduct({ ...currentProduct, category: value })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={t('ADMIN.PRODUCTS.CATEGORY')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="熱銷商品">{t('CATEGORY.HOT')}</SelectItem>
+                  <SelectItem value="最新商品">{t('CATEGORY.NEW')}</SelectItem>
+                  <SelectItem value="楓葉武器">
+                    {t('CATEGORY.MAPLE_WEAPON')}
+                  </SelectItem>
+                  <SelectItem value="楓葉防具">
+                    {t('CATEGORY.MAPLE_ARMOR')}
+                  </SelectItem>
+                  <SelectItem value="不速之客">
+                    {t('CATEGORY.UNWELCOME_GUEST')}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="originPrice">
+                {t('ADMIN.PRODUCTS.ORIGINAL_PRICE')}
+              </Label>
+              <Input
+                id="originPrice"
+                type="number"
+                value={currentProduct.originPrice}
+                onChange={e =>
+                  setCurrentProduct({
+                    ...currentProduct,
+                    originPrice: Number(e.target.value),
+                  })
+                }
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="price">{t('ADMIN.PRODUCTS.PRICE')}</Label>
+              <Input
+                id="price"
+                type="number"
+                value={currentProduct.price}
+                onChange={e =>
+                  setCurrentProduct({
+                    ...currentProduct,
+                    price: Number(e.target.value),
+                  })
+                }
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="unit">{t('ADMIN.PRODUCTS.UNIT')}</Label>
+              <Input
+                id="unit"
+                value={currentProduct.unit}
+                onChange={e =>
+                  setCurrentProduct({ ...currentProduct, unit: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="imageUrl">{t('ADMIN.PRODUCTS.IMAGE_URL')}</Label>
+              <Input
+                id="imageUrl"
+                value={currentProduct.imageUrl}
+                onChange={e =>
+                  setCurrentProduct({
+                    ...currentProduct,
+                    imageUrl: e.target.value,
+                  })
+                }
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="content">{t('ADMIN.PRODUCTS.DESCRIPTION')}</Label>
+              <textarea
+                id="content"
+                rows={3}
+                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                value={currentProduct.content}
+                onChange={e =>
+                  setCurrentProduct({
+                    ...currentProduct,
+                    content: e.target.value,
+                  })
+                }
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="description">{t('ADMIN.PRODUCTS.SPECS')}</Label>
+              <textarea
+                id="description"
+                rows={3}
+                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                value={currentProduct.description}
+                onChange={e =>
+                  setCurrentProduct({
+                    ...currentProduct,
+                    description: e.target.value,
+                  })
+                }
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label>{t('ADMIN.PRODUCTS.STATUS')}</Label>
+              <Select
+                value={currentProduct.isEnabled ? '1' : '0'}
+                onValueChange={value =>
+                  setCurrentProduct({
+                    ...currentProduct,
+                    isEnabled: value === '1',
+                  })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">
+                    {t('ADMIN.PRODUCTS.ENABLED')}
+                  </SelectItem>
+                  <SelectItem value="0">
+                    {t('ADMIN.PRODUCTS.DISABLED')}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={handleClose}>
+              {t('COMMON.CANCEL')}
+            </Button>
+            <Button onClick={handleSubmit}>
+              {isEdit ? t('ADMIN.PRODUCTS.UPDATE') : t('ADMIN.PRODUCTS.CREATE')}
+            </Button>
+          </DialogFooter>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={handleClose}>{t('COMMON.CANCEL')}</Button>
-          <Button variant="contained" onClick={handleSubmit}>
-            {isEdit ? t('ADMIN.PRODUCTS.UPDATE') : t('ADMIN.PRODUCTS.CREATE')}
-          </Button>
-        </DialogActions>
       </Dialog>
-    </Container>
+    </div>
   )
 }
 

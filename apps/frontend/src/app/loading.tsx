@@ -1,16 +1,8 @@
-import Box from '@mui/material/Box'
 import Image from 'next/image'
 
 const Loading = () => {
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '100vh',
-      }}
-    >
+    <div className="flex justify-center items-center min-h-screen">
       <Image
         src="/images/GIFs/KingSlime.gif"
         alt="Loading"
@@ -20,7 +12,7 @@ const Loading = () => {
         unoptimized
         loading="eager"
       />
-    </Box>
+    </div>
   )
 }
 

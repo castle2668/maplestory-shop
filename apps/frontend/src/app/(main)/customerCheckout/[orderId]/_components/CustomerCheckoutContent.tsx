@@ -1,21 +1,19 @@
 'use client'
 
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Container from '@mui/material/Container'
-import Paper from '@mui/material/Paper'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
-import Typography from '@mui/material/Typography'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Button } from '@/components/ui/button'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiGetOrder, apiPayOrder } from '@/lib/apiClient'
 import { formatCurrency } from '@/utils/currency'
@@ -95,78 +93,51 @@ const CustomerCheckoutContent = () => {
   }
 
   return (
-    <Container sx={{ py: 5 }}>
+    <div className="container mx-auto px-4 py-10">
       {!order.isPaid ? (
-        <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Typography
-            variant="h3"
-            sx={{
-              fontWeight: 600,
-              mb: 4,
-              pb: 2,
-              display: 'inline-block',
-              borderBottom: '3px solid #c1170c',
-            }}
-          >
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-semibold mb-8 pb-2 inline-block border-b-[3px] border-[#c1170c]">
             {t('CHECKOUT.CONFIRM_ORDER')}
-          </Typography>
-        </Box>
+          </h1>
+        </div>
       ) : (
-        <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Typography
-            variant="h3"
-            sx={{
-              fontWeight: 600,
-              mb: 4,
-              pb: 2,
-              display: 'inline-block',
-              borderBottom: '3px solid #c1170c',
-            }}
-          >
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-semibold mb-8 pb-2 inline-block border-b-[3px] border-[#c1170c]">
             {t('CHECKOUT.PAYMENT_COMPLETE')}
-          </Typography>
-          <Typography variant="h6" sx={{ mb: 4 }}>
-            {t('CHECKOUT.THANK_YOU')}
-          </Typography>
-        </Box>
+          </h1>
+          <p className="text-lg mb-8">{t('CHECKOUT.THANK_YOU')}</p>
+        </div>
       )}
 
       {order.isPaid && (
-        <Box
-          sx={{
-            backgroundImage: 'url(/images/Banner/thanks.jpg)',
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
-            backgroundPosition: 'center center',
-            height: { xs: 300, md: 500 },
-            mb: 4,
-          }}
+        <div
+          className="bg-cover bg-no-repeat bg-center h-[300px] md:h-[500px] mb-8"
+          style={{ backgroundImage: 'url(/images/Banner/thanks.jpg)' }}
         />
       )}
 
-      <Box
-        component="form"
+      <form
         onSubmit={e => {
           e.preventDefault()
           handlePayOrder()
         }}
       >
         {!order.isPaid && (
-          <TableContainer component={Paper} sx={{ mb: 4 }}>
+          <div className="mb-8 rounded-md border shadow-sm overflow-hidden">
             <Table>
-              <TableHead>
+              <TableHeader>
                 <TableRow>
-                  <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                  <TableHead className="whitespace-nowrap">
                     {t('CART.PRODUCT_NAME')}
-                  </TableCell>
-                  <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                  </TableHead>
+                  <TableHead className="whitespace-nowrap">
                     {t('CART.QUANTITY')}
-                  </TableCell>
-                  <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                  </TableHead>
+                  <TableHead className="text-right whitespace-nowrap">
                     {t('CHECKOUT.UNIT_PRICE')}
-                  </TableCell>
+                  </TableHead>
                 </TableRow>
-              </TableHead>
+              </TableHeader>
               <TableBody>
                 {Array.isArray(order.products) &&
                   order.products.length > 0 &&
@@ -174,132 +145,98 @@ const CustomerCheckoutContent = () => {
                     <TableRow key={item.id}>
                       <TableCell>{item.product?.title}</TableCell>
                       <TableCell>{item.quantity}</TableCell>
-                      <TableCell align="right">
+                      <TableCell className="text-right">
                         {formatCurrency(item.finalTotal)}
                       </TableCell>
                     </TableRow>
                   ))}
                 <TableRow>
-                  <TableCell colSpan={2} align="right">
-                    <Typography fontWeight="bold">
-                      {t('CHECKOUT.TOTAL')}
-                    </Typography>
+                  <TableCell colSpan={2} className="text-right">
+                    <span className="font-bold">{t('CHECKOUT.TOTAL')}</span>
                   </TableCell>
-                  <TableCell align="right">
+                  <TableCell className="text-right">
                     {formatCurrency(order.total)}
                   </TableCell>
                 </TableRow>
               </TableBody>
             </Table>
-          </TableContainer>
+          </div>
         )}
 
         {!order.isPaid && (
-          <Box sx={{ textAlign: 'center', mb: 4 }}>
-            <Typography
-              variant="h3"
-              sx={{
-                fontWeight: 600,
-                mb: 4,
-                pb: 2,
-                display: 'inline-block',
-                borderBottom: '3px solid #c1170c',
-              }}
-            >
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-semibold mb-8 pb-2 inline-block border-b-[3px] border-[#c1170c]">
               {t('CHECKOUT.ORDER_INFO')}
-            </Typography>
-          </Box>
+            </h1>
+          </div>
         )}
 
-        <TableContainer component={Paper} sx={{ mb: 4 }}>
+        <div className="mb-8 rounded-md border shadow-sm overflow-hidden">
           <Table>
             <TableBody>
               <TableRow>
-                <TableCell component="th" sx={{ fontWeight: 'bold' }}>
+                <TableCell className="font-bold">
                   {t('CHECKOUT.EMAIL')}
                 </TableCell>
                 <TableCell>{order.user?.email}</TableCell>
               </TableRow>
               <TableRow>
-                <TableCell component="th" sx={{ fontWeight: 'bold' }}>
+                <TableCell className="font-bold">
                   {t('CHECKOUT.NAME')}
                 </TableCell>
                 <TableCell>{order.user?.name}</TableCell>
               </TableRow>
               <TableRow>
-                <TableCell component="th" sx={{ fontWeight: 'bold' }}>
+                <TableCell className="font-bold">
                   {t('CHECKOUT.RECIPIENT_PHONE')}
                 </TableCell>
                 <TableCell>{order.user?.tel}</TableCell>
               </TableRow>
               <TableRow>
-                <TableCell component="th" sx={{ fontWeight: 'bold' }}>
+                <TableCell className="font-bold">
                   {t('CHECKOUT.RECIPIENT_ADDRESS')}
                 </TableCell>
                 <TableCell>{order.user?.address}</TableCell>
               </TableRow>
               <TableRow>
-                <TableCell component="th" sx={{ fontWeight: 'bold' }}>
+                <TableCell className="font-bold">
                   {t('CHECKOUT.PAYMENT_STATUS')}
                 </TableCell>
                 <TableCell>
                   {!order.isPaid ? (
-                    <Typography>{t('CHECKOUT.NOT_PAID')}</Typography>
+                    <span>{t('CHECKOUT.NOT_PAID')}</span>
                   ) : (
-                    <Typography color="success.main">
-                      {t('CHECKOUT.PAID')}
-                    </Typography>
+                    <span className="text-green-600">{t('CHECKOUT.PAID')}</span>
                   )}
                 </TableCell>
               </TableRow>
             </TableBody>
           </Table>
-        </TableContainer>
+        </div>
 
-        <Box sx={{ textAlign: 'right' }}>
+        <div className="flex justify-end gap-2">
           {!order.isPaid ? (
             <>
-              <Button
-                component={Link}
-                href="/"
-                variant="outlined"
-                color="primary"
-              >
-                {t('CHECKOUT.CANCEL_PURCHASE')}
+              <Button asChild variant="outline">
+                <Link href="/">{t('CHECKOUT.CANCEL_PURCHASE')}</Link>
               </Button>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={handlePayOrder}
-                sx={{ ml: 2 }}
-              >
+              <Button onClick={handlePayOrder}>
                 {t('CHECKOUT.CONFIRM_PAYMENT')}
               </Button>
             </>
           ) : (
             <>
-              <Button
-                component={Link}
-                href="/"
-                variant="outlined"
-                color="primary"
-              >
-                {t('CHECKOUT.BACK_HOME')}
+              <Button asChild variant="outline">
+                <Link href="/">{t('CHECKOUT.BACK_HOME')}</Link>
               </Button>
-              <Button
-                component={Link}
-                href="/category"
-                variant="contained"
-                color="primary"
-                sx={{ ml: 2 }}
-              >
-                {t('CHECKOUT.CONTINUE_SHOPPING')}
+              <Button asChild>
+                <Link href="/category">{t('CHECKOUT.CONTINUE_SHOPPING')}</Link>
               </Button>
             </>
           )}
-        </Box>
-      </Box>
-    </Container>
+        </div>
+      </form>
+    </div>
   )
 }
 

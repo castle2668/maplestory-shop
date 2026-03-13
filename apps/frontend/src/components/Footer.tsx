@@ -1,23 +1,15 @@
 'use client'
 
-import Box from '@mui/material/Box'
-import Container from '@mui/material/Container'
 import Image from 'next/image'
 
 import Tiles from './Tiles'
 
 const Footer = () => {
   return (
-    <Box component="footer" sx={{ bgcolor: 'white', pt: 15 }}>
-      <Container maxWidth="lg" sx={{ pt: 5, position: 'relative' }}>
-        <Box
-          sx={{
-            position: 'absolute',
-            bottom: '-8px',
-            right: 0,
-            display: { xs: 'none', md: 'block' },
-          }}
-        >
+    <footer className="bg-white pt-60">
+      <div className="max-w-7xl mx-auto px-4 pt-5 relative">
+        {/* Desktop: people image */}
+        <div className="absolute bottom-[-8px] right-0 hidden md:block">
           <Image
             src="/images/people.png"
             alt="people"
@@ -25,15 +17,9 @@ const Footer = () => {
             height={130}
             style={{ objectFit: 'cover' }}
           />
-        </Box>
-        <Box
-          sx={{
-            position: 'absolute',
-            bottom: '-8px',
-            right: 0,
-            display: { xs: 'block', md: 'none' },
-          }}
-        >
+        </div>
+        {/* Mobile: mushroom gif */}
+        <div className="absolute bottom-[-8px] right-0 block md:hidden">
           <Image
             src="/images/GIFs/mushroom.gif"
             alt="mushroom"
@@ -42,15 +28,8 @@ const Footer = () => {
             style={{ objectFit: 'contain' }}
             unoptimized
           />
-        </Box>
-        <Box
-          sx={{
-            position: 'absolute',
-            bottom: '-8px',
-            left: '150px',
-            display: { xs: 'block', md: 'none' },
-          }}
-        >
+        </div>
+        <div className="absolute bottom-[-8px] left-[150px] block md:hidden">
           <Image
             src="/images/GIFs/mushroom2.gif"
             alt="mushroom2"
@@ -59,14 +38,8 @@ const Footer = () => {
             style={{ objectFit: 'contain' }}
             unoptimized
           />
-        </Box>
-        <Box
-          sx={{
-            position: 'absolute',
-            bottom: '-8px',
-            left: '80px',
-          }}
-        >
+        </div>
+        <div className="absolute bottom-[-8px] left-[80px]">
           <Image
             src="/images/roger.png"
             alt="roger"
@@ -74,14 +47,8 @@ const Footer = () => {
             height={70}
             style={{ objectFit: 'contain' }}
           />
-        </Box>
-        <Box
-          sx={{
-            position: 'absolute',
-            bottom: '-8px',
-            left: 0,
-          }}
-        >
+        </div>
+        <div className="absolute bottom-[-8px] left-0">
           <Image
             src="/images/mary.png"
             alt="mary"
@@ -89,10 +56,10 @@ const Footer = () => {
             height={70}
             style={{ objectFit: 'contain' }}
           />
-        </Box>
-      </Container>
+        </div>
+      </div>
       <Tiles />
-    </Box>
+    </footer>
   )
 }
 

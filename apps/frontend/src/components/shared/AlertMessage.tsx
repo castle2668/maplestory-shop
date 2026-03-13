@@ -1,54 +1,39 @@
 'use client'
 
-import CloseIcon from '@mui/icons-material/Close'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import IconButton from '@mui/material/IconButton'
+import { X } from 'lucide-react'
 
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useGlobal } from '@/contexts/GlobalContext'
+
+const severityVariant = (status: string) => {
+  if (status === 'danger') return 'destructive'
+  return 'default'
+}
 
 const AlertMessage = () => {
   const { state, removeMessage } = useGlobal()
 
   return (
-    <Box
-      sx={{
-        position: 'fixed',
-        width: '250px',
-        top: '69px',
-        left: '50%',
-        marginLeft: '-125px',
-        zIndex: 1100,
-      }}
-    >
+    <div className="fixed top-[69px] left-1/2 -translate-x-1/2 z-[1100] w-[250px]">
       {state.messages.map(item => (
         <Alert
           key={item.timestamp}
-          severity={
-            item.status === 'danger'
-              ? 'error'
-              : item.status === 'warning'
-                ? 'warning'
-                : item.status === 'info'
-                  ? 'info'
-                  : 'success'
-          }
-          action={
-            <IconButton
-              aria-label="close"
-              color="inherit"
-              size="small"
-              onClick={() => removeMessage(item.timestamp)}
-            >
-              <CloseIcon fontSize="inherit" />
-            </IconButton>
-          }
-          sx={{ mb: 1 }}
+          variant={severityVariant(item.status)}
+          className="mb-2"
         >
-          {item.message}
+          <AlertDescription className="flex items-center justify-between gap-2">
+            <span>{item.message}</span>
+            <button
+              aria-label="close"
+              onClick={() => removeMessage(item.timestamp)}
+              className="shrink-0 opacity-70 hover:opacity-100"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </AlertDescription>
         </Alert>
       ))}
-    </Box>
+    </div>
   )
 }
 
