@@ -24,5 +24,3 @@ apps/backend/dist
 .turbo
 *.tsbuildinfo
 
-# Claude Code
-.claude/
