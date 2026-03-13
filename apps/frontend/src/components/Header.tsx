@@ -113,7 +113,7 @@ const Header = () => {
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="min-w-[220px]">
                   <DropdownMenuItem disabled className="opacity-100">
                     {user?.email}
                   </DropdownMenuItem>
