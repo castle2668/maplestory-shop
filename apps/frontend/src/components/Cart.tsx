@@ -175,7 +175,7 @@ const Cart = () => {
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t('CART.DIALOG_TITLE')}</DialogTitle>
           </DialogHeader>

@@ -8,7 +8,7 @@ MapleStory Shop 是一個全棧電子商務應用，採用 Monorepo 架構，從
 
 **技術棧:**
 
-- Frontend: Next.js 16 (App Router) + React 19 + TypeScript + Material-UI + NextAuth
+- Frontend: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS + Shadcn UI + NextAuth
 - Backend: NestJS 11 + Prisma ORM + PostgreSQL
 - Monorepo: pnpm + TurboRepo（`apps/` + `packages/` 結構）
 
@@ -237,7 +237,7 @@ pnpm test:cov            # 測試覆蓋率
 
 ### 前端開發注意事項
 
-- **MUI 主題:** 使用 `theme/` 目錄定義全域主題，透過 `sx` prop 應用樣式
+- **Shadcn UI / Tailwind:** 使用 `globals.css` 的 CSS variables 定義主題色（`--primary` 為楓紅 `#c1170c`），元件樣式透過 `className` + Tailwind utility class 管理，無 `sx` prop
 - **i18n:** 雖然已設置 i18next，但目前主要使用繁體中文
 - **環境變數:** Next.js 環境變數需加 `NEXT_PUBLIC_` 前綴才能在客戶端使用
 - **NextAuth Session:** 存取 session 使用 `useSession()` hook，`session.accessToken` 為後端 JWT
