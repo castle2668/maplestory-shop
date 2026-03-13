@@ -216,7 +216,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
     }
     try {
       updateLoading(true)
-      const response = await apiUpdateCartQty(pid, newQty)
+      const response = await apiUpdateCartQty(cid, newQty)
       if (response.data.success) {
         updateMessage(t('MESSAGES.UPDATE_QTY_SUCCESS'), 'success')
         await getCart()
@@ -240,7 +240,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
     }
     try {
       updateLoading(true)
-      const response = await apiUpdateCartQty(pid, newQty)
+      const response = await apiUpdateCartQty(cid, newQty)
       if (response.data.success) {
         updateMessage(t('MESSAGES.UPDATE_QTY_SUCCESS'), 'success')
         await getCart()
