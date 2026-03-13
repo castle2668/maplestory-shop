@@ -10,7 +10,7 @@ MapleStory Shop 是一個全棧電子商務應用，採用 Monorepo 架構，從
 
 - Frontend: Next.js 16 (App Router) + React 19 + TypeScript + Material-UI + NextAuth
 - Backend: NestJS 11 + Prisma ORM + PostgreSQL
-- Monorepo: pnpm + TurboRepo
+- Monorepo: pnpm + TurboRepo（`apps/` + `packages/` 結構）
 
 ## Commands
 
@@ -24,10 +24,10 @@ pnpm install
 pnpm dev
 
 # 僅前端開發
-cd frontend && pnpm dev
+cd apps/frontend && pnpm dev
 
 # 僅後端開發
-cd backend && pnpm dev
+cd apps/backend && pnpm dev
 ```
 
 ### Building & Linting
@@ -40,16 +40,16 @@ pnpm build
 pnpm lint
 
 # 前端 TypeScript 類型檢查
-cd frontend && pnpm typecheck
+cd apps/frontend && pnpm typecheck
 
 # 格式化程式碼
-cd frontend && pnpm format  # 或 pnpm format:check
+cd apps/frontend && pnpm format  # 或 pnpm format:check
 ```
 
 ### Backend Specific
 
 ```bash
-cd backend
+cd apps/backend
 
 # 生成 Prisma Client
 pnpm prisma generate
@@ -71,33 +71,49 @@ pnpm test:cov            # 測試覆蓋率
 
 ## Architecture
 
+### Monorepo Structure
+
+```
+/
+├── apps/
+│   ├── frontend/    # Next.js 16 App Router
+│   └── backend/     # NestJS 11
+├── packages/
+│   └── shared-types/  # @maplestory-shop/shared-types（共用 TypeScript interface）
+└── ...configs
+```
+
+**shared-types 包含:** `IUser`, `IProduct`, `ICoupon`, `ICouponSummary`, `ICartItem`, `ICart`, `IOrderItem`, `IOrder`, `IPagination`
+
+> **命名慣例：** 所有 API 欄位統一使用 camelCase（`originPrice`, `isEnabled`, `finalTotal` 等），前後端無轉換層。
+
 ### Frontend Structure
 
 **核心目錄:**
 
-- `frontend/src/app/` - Next.js App Router 路由定義
+- `apps/frontend/src/app/` - Next.js App Router 路由定義
   - `(main)/` - 公開路由組（首頁、商品、購物車、結帳）
   - `admin/` - 管理員路由組（商品、訂單、優惠券管理）
-  - `api/` - Next.js API Routes（代理到後端 NestJS）
-- `frontend/src/contexts/` - React Context 狀態管理
+  - `api/` - Next.js API Routes（代理到後端 NestJS，無 snake_case 轉換）
+- `apps/frontend/src/contexts/` - React Context 狀態管理
   - `AuthContext.tsx` - 認證狀態（NextAuth）
   - `GlobalContext.tsx` - 購物車與全域訊息
   - `ProductsContext.tsx` - 商品列表
-- `frontend/src/lib/` - 工具函數與 API 客戶端
+- `apps/frontend/src/lib/` - 工具函數與 API 客戶端
   - `auth.ts` - NextAuth 配置（Google OAuth）
   - `apiClient.ts` - Axios API 呼叫集合
   - `backendClient.ts` - 後端 Fetch 工具
-- `frontend/src/components/` - React 組件
+- `apps/frontend/src/components/` - React 組件
   - `shared/` - 共用組件（LoadingOverlay, AlertMessage, Pagination）
   - `admin/` - 後台管理組件
 
-**路徑別名:** `@/*` → `frontend/src/*`
+**路徑別名:** `@/*` → `apps/frontend/src/*`
 
 ### Backend Structure
 
 **核心目錄:**
 
-- `backend/src/` - NestJS 原始碼
+- `apps/backend/src/` - NestJS 原始碼
   - `auth/` - 認證模組（JWT + Google OAuth）
     - `strategies/jwt.strategy.ts` - Passport JWT 策略
     - `guards/` - JWT 與 Admin 守衛
@@ -106,7 +122,7 @@ pnpm test:cov            # 測試覆蓋率
   - `orders/` - 訂單模組
   - `coupons/` - 優惠券模組
   - `prisma/` - Prisma 服務封裝
-- `backend/prisma/schema.prisma` - 資料模型定義（User, Product, Cart, Order, Coupon）
+- `apps/backend/prisma/schema.prisma` - 資料模型定義（User, Product, Cart, Order, Coupon）
 
 **模組架構:** 每個功能模組遵循 NestJS 標準結構：
 
@@ -138,9 +154,9 @@ pnpm test:cov            # 測試覆蓋率
 
 **重要檔案:**
 
-- `frontend/src/lib/auth.ts` - NextAuth 配置
-- `backend/src/auth/auth.service.ts` - 認證業務邏輯
-- `backend/src/auth/strategies/jwt.strategy.ts` - JWT 驗證策略
+- `apps/frontend/src/lib/auth.ts` - NextAuth 配置
+- `apps/backend/src/auth/auth.service.ts` - 認證業務邏輯
+- `apps/backend/src/auth/strategies/jwt.strategy.ts` - JWT 驗證策略
 
 ## State Management (Frontend)
 
@@ -203,7 +219,7 @@ pnpm test:cov            # 測試覆蓋率
 
 **前端 API 呼叫:**
 
-- 透過 `frontend/src/lib/apiClient.ts` 統一管理
+- 透過 `apps/frontend/src/lib/apiClient.ts` 統一管理
 - Axios 實例配置 `withCredentials: true`
 - 所有函數命名為 `api[Action][Resource]`，例如：
   - `apiGetAllProducts()`, `apiAddCart()`, `apiCreateOrder()`
