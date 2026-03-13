@@ -131,7 +131,7 @@ const CustomerOrderContent = () => {
     return (
       <div className="container mx-auto px-4 py-10">
         <div className="mb-8 text-center">
-          <h3 className="mb-4 inline-block border-b-[3px] border-[#c1170c] pb-2 text-4xl font-semibold">
+          <h3 className="mb-4 inline-block border-b-[3px] border-primary pb-2 text-4xl font-semibold">
             {t('CART.TITLE')}
           </h3>
         </div>
@@ -162,7 +162,7 @@ const CustomerOrderContent = () => {
   return (
     <div className="container mx-auto px-4 py-10">
       <div className="mb-8 text-center">
-        <h3 className="mb-4 inline-block border-b-[3px] border-[#c1170c] pb-2 text-4xl font-semibold">
+        <h3 className="mb-4 inline-block border-b-[3px] border-primary pb-2 text-4xl font-semibold">
           {t('CART.TITLE')}
         </h3>
       </div>
@@ -325,7 +325,7 @@ const CustomerOrderContent = () => {
       )}
 
       <div className="mb-8 text-center">
-        <h3 className="mb-4 inline-block border-b-[3px] border-[#c1170c] pb-2 text-4xl font-semibold">
+        <h3 className="mb-4 inline-block border-b-[3px] border-primary pb-2 text-4xl font-semibold">
           {t('CHECKOUT.TITLE')}
         </h3>
       </div>

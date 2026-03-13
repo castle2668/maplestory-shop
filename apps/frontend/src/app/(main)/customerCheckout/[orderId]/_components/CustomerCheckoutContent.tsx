@@ -96,13 +96,13 @@ const CustomerCheckoutContent = () => {
     <div className="container mx-auto px-4 py-10">
       {!order.isPaid ? (
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-semibold mb-8 pb-2 inline-block border-b-[3px] border-[#c1170c]">
+          <h1 className="text-4xl font-semibold mb-8 pb-2 inline-block border-b-[3px] border-primary">
             {t('CHECKOUT.CONFIRM_ORDER')}
           </h1>
         </div>
       ) : (
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-semibold mb-8 pb-2 inline-block border-b-[3px] border-[#c1170c]">
+          <h1 className="text-4xl font-semibold mb-8 pb-2 inline-block border-b-[3px] border-primary">
             {t('CHECKOUT.PAYMENT_COMPLETE')}
           </h1>
           <p className="text-lg mb-8">{t('CHECKOUT.THANK_YOU')}</p>
@@ -165,7 +165,7 @@ const CustomerCheckoutContent = () => {
 
         {!order.isPaid && (
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-semibold mb-8 pb-2 inline-block border-b-[3px] border-[#c1170c]">
+            <h1 className="text-4xl font-semibold mb-8 pb-2 inline-block border-b-[3px] border-primary">
               {t('CHECKOUT.ORDER_INFO')}
             </h1>
           </div>

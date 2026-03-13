@@ -97,8 +97,8 @@ const CategoryContent = () => {
                   className={cn(
                     'flex w-full flex-row items-center justify-start rounded border border-[0.5px] p-2 transition-all duration-500 sm:w-[30%] lg:w-full',
                     tempCategory === cat.name
-                      ? 'border-[#c1170c] bg-primary text-primary-foreground shadow-[0_2px_10px_#c1170c]'
-                      : 'border-[#ccc] hover:border-[#c1170c] hover:shadow-[0_1px_5px_#c1170c]',
+                      ? 'border-primary bg-primary text-primary-foreground shadow-[0_2px_10px_var(--color-primary)]'
+                      : 'border-[#ccc] hover:border-primary hover:shadow-[0_1px_5px_var(--color-primary)]',
                   )}
                 >
                   <Image
@@ -116,7 +116,7 @@ const CategoryContent = () => {
 
           {/* Products */}
           <div className="flex-1">
-            <h4 className="mb-6 inline-block border-b-[3px] border-[#c1170c] pb-2 text-3xl font-semibold">
+            <h4 className="mb-6 inline-block border-b-[3px] border-primary pb-2 text-3xl font-semibold">
               {categories.find(c => c.name === tempCategory)?.label ||
                 t('CATEGORY.ALL')}
             </h4>

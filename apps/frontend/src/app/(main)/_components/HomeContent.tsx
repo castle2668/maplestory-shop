@@ -104,18 +104,15 @@ const HomeContent = () => {
       </div>
 
       {/* About Us */}
-      <div className="container mx-auto py-10 text-center">
-        <h3 className="mb-6 inline-block border-b-[3px] border-[#c1170c] pb-2 text-4xl font-semibold">
+      <div className="container mx-auto px-4 py-10 text-center">
+        <h3 className="mb-6 inline-block border-b-[3px] border-primary pb-2 text-4xl font-semibold">
           {t('HOME.ABOUT.TITLE')}
         </h3>
         <h4 className="pb-2 text-3xl">{t('HOME.ABOUT.SHOP_NAME')}</h4>
         <div className="mx-auto mb-6 max-w-[600px]">
           <p>{t('HOME.ABOUT.DESCRIPTION')}</p>
         </div>
-        <Link
-          href="/category"
-          style={{ color: '#c1170c', textDecoration: 'none' }}
-        >
+        <Link href="/category" className="text-primary no-underline">
           {t('HOME.ABOUT.ENTER_SHOP')}
         </Link>
       </div>
@@ -123,7 +120,7 @@ const HomeContent = () => {
       {/* Best Seller */}
       <div className="bg-[#ededed] py-10">
         <div className="container mx-auto pb-10 text-center">
-          <h3 className="mb-8 inline-block border-b-[3px] border-[#c1170c] pb-2 text-4xl font-semibold">
+          <h3 className="mb-8 inline-block border-b-[3px] border-primary pb-2 text-4xl font-semibold">
             {t('HOME.BEST_SELLER.TITLE')}
           </h3>
           {hotProducts.length > 0 && (
@@ -209,7 +206,7 @@ const HomeContent = () => {
       {/* Comment */}
       <div className="bg-[#ededed] py-10">
         <div className="container mx-auto text-center">
-          <h3 className="mb-8 inline-block border-b-[3px] border-[#c1170c] pb-2 text-4xl font-semibold">
+          <h3 className="mb-8 inline-block border-b-[3px] border-primary pb-2 text-4xl font-semibold">
             {t('HOME.TESTIMONIALS.TITLE')}
           </h3>
           <div className="mb-8 flex flex-col gap-6 md:flex-row">
@@ -240,8 +237,8 @@ const HomeContent = () => {
       </div>
 
       {/* Job Swiper */}
-      <div className="container mx-auto py-10 text-center">
-        <h3 className="mb-6 inline-block border-b-[3px] border-[#c1170c] pb-2 text-4xl font-semibold">
+      <div className="container mx-auto px-4 py-10 text-center">
+        <h3 className="mb-6 inline-block border-b-[3px] border-primary pb-2 text-4xl font-semibold">
           {t('HOME.JOBS.TITLE')}
         </h3>
         <h4 className="mb-8 text-3xl">{t('HOME.JOBS.DESCRIPTION')}</h4>

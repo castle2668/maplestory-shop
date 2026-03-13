@@ -43,7 +43,7 @@ export default function AdminOrders() {
 
   return (
     <div className="container mx-auto py-10">
-      <h4 className="mb-8 inline-block border-b-[3px] border-[#c1170c] pb-2 text-2xl font-semibold">
+      <h4 className="mb-8 inline-block border-b-[3px] border-primary pb-2 text-2xl font-semibold">
         {t('ADMIN.ORDERS.TITLE')}
       </h4>
 

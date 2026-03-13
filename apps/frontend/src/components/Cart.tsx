@@ -158,7 +158,7 @@ const Cart = () => {
               style={{ objectFit: 'contain' }}
               loading="eager"
             />
-            <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#c1170c] text-xs font-bold text-white">
+            <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
               {state.cart.items.length}
             </span>
           </span>
