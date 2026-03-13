@@ -20,7 +20,7 @@ package-lock.json
 !.env.local.example
 
 # Build outputs
-backend/dist
+apps/backend/dist
 .turbo
 *.tsbuildinfo
 
