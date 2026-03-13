@@ -2,7 +2,7 @@ import type { IOrder } from '@maplestory-shop/shared-types'
 import { NextRequest, NextResponse } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 
-import { backendFetch } from '@/lib/backendClient'
+import { backendFetch, getErrorStatus } from '@/lib/backendClient'
 
 export async function GET(request: NextRequest) {
   try {
@@ -31,6 +31,6 @@ export async function GET(request: NextRequest) {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '取得訂單列表失敗'
     console.error('Get orders error:', message)
-    return NextResponse.json({ success: false, message }, { status: 500 })
+    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
   }
 }

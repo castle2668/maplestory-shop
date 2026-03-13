@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 
-import { backendFetch } from '@/lib/backendClient'
+import { backendFetch, getErrorStatus } from '@/lib/backendClient'
 
 export async function PUT(
   request: NextRequest,
@@ -44,7 +44,7 @@ export async function PUT(
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '更新優惠券失敗'
     console.error('Update coupon error:', message)
-    return NextResponse.json({ success: false, message }, { status: 500 })
+    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
   }
 }
 
@@ -73,6 +73,6 @@ export async function DELETE(
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '刪除優惠券失敗'
     console.error('Delete coupon error:', message)
-    return NextResponse.json({ success: false, message }, { status: 500 })
+    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
   }
 }

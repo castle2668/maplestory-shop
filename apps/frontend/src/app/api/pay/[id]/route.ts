@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 
-import { backendFetch } from '@/lib/backendClient'
+import { backendFetch, getErrorStatus } from '@/lib/backendClient'
 
 export async function POST(
   request: NextRequest,
@@ -31,6 +31,6 @@ export async function POST(
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '付款失敗'
     console.error('Pay order error:', message)
-    return NextResponse.json({ success: false, message }, { status: 500 })
+    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
   }
 }

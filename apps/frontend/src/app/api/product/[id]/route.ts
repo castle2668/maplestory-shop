@@ -1,7 +1,7 @@
 import type { IProduct } from '@maplestory-shop/shared-types'
 import { NextRequest, NextResponse } from 'next/server'
 
-import { backendFetch } from '@/lib/backendClient'
+import { backendFetch, getErrorStatus } from '@/lib/backendClient'
 
 export async function GET(
   request: NextRequest,
@@ -25,6 +25,6 @@ export async function GET(
       )
     }
 
-    return NextResponse.json({ success: false, message }, { status: 500 })
+    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
   }
 }

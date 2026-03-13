@@ -8,6 +8,23 @@ interface FetchOptions {
   accessToken?: string
 }
 
+export class BackendError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message)
+    this.name = 'BackendError'
+  }
+}
+
+export function getErrorStatus(error: unknown): number {
+  if (error instanceof BackendError && error.status >= 400 && error.status < 500) {
+    return error.status
+  }
+  return 500
+}
+
 // 呼叫後端 API 的工具函數
 export async function backendFetch<T>(
   endpoint: string,
@@ -19,7 +36,6 @@ export async function backendFetch<T>(
     'Content-Type': 'application/json',
   }
 
-  // 設置 Authorization header
   if (accessToken) {
     headers['Authorization'] = `Bearer ${accessToken}`
   }
@@ -32,7 +48,11 @@ export async function backendFetch<T>(
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({}))
-    throw new Error(error.message || `API Error: ${response.status}`)
+    const rawMessage = error.message
+    const message = Array.isArray(rawMessage)
+      ? rawMessage.join('; ')
+      : rawMessage || `API Error: ${response.status}`
+    throw new BackendError(message, response.status)
   }
 
   // 處理空回應
