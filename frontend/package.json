@@ -42,7 +42,7 @@
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "react-i18next": "^16.5.1",
-    "swiper": "^12.0.3"
+    "swiper": "^12.1.2"
   },
   "devDependencies": {
     "@commitlint/config-conventional": "^20.3.0",
