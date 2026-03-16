@@ -11,20 +11,20 @@
     "test": "turbo test"
   },
   "devDependencies": {
-    "@commitlint/config-conventional": "^20.4.1",
-    "@eslint/compat": "^2.0.2",
+    "@commitlint/config-conventional": "^20.5.0",
+    "@eslint/compat": "^2.0.3",
     "@eslint/js": "^10.0.1",
-    "commitlint": "^20.4.1",
-    "eslint": "^10.0.0",
+    "commitlint": "^20.5.0",
+    "eslint": "^10.0.3",
     "eslint-config-next": "^16.1.6",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.5",
     "eslint-plugin-simple-import-sort": "^12.1.1",
-    "globals": "^17.3.0",
+    "globals": "^17.4.0",
     "husky": "^9.1.7",
-    "lint-staged": "^16.2.7",
-    "turbo": "^2.8.3",
-    "typescript-eslint": "^8.55.0"
+    "lint-staged": "^16.4.0",
+    "turbo": "^2.8.17",
+    "typescript-eslint": "^8.57.0"
   },
   "lint-staged": {
     "apps/frontend/**/*.{js,jsx,ts,tsx}": [
@@ -38,7 +38,10 @@
     "overrides": {
       "@isaacs/brace-expansion": ">=5.0.1",
       "lodash": ">=4.17.23",
-      "qs": ">=6.14.2"
+      "qs": ">=6.14.2",
+      "hono": ">=4.12.7",
+      "@hono/node-server": ">=1.19.10",
+      "file-type": ">=21.3.2"
     }
   },
   "packageManager": "pnpm@8.9.0"
