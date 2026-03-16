@@ -11,6 +11,7 @@ import {
   useReducer,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { useAuth } from '@/contexts/AuthContext'
 import {
@@ -23,24 +24,14 @@ import {
 
 interface Cart extends ICart {}
 
-interface Message {
-  message: string
-  status: 'success' | 'danger' | 'warning' | 'info'
-  timestamp: number
-}
-
 interface GlobalState {
   isLoading: boolean
   cart: Cart
-  messages: Message[]
 }
 
 type GlobalAction =
   | { type: 'SET_LOADING'; payload: boolean }
   | { type: 'SET_CART'; payload: Cart }
-  | { type: 'ADD_MESSAGE'; payload: Message }
-  | { type: 'REMOVE_MESSAGE'; payload: number }
-  | { type: 'REMOVE_MESSAGE_WITH_TIMING'; payload: number }
 
 const initialState: GlobalState = {
   isLoading: false,
@@ -50,7 +41,6 @@ const initialState: GlobalState = {
     finalTotal: 0,
     coupon: null,
   },
-  messages: [],
 }
 
 const globalReducer = (
@@ -62,22 +52,6 @@ const globalReducer = (
       return { ...state, isLoading: action.payload }
     case 'SET_CART':
       return { ...state, cart: action.payload }
-    case 'ADD_MESSAGE':
-      return { ...state, messages: [...state.messages, action.payload] }
-    case 'REMOVE_MESSAGE':
-      return {
-        ...state,
-        messages: state.messages.filter(
-          msg => msg.timestamp !== action.payload,
-        ),
-      }
-    case 'REMOVE_MESSAGE_WITH_TIMING':
-      return {
-        ...state,
-        messages: state.messages.filter(
-          msg => msg.timestamp !== action.payload,
-        ),
-      }
     default:
       return state
   }
@@ -101,7 +75,6 @@ interface GlobalContextType {
     _message: string,
     _status: 'success' | 'danger' | 'warning' | 'info',
   ) => void
-  removeMessage: (_timestamp: number) => void
 }
 
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined)
@@ -289,15 +262,20 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
     message: string,
     status: 'success' | 'danger' | 'warning' | 'info',
   ) => {
-    const timestamp = Math.floor(new Date().getTime() / 1000)
-    dispatch({ type: 'ADD_MESSAGE', payload: { message, status, timestamp } })
-    setTimeout(() => {
-      dispatch({ type: 'REMOVE_MESSAGE_WITH_TIMING', payload: timestamp })
-    }, 5000)
-  }
-
-  const removeMessage = (timestamp: number) => {
-    dispatch({ type: 'REMOVE_MESSAGE', payload: timestamp })
+    switch (status) {
+      case 'success':
+        toast.success(message)
+        break
+      case 'danger':
+        toast.error(message)
+        break
+      case 'warning':
+        toast.warning(message)
+        break
+      case 'info':
+        toast.info(message)
+        break
+    }
   }
 
   useEffect(() => {
@@ -320,7 +298,6 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
         updateQtyBySelect,
         addCouponCode,
         updateMessage,
-        removeMessage,
       }}
     >
       {children}

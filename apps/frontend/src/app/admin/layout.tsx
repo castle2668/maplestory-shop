@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
 import AdminNavbar from '@/components/admin/Navbar'
-import AlertMessage from '@/components/shared/AlertMessage'
 import { useAuth } from '@/contexts/AuthContext'
 
 export default function AdminLayout({
@@ -46,7 +45,6 @@ export default function AdminLayout({
   return (
     <>
       <AdminNavbar />
-      <AlertMessage />
       <main>{children}</main>
     </>
   )

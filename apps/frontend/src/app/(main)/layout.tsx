@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation'
 import Cart from '@/components/Cart'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
-import AlertMessage from '@/components/shared/AlertMessage'
 
 export default function MainLayout({
   children,
@@ -23,7 +22,6 @@ export default function MainLayout({
   return (
     <>
       <Header />
-      <AlertMessage />
       <main>{children}</main>
       {showCart && <Cart />}
       {showFooter && <Footer />}
