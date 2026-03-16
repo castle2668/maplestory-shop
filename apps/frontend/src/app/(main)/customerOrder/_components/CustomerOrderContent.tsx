@@ -1,12 +1,22 @@
 'use client'
 
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Minus, Plus, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import { Button } from '@/components/ui/button'
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -24,10 +34,21 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/contexts/AuthContext'
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiCreateOrder } from '@/lib/apiClient'
 import { formatCurrency } from '@/utils/currency'
+
+const orderFormSchema = z.object({
+  email: z.string().min(1, '請輸入信箱').email('請輸入有效的信箱'),
+  name: z.string().min(1, '請輸入收件人姓名'),
+  tel: z.string().min(1, '請輸入聯絡電話').regex(/^\d+$/, '電話號碼格式不正確'),
+  address: z.string().min(1, '請輸入收件地址'),
+  message: z.string(),
+})
+
+type OrderFormValues = z.infer<typeof orderFormSchema>
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
@@ -64,44 +85,32 @@ const CustomerOrderContent = () => {
     updateMessage,
   } = useGlobal()
   const [couponCode, setCouponCode] = useState('')
-  const [form, setForm] = useState({
-    user: {
-      name: '',
+
+  const form = useForm<OrderFormValues>({
+    resolver: zodResolver(orderFormSchema),
+    defaultValues: {
       email: '',
+      name: '',
       tel: '',
       address: '',
+      message: '',
     },
-    message: '',
   })
-  const [errors, setErrors] = useState<Record<string, string>>({})
 
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {}
-    if (!form.user.email) {
-      newErrors.email = t('VALIDATION.INVALID_EMAIL')
-    }
-    if (!form.user.name) {
-      newErrors.name = t('VALIDATION.REQUIRED_NAME')
-    }
-    if (!form.user.tel || !/^\d+$/.test(form.user.tel)) {
-      newErrors.tel = t('VALIDATION.INVALID_PHONE')
-    }
-    if (!form.user.address) {
-      newErrors.address = t('VALIDATION.REQUIRED_ADDRESS')
-    }
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!validateForm()) {
-      updateMessage(t('CHECKOUT.CHECK_FORM'), 'warning')
-      return
-    }
+  const onSubmit = async (values: OrderFormValues) => {
     try {
       updateLoading(true)
-      const response = await apiCreateOrder({ data: form })
+      const response = await apiCreateOrder({
+        data: {
+          user: {
+            name: values.name,
+            email: values.email,
+            tel: values.tel,
+            address: values.address,
+          },
+          message: values.message,
+        },
+      })
       if (response.data.success) {
         router.push(`/customerCheckout/${response.data.orderId}`)
       }
@@ -110,6 +119,10 @@ const CustomerOrderContent = () => {
     } finally {
       updateLoading(false)
     }
+  }
+
+  const onInvalid = () => {
+    updateMessage(t('CHECKOUT.CHECK_FORM'), 'warning')
   }
 
   const handleAddQty = (cid: string, pid: string, qty: number) => {
@@ -330,92 +343,105 @@ const CustomerOrderContent = () => {
         </h3>
       </div>
 
-      <form onSubmit={handleSubmit} className="mx-auto max-w-3xl">
-        <div className="mb-4">
-          <Input
-            type="email"
-            placeholder={t('CHECKOUT.EMAIL')}
-            value={form.user.email}
-            onChange={e =>
-              setForm({
-                ...form,
-                user: { ...form.user, email: e.target.value },
-              })
-            }
-            disabled={isCartEmpty}
-            className={errors.email ? 'border-red-500' : ''}
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit, onInvalid)}
+          className="mx-auto max-w-3xl"
+        >
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem className="mb-4">
+                <FormControl>
+                  <Input
+                    type="email"
+                    placeholder={t('CHECKOUT.EMAIL')}
+                    disabled={isCartEmpty}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-          {errors.email && (
-            <p className="mt-1 text-sm text-red-500">{errors.email}</p>
-          )}
-        </div>
 
-        <div className="mb-4">
-          <Input
-            placeholder={t('CHECKOUT.RECIPIENT_NAME')}
-            value={form.user.name}
-            onChange={e =>
-              setForm({ ...form, user: { ...form.user, name: e.target.value } })
-            }
-            disabled={isCartEmpty}
-            className={errors.name ? 'border-red-500' : ''}
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem className="mb-4">
+                <FormControl>
+                  <Input
+                    placeholder={t('CHECKOUT.RECIPIENT_NAME')}
+                    disabled={isCartEmpty}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-          {errors.name && (
-            <p className="mt-1 text-sm text-red-500">{errors.name}</p>
-          )}
-        </div>
 
-        <div className="mb-4">
-          <Input
-            type="tel"
-            placeholder={t('CHECKOUT.RECIPIENT_PHONE')}
-            value={form.user.tel}
-            onChange={e =>
-              setForm({ ...form, user: { ...form.user, tel: e.target.value } })
-            }
-            disabled={isCartEmpty}
-            className={errors.tel ? 'border-red-500' : ''}
+          <FormField
+            control={form.control}
+            name="tel"
+            render={({ field }) => (
+              <FormItem className="mb-4">
+                <FormControl>
+                  <Input
+                    type="tel"
+                    placeholder={t('CHECKOUT.RECIPIENT_PHONE')}
+                    disabled={isCartEmpty}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-          {errors.tel && (
-            <p className="mt-1 text-sm text-red-500">{errors.tel}</p>
-          )}
-        </div>
 
-        <div className="mb-4">
-          <Input
-            placeholder={t('CHECKOUT.RECIPIENT_ADDRESS')}
-            value={form.user.address}
-            onChange={e =>
-              setForm({
-                ...form,
-                user: { ...form.user, address: e.target.value },
-              })
-            }
-            disabled={isCartEmpty}
-            className={errors.address ? 'border-red-500' : ''}
+          <FormField
+            control={form.control}
+            name="address"
+            render={({ field }) => (
+              <FormItem className="mb-4">
+                <FormControl>
+                  <Input
+                    placeholder={t('CHECKOUT.RECIPIENT_ADDRESS')}
+                    disabled={isCartEmpty}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-          {errors.address && (
-            <p className="mt-1 text-sm text-red-500">{errors.address}</p>
-          )}
-        </div>
 
-        <div className="mb-4">
-          <textarea
-            placeholder={t('CHECKOUT.MESSAGE')}
-            value={form.message}
-            onChange={e => setForm({ ...form, message: e.target.value })}
-            disabled={isCartEmpty}
-            rows={4}
-            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          <FormField
+            control={form.control}
+            name="message"
+            render={({ field }) => (
+              <FormItem className="mb-4">
+                <FormControl>
+                  <Textarea
+                    placeholder={t('CHECKOUT.MESSAGE')}
+                    disabled={isCartEmpty}
+                    rows={4}
+                    {...field}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
           />
-        </div>
 
-        <div className="text-right">
-          <Button type="submit" size="lg" disabled={isCartEmpty}>
-            {t('CHECKOUT.SUBMIT_ORDER')}
-          </Button>
-        </div>
-      </form>
+          <div className="text-right">
+            <Button type="submit" size="lg" disabled={isCartEmpty}>
+              {t('CHECKOUT.SUBMIT_ORDER')}
+            </Button>
+          </div>
+        </form>
+      </Form>
     </div>
   )
 }

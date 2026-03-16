@@ -1,7 +1,10 @@
 'use client'
 
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import Pagination from '@/components/shared/Pagination'
 import { Badge } from '@/components/ui/badge'
@@ -13,8 +16,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -30,6 +40,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { Textarea } from '@/components/ui/textarea'
 import { useGlobal } from '@/contexts/GlobalContext'
 import {
   apiAdminAddProduct,
@@ -39,6 +50,32 @@ import {
 } from '@/lib/apiClient'
 import { formatCurrency } from '@/utils/currency'
 
+const productFormSchema = z.object({
+  title: z.string().min(1, '請輸入商品名稱'),
+  category: z.string().min(1, '請選擇分類'),
+  originPrice: z.number().min(0, '原價不能為負數'),
+  price: z.number().min(0, '售價不能為負數'),
+  unit: z.string().min(1, '請輸入單位'),
+  imageUrl: z.string(),
+  content: z.string(),
+  description: z.string(),
+  isEnabled: z.boolean(),
+})
+
+type ProductFormValues = z.infer<typeof productFormSchema>
+
+const defaultProductValues: ProductFormValues = {
+  title: '',
+  category: '',
+  originPrice: 0,
+  price: 0,
+  unit: '',
+  imageUrl: '',
+  content: '',
+  description: '',
+  isEnabled: true,
+}
+
 const AdminProducts = () => {
   const { t } = useTranslation()
   const { updateLoading, updateMessage } = useGlobal()
@@ -46,20 +83,16 @@ const AdminProducts = () => {
   const [pagination, setPagination] = useState<any>(null)
   const [open, setOpen] = useState(false)
   const [isEdit, setIsEdit] = useState(false)
-  const [currentProduct, setCurrentProduct] = useState<any>({
-    title: '',
-    category: '',
-    originPrice: 0,
-    price: 0,
-    unit: '',
-    description: '',
-    content: '',
-    imageUrl: '',
-    isEnabled: true,
+  const [editId, setEditId] = useState<string | null>(null)
+
+  const form = useForm<ProductFormValues>({
+    resolver: zodResolver(productFormSchema),
+    defaultValues: defaultProductValues,
   })
 
   useEffect(() => {
     getProducts(1)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const getProducts = async (page = 1) => {
@@ -68,7 +101,7 @@ const AdminProducts = () => {
       const response = await apiAdminGetProducts(page)
       setProducts(response.data.products)
       setPagination(response.data.pagination)
-    } catch (error) {
+    } catch {
       updateMessage(t('ADMIN.PRODUCTS.FETCH_ERROR'), 'danger')
     } finally {
       updateLoading(false)
@@ -78,40 +111,43 @@ const AdminProducts = () => {
   const handleOpen = (edit: boolean, product?: any) => {
     setIsEdit(edit)
     if (edit && product) {
-      setCurrentProduct(product)
-    } else {
-      setCurrentProduct({
-        title: '',
-        category: '',
-        originPrice: 0,
-        price: 0,
-        unit: '',
-        description: '',
-        content: '',
-        imageUrl: '',
-        isEnabled: true,
+      setEditId(product.id)
+      form.reset({
+        title: product.title ?? '',
+        category: product.category ?? '',
+        originPrice: product.originPrice ?? 0,
+        price: product.price ?? 0,
+        unit: product.unit ?? '',
+        imageUrl: product.imageUrl ?? '',
+        content: product.content ?? '',
+        description: product.description ?? '',
+        isEnabled: product.isEnabled ?? true,
       })
+    } else {
+      setEditId(null)
+      form.reset(defaultProductValues)
     }
     setOpen(true)
   }
 
   const handleClose = () => {
     setOpen(false)
+    form.reset(defaultProductValues)
   }
 
-  const handleSubmit = async () => {
+  const onSubmit = async (values: ProductFormValues) => {
     try {
       updateLoading(true)
-      if (isEdit) {
-        await apiAdminUpdateProduct(currentProduct.id, { data: currentProduct })
+      if (isEdit && editId) {
+        await apiAdminUpdateProduct(editId, { data: values })
         updateMessage(t('ADMIN.PRODUCTS.UPDATE_SUCCESS'), 'success')
       } else {
-        await apiAdminAddProduct({ data: currentProduct })
+        await apiAdminAddProduct({ data: values })
         updateMessage(t('ADMIN.PRODUCTS.CREATE_SUCCESS'), 'success')
       }
       handleClose()
       getProducts(pagination?.page || 1)
-    } catch (error) {
+    } catch {
       updateMessage(t('ADMIN.PRODUCTS.OPERATION_ERROR'), 'danger')
     } finally {
       updateLoading(false)
@@ -125,7 +161,7 @@ const AdminProducts = () => {
       await apiAdminDeleteProduct(id)
       updateMessage(t('ADMIN.PRODUCTS.DELETE_SUCCESS'), 'success')
       getProducts(pagination?.page || 1)
-    } catch (error) {
+    } catch {
       updateMessage(t('ADMIN.PRODUCTS.DELETE_ERROR'), 'danger')
     } finally {
       updateLoading(false)
@@ -215,8 +251,8 @@ const AdminProducts = () => {
       )}
 
       <Dialog open={open} onOpenChange={open => !open && handleClose()}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
+        <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+          <DialogHeader className="shrink-0">
             <DialogTitle>
               {isEdit
                 ? t('ADMIN.PRODUCTS.EDIT_PRODUCT')
@@ -224,171 +260,206 @@ const AdminProducts = () => {
             </DialogTitle>
           </DialogHeader>
 
-          <div className="flex flex-col gap-4 py-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="title">{t('ADMIN.PRODUCTS.PRODUCT_NAME')}</Label>
-              <Input
-                id="title"
-                value={currentProduct.title}
-                onChange={e =>
-                  setCurrentProduct({
-                    ...currentProduct,
-                    title: e.target.value,
-                  })
-                }
-              />
-            </div>
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="flex min-h-0 flex-col"
+            >
+              <div className="flex flex-col gap-4 overflow-y-auto py-2">
+                <FormField
+                  control={form.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('ADMIN.PRODUCTS.PRODUCT_NAME')}</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <div className="flex flex-col gap-1.5">
-              <Label>{t('ADMIN.PRODUCTS.CATEGORY')}</Label>
-              <Select
-                value={currentProduct.category}
-                onValueChange={value =>
-                  setCurrentProduct({ ...currentProduct, category: value })
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t('ADMIN.PRODUCTS.CATEGORY')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="熱銷商品">{t('CATEGORY.HOT')}</SelectItem>
-                  <SelectItem value="最新商品">{t('CATEGORY.NEW')}</SelectItem>
-                  <SelectItem value="楓葉武器">
-                    {t('CATEGORY.MAPLE_WEAPON')}
-                  </SelectItem>
-                  <SelectItem value="楓葉防具">
-                    {t('CATEGORY.MAPLE_ARMOR')}
-                  </SelectItem>
-                  <SelectItem value="不速之客">
-                    {t('CATEGORY.UNWELCOME_GUEST')}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+                <FormField
+                  control={form.control}
+                  name="category"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('ADMIN.PRODUCTS.CATEGORY')}</FormLabel>
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue
+                              placeholder={t('ADMIN.PRODUCTS.CATEGORY')}
+                            />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="熱銷商品">
+                            {t('CATEGORY.HOT')}
+                          </SelectItem>
+                          <SelectItem value="最新商品">
+                            {t('CATEGORY.NEW')}
+                          </SelectItem>
+                          <SelectItem value="楓葉武器">
+                            {t('CATEGORY.MAPLE_WEAPON')}
+                          </SelectItem>
+                          <SelectItem value="楓葉防具">
+                            {t('CATEGORY.MAPLE_ARMOR')}
+                          </SelectItem>
+                          <SelectItem value="不速之客">
+                            {t('CATEGORY.UNWELCOME_GUEST')}
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="originPrice">
-                {t('ADMIN.PRODUCTS.ORIGINAL_PRICE')}
-              </Label>
-              <Input
-                id="originPrice"
-                type="number"
-                value={currentProduct.originPrice}
-                onChange={e =>
-                  setCurrentProduct({
-                    ...currentProduct,
-                    originPrice: Number(e.target.value),
-                  })
-                }
-              />
-            </div>
+                <FormField
+                  control={form.control}
+                  name="originPrice"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        {t('ADMIN.PRODUCTS.ORIGINAL_PRICE')}
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          {...field}
+                          onChange={e =>
+                            field.onChange(e.target.valueAsNumber || 0)
+                          }
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="price">{t('ADMIN.PRODUCTS.PRICE')}</Label>
-              <Input
-                id="price"
-                type="number"
-                value={currentProduct.price}
-                onChange={e =>
-                  setCurrentProduct({
-                    ...currentProduct,
-                    price: Number(e.target.value),
-                  })
-                }
-              />
-            </div>
+                <FormField
+                  control={form.control}
+                  name="price"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('ADMIN.PRODUCTS.PRICE')}</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          {...field}
+                          onChange={e =>
+                            field.onChange(e.target.valueAsNumber || 0)
+                          }
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="unit">{t('ADMIN.PRODUCTS.UNIT')}</Label>
-              <Input
-                id="unit"
-                value={currentProduct.unit}
-                onChange={e =>
-                  setCurrentProduct({ ...currentProduct, unit: e.target.value })
-                }
-              />
-            </div>
+                <FormField
+                  control={form.control}
+                  name="unit"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('ADMIN.PRODUCTS.UNIT')}</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="imageUrl">{t('ADMIN.PRODUCTS.IMAGE_URL')}</Label>
-              <Input
-                id="imageUrl"
-                value={currentProduct.imageUrl}
-                onChange={e =>
-                  setCurrentProduct({
-                    ...currentProduct,
-                    imageUrl: e.target.value,
-                  })
-                }
-              />
-            </div>
+                <FormField
+                  control={form.control}
+                  name="imageUrl"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('ADMIN.PRODUCTS.IMAGE_URL')}</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="content">{t('ADMIN.PRODUCTS.DESCRIPTION')}</Label>
-              <textarea
-                id="content"
-                rows={3}
-                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                value={currentProduct.content}
-                onChange={e =>
-                  setCurrentProduct({
-                    ...currentProduct,
-                    content: e.target.value,
-                  })
-                }
-              />
-            </div>
+                <FormField
+                  control={form.control}
+                  name="content"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('ADMIN.PRODUCTS.DESCRIPTION')}</FormLabel>
+                      <FormControl>
+                        <Textarea rows={3} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="description">{t('ADMIN.PRODUCTS.SPECS')}</Label>
-              <textarea
-                id="description"
-                rows={3}
-                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                value={currentProduct.description}
-                onChange={e =>
-                  setCurrentProduct({
-                    ...currentProduct,
-                    description: e.target.value,
-                  })
-                }
-              />
-            </div>
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('ADMIN.PRODUCTS.SPECS')}</FormLabel>
+                      <FormControl>
+                        <Textarea rows={3} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <div className="flex flex-col gap-1.5">
-              <Label>{t('ADMIN.PRODUCTS.STATUS')}</Label>
-              <Select
-                value={currentProduct.isEnabled ? '1' : '0'}
-                onValueChange={value =>
-                  setCurrentProduct({
-                    ...currentProduct,
-                    isEnabled: value === '1',
-                  })
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">
-                    {t('ADMIN.PRODUCTS.ENABLED')}
-                  </SelectItem>
-                  <SelectItem value="0">
-                    {t('ADMIN.PRODUCTS.DISABLED')}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+                <FormField
+                  control={form.control}
+                  name="isEnabled"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('ADMIN.PRODUCTS.STATUS')}</FormLabel>
+                      <Select
+                        value={field.value ? '1' : '0'}
+                        onValueChange={val => field.onChange(val === '1')}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="1">
+                            {t('ADMIN.PRODUCTS.ENABLED')}
+                          </SelectItem>
+                          <SelectItem value="0">
+                            {t('ADMIN.PRODUCTS.DISABLED')}
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={handleClose}>
-              {t('COMMON.CANCEL')}
-            </Button>
-            <Button onClick={handleSubmit}>
-              {isEdit ? t('ADMIN.PRODUCTS.UPDATE') : t('ADMIN.PRODUCTS.CREATE')}
-            </Button>
-          </DialogFooter>
+              <DialogFooter className="shrink-0 border-t pt-4">
+                <Button type="button" variant="outline" onClick={handleClose}>
+                  {t('COMMON.CANCEL')}
+                </Button>
+                <Button type="submit">
+                  {isEdit
+                    ? t('ADMIN.PRODUCTS.UPDATE')
+                    : t('ADMIN.PRODUCTS.CREATE')}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>

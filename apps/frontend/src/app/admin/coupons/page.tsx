@@ -1,8 +1,11 @@
 'use client'
 
+import { zodResolver } from '@hookform/resolvers/zod'
 import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import Pagination from '@/components/shared/Pagination'
 import { Badge } from '@/components/ui/badge'
@@ -14,8 +17,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Table,
   TableBody,
@@ -32,6 +42,24 @@ import {
   apiAdminUpdateCoupon,
 } from '@/lib/apiClient'
 
+const couponFormSchema = z.object({
+  title: z.string().min(1, '請輸入優惠券名稱'),
+  code: z.string().min(1, '請輸入優惠券代碼'),
+  percent: z.number().int().min(1, '折扣最少 1%').max(100, '折扣最多 100%'),
+  dueDateInput: z.string().min(1, '請選擇到期日'),
+  isEnabled: z.boolean(),
+})
+
+type CouponFormValues = z.infer<typeof couponFormSchema>
+
+const defaultCouponValues: CouponFormValues = {
+  title: '',
+  code: '',
+  percent: 0,
+  dueDateInput: '',
+  isEnabled: true,
+}
+
 const AdminCoupons = () => {
   const { t } = useTranslation()
   const { updateLoading, updateMessage } = useGlobal()
@@ -39,17 +67,15 @@ const AdminCoupons = () => {
   const [pagination, setPagination] = useState<any>(null)
   const [open, setOpen] = useState(false)
   const [isEdit, setIsEdit] = useState(false)
-  const [currentCoupon, setCurrentCoupon] = useState<any>({
-    title: '',
-    code: '',
-    percent: 0,
-    dueDate: '',
-    isEnabled: true,
+  const [editId, setEditId] = useState<string | null>(null)
+
+  const form = useForm<CouponFormValues>({
+    resolver: zodResolver(couponFormSchema),
+    defaultValues: defaultCouponValues,
   })
 
   useEffect(() => {
     getCoupons(1)
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -59,7 +85,7 @@ const AdminCoupons = () => {
       const response = await apiAdminGetCoupon(page)
       setCoupons(response.data.coupons)
       setPagination(response.data.pagination)
-    } catch (error) {
+    } catch {
       updateMessage(t('ADMIN.COUPONS.FETCH_ERROR'), 'danger')
     } finally {
       updateLoading(false)
@@ -69,36 +95,55 @@ const AdminCoupons = () => {
   const handleOpen = (edit: boolean, coupon?: any) => {
     setIsEdit(edit)
     if (edit && coupon) {
-      setCurrentCoupon(coupon)
-    } else {
-      setCurrentCoupon({
-        title: '',
-        code: '',
-        percent: 0,
-        dueDate: '',
-        isEnabled: true,
+      setEditId(coupon.id)
+      const dueDateInput = coupon.dueDate
+        ? dayjs(
+            typeof coupon.dueDate === 'number'
+              ? coupon.dueDate * 1000
+              : coupon.dueDate,
+          ).format('YYYY-MM-DDTHH:mm')
+        : ''
+      form.reset({
+        title: coupon.title ?? '',
+        code: coupon.code ?? '',
+        percent: coupon.percent ?? 0,
+        dueDateInput,
+        isEnabled: coupon.isEnabled ?? true,
       })
+    } else {
+      setEditId(null)
+      form.reset(defaultCouponValues)
     }
     setOpen(true)
   }
 
   const handleClose = () => {
     setOpen(false)
+    form.reset(defaultCouponValues)
   }
 
-  const handleSubmit = async () => {
+  const onSubmit = async (values: CouponFormValues) => {
+    const dueDate = Math.floor(new Date(values.dueDateInput).getTime() / 1000)
+    const payload = {
+      title: values.title,
+      code: values.code,
+      percent: values.percent,
+      dueDate,
+      isEnabled: values.isEnabled,
+    }
+
     try {
       updateLoading(true)
-      if (isEdit) {
-        await apiAdminUpdateCoupon(currentCoupon.id, { data: currentCoupon })
+      if (isEdit && editId) {
+        await apiAdminUpdateCoupon(editId, { data: payload })
         updateMessage(t('ADMIN.COUPONS.UPDATE_SUCCESS'), 'success')
       } else {
-        await apiAdminAddCoupon({ data: currentCoupon })
+        await apiAdminAddCoupon({ data: payload })
         updateMessage(t('ADMIN.COUPONS.CREATE_SUCCESS'), 'success')
       }
       handleClose()
       getCoupons(pagination?.page || 1)
-    } catch (error) {
+    } catch {
       updateMessage(t('ADMIN.COUPONS.OPERATION_ERROR'), 'danger')
     } finally {
       updateLoading(false)
@@ -112,7 +157,7 @@ const AdminCoupons = () => {
       await apiAdminDeleteCoupon(id)
       updateMessage(t('ADMIN.COUPONS.DELETE_SUCCESS'), 'success')
       getCoupons(pagination?.page || 1)
-    } catch (error) {
+    } catch {
       updateMessage(t('ADMIN.COUPONS.DELETE_ERROR'), 'danger')
     } finally {
       updateLoading(false)
@@ -202,8 +247,8 @@ const AdminCoupons = () => {
       )}
 
       <Dialog open={open} onOpenChange={open => !open && handleClose()}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
+        <DialogContent className="max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+          <DialogHeader className="shrink-0">
             <DialogTitle>
               {isEdit
                 ? t('ADMIN.COUPONS.EDIT_COUPON')
@@ -211,80 +256,89 @@ const AdminCoupons = () => {
             </DialogTitle>
           </DialogHeader>
 
-          <div className="flex flex-col gap-4 py-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="title">{t('ADMIN.COUPONS.TITLE')}</Label>
-              <Input
-                id="title"
-                value={currentCoupon.title}
-                onChange={e =>
-                  setCurrentCoupon({ ...currentCoupon, title: e.target.value })
-                }
-              />
-            </div>
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="flex min-h-0 flex-col"
+            >
+              <div className="flex flex-col gap-4 overflow-y-auto py-2">
+                <FormField
+                  control={form.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('ADMIN.COUPONS.TITLE')}</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="code">{t('ADMIN.COUPONS.CODE')}</Label>
-              <Input
-                id="code"
-                value={currentCoupon.code}
-                onChange={e =>
-                  setCurrentCoupon({ ...currentCoupon, code: e.target.value })
-                }
-              />
-            </div>
+                <FormField
+                  control={form.control}
+                  name="code"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('ADMIN.COUPONS.CODE')}</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="percent">
-                {t('ADMIN.COUPONS.DISCOUNT_PERCENT')}
-              </Label>
-              <Input
-                id="percent"
-                type="number"
-                value={currentCoupon.percent}
-                onChange={e =>
-                  setCurrentCoupon({
-                    ...currentCoupon,
-                    percent: Number(e.target.value),
-                  })
-                }
-              />
-            </div>
+                <FormField
+                  control={form.control}
+                  name="percent"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        {t('ADMIN.COUPONS.DISCOUNT_PERCENT')}
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          {...field}
+                          onChange={e =>
+                            field.onChange(e.target.valueAsNumber || 0)
+                          }
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="dueDate">{t('ADMIN.COUPONS.DUE_DATE')}</Label>
-              <Input
-                id="dueDate"
-                type="datetime-local"
-                value={
-                  currentCoupon.dueDate
-                    ? dayjs(currentCoupon.dueDate).format('YYYY-MM-DDTHH:mm')
-                    : ''
-                }
-                onChange={e => {
-                  // datetime-local 輸入的是本地時間字串 (例如: "2024-12-31T23:59")
-                  // new Date() 會自動將本地時間轉換為 UTC timestamp
-                  // 我們需要儲存 UTC timestamp (秒)
-                  const localDate = new Date(e.target.value)
-                  // 轉換為 UTC timestamp (秒)
-                  const utcTimestamp = Math.floor(localDate.getTime() / 1000)
-                  setCurrentCoupon({
-                    ...currentCoupon,
-                    dueDate: utcTimestamp,
-                  })
-                }}
-              />
-            </div>
-          </div>
+                <FormField
+                  control={form.control}
+                  name="dueDateInput"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('ADMIN.COUPONS.DUE_DATE')}</FormLabel>
+                      <FormControl>
+                        <Input type="datetime-local" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={handleClose}>
-              {t('COMMON.CANCEL')}
-            </Button>
-            <Button onClick={handleSubmit}>
-              {isEdit ? t('ADMIN.COUPONS.UPDATE') : t('ADMIN.COUPONS.CREATE')}
-            </Button>
-          </DialogFooter>
+              <DialogFooter className="shrink-0 border-t pt-4">
+                <Button type="button" variant="outline" onClick={handleClose}>
+                  {t('COMMON.CANCEL')}
+                </Button>
+                <Button type="submit">
+                  {isEdit
+                    ? t('ADMIN.COUPONS.UPDATE')
+                    : t('ADMIN.COUPONS.CREATE')}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>
