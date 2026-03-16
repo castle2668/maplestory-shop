@@ -8,9 +8,9 @@ MapleStory Shop 是一個全棧電子商務應用，採用 Monorepo 架構，從
 
 **技術棧:**
 
-- Frontend: Next.js 16 (App Router) + React 19 + TypeScript + Material-UI + NextAuth
+- Frontend: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS + Shadcn UI + NextAuth
 - Backend: NestJS 11 + Prisma ORM + PostgreSQL
-- Monorepo: pnpm + TurboRepo
+- Monorepo: pnpm + TurboRepo（`apps/` + `packages/` 結構）
 
 ## Commands
 
@@ -24,10 +24,10 @@ pnpm install
 pnpm dev
 
 # 僅前端開發
-cd frontend && pnpm dev
+cd apps/frontend && pnpm dev
 
 # 僅後端開發
-cd backend && pnpm dev
+cd apps/backend && pnpm dev
 ```
 
 ### Building & Linting
@@ -40,16 +40,16 @@ pnpm build
 pnpm lint
 
 # 前端 TypeScript 類型檢查
-cd frontend && pnpm typecheck
+cd apps/frontend && pnpm typecheck
 
 # 格式化程式碼
-cd frontend && pnpm format  # 或 pnpm format:check
+cd apps/frontend && pnpm format  # 或 pnpm format:check
 ```
 
 ### Backend Specific
 
 ```bash
-cd backend
+cd apps/backend
 
 # 生成 Prisma Client
 pnpm prisma generate
@@ -71,33 +71,49 @@ pnpm test:cov            # 測試覆蓋率
 
 ## Architecture
 
+### Monorepo Structure
+
+```
+/
+├── apps/
+│   ├── frontend/    # Next.js 16 App Router
+│   └── backend/     # NestJS 11
+├── packages/
+│   └── shared-types/  # @maplestory-shop/shared-types（共用 TypeScript interface）
+└── ...configs
+```
+
+**shared-types 包含:** `IUser`, `IProduct`, `ICoupon`, `ICouponSummary`, `ICartItem`, `ICart`, `IOrderItem`, `IOrder`, `IPagination`
+
+> **命名慣例：** 所有 API 欄位統一使用 camelCase（`originPrice`, `isEnabled`, `finalTotal` 等），前後端無轉換層。
+
 ### Frontend Structure
 
 **核心目錄:**
 
-- `frontend/src/app/` - Next.js App Router 路由定義
+- `apps/frontend/src/app/` - Next.js App Router 路由定義
   - `(main)/` - 公開路由組（首頁、商品、購物車、結帳）
   - `admin/` - 管理員路由組（商品、訂單、優惠券管理）
-  - `api/` - Next.js API Routes（代理到後端 NestJS）
-- `frontend/src/contexts/` - React Context 狀態管理
+  - `api/` - Next.js API Routes（代理到後端 NestJS，無 snake_case 轉換）
+- `apps/frontend/src/contexts/` - React Context 狀態管理
   - `AuthContext.tsx` - 認證狀態（NextAuth）
   - `GlobalContext.tsx` - 購物車與全域訊息
   - `ProductsContext.tsx` - 商品列表
-- `frontend/src/lib/` - 工具函數與 API 客戶端
+- `apps/frontend/src/lib/` - 工具函數與 API 客戶端
   - `auth.ts` - NextAuth 配置（Google OAuth）
   - `apiClient.ts` - Axios API 呼叫集合
   - `backendClient.ts` - 後端 Fetch 工具
-- `frontend/src/components/` - React 組件
+- `apps/frontend/src/components/` - React 組件
   - `shared/` - 共用組件（LoadingOverlay, AlertMessage, Pagination）
   - `admin/` - 後台管理組件
 
-**路徑別名:** `@/*` → `frontend/src/*`
+**路徑別名:** `@/*` → `apps/frontend/src/*`
 
 ### Backend Structure
 
 **核心目錄:**
 
-- `backend/src/` - NestJS 原始碼
+- `apps/backend/src/` - NestJS 原始碼
   - `auth/` - 認證模組（JWT + Google OAuth）
     - `strategies/jwt.strategy.ts` - Passport JWT 策略
     - `guards/` - JWT 與 Admin 守衛
@@ -106,7 +122,7 @@ pnpm test:cov            # 測試覆蓋率
   - `orders/` - 訂單模組
   - `coupons/` - 優惠券模組
   - `prisma/` - Prisma 服務封裝
-- `backend/prisma/schema.prisma` - 資料模型定義（User, Product, Cart, Order, Coupon）
+- `apps/backend/prisma/schema.prisma` - 資料模型定義（User, Product, Cart, Order, Coupon）
 
 **模組架構:** 每個功能模組遵循 NestJS 標準結構：
 
@@ -138,9 +154,9 @@ pnpm test:cov            # 測試覆蓋率
 
 **重要檔案:**
 
-- `frontend/src/lib/auth.ts` - NextAuth 配置
-- `backend/src/auth/auth.service.ts` - 認證業務邏輯
-- `backend/src/auth/strategies/jwt.strategy.ts` - JWT 驗證策略
+- `apps/frontend/src/lib/auth.ts` - NextAuth 配置
+- `apps/backend/src/auth/auth.service.ts` - 認證業務邏輯
+- `apps/backend/src/auth/strategies/jwt.strategy.ts` - JWT 驗證策略
 
 ## State Management (Frontend)
 
@@ -203,7 +219,7 @@ pnpm test:cov            # 測試覆蓋率
 
 **前端 API 呼叫:**
 
-- 透過 `frontend/src/lib/apiClient.ts` 統一管理
+- 透過 `apps/frontend/src/lib/apiClient.ts` 統一管理
 - Axios 實例配置 `withCredentials: true`
 - 所有函數命名為 `api[Action][Resource]`，例如：
   - `apiGetAllProducts()`, `apiAddCart()`, `apiCreateOrder()`
@@ -221,7 +237,7 @@ pnpm test:cov            # 測試覆蓋率
 
 ### 前端開發注意事項
 
-- **MUI 主題:** 使用 `theme/` 目錄定義全域主題，透過 `sx` prop 應用樣式
+- **Shadcn UI / Tailwind:** 使用 `globals.css` 的 CSS variables 定義主題色（`--primary` 為楓紅 `#c1170c`），元件樣式透過 `className` + Tailwind utility class 管理，無 `sx` prop
 - **i18n:** 雖然已設置 i18next，但目前主要使用繁體中文
 - **環境變數:** Next.js 環境變數需加 `NEXT_PUBLIC_` 前綴才能在客戶端使用
 - **NextAuth Session:** 存取 session 使用 `useSession()` hook，`session.accessToken` 為後端 JWT
@@ -243,17 +259,20 @@ pnpm test:cov            # 測試覆蓋率
 - Commit message 格式：
 
   ```text
-  Type(Scope): Subject sentence case.
+  Type(Scope): Subject sentence case
 
   1. First change description.
   2. Second change description.
 
-  Reference: Claude Opus 4.6 <noreply@anthropic.com>
   ```
 
-  - **Header:** `Type(Scope): Subject`，Type 和 Scope 首字大寫，Subject 用 sentence case
-  - **Body:** 條列式以數字開頭，每行以 `.` 結尾，格式為 `1. xxxx.`
-  - **Footer:** 使用 `Reference:` 標記（非 `Co-Authored-By:`）
+  - **Header（最長 72 字元）:** `Type(Scope): Subject`
+    - **Type（必填，首字大寫）:** `Build`, `Chore`, `CI`, `Deprecate`, `Docs`, `Feat`, `Fix`, `Perf`, `Refactor`, `Release`, `Test`, `Revert`, `Style`
+    - **Scope（必填，首字大寫）:** `API`, `Config`, `Framework`, `Function`, `Git`, `Infra`, `Lang`, `Module`, `Project`, `Theme`, `Vendor`, `Views`
+    - **Subject:** sentence case，不得為空
+    - **Breaking Change:** 若 Footer 含 `BREAKING CHANGE:`，Header 必須加 `!`（例如 `Feat(API)!: Remove legacy endpoint`）
+  - **Body（與 Header 之間空一行）:** 條列式以數字開頭，每行以 `.` 結尾，格式為 `1. xxxx.`
+  - **Footer:** 預設不加。需要時可用 `NOTE:` 或 `BREAKING CHANGE:`（每行最長 100 字元）
   - **分批 Commit:** 相關的變更歸為同一個 commit，不需要把所有修改塞進一個 commit。例如後端修復一個、前端修復一個、測試修復一個，依功能或模組分門別類提交。
 
 ### Deployment
