@@ -21,7 +21,10 @@ export async function GET(request: NextRequest) {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '取得購物車失敗'
     console.error('Get cart error:', message)
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }
 
@@ -59,7 +62,10 @@ export async function POST(request: NextRequest) {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '加入購物車失敗'
     console.error('Add to cart error:', message)
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }
 
@@ -80,6 +86,9 @@ export async function DELETE(request: NextRequest) {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '清空購物車失敗'
     console.error('Clear cart error:', message)
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }

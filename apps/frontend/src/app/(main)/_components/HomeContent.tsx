@@ -121,86 +121,89 @@ const HomeContent = () => {
 
       {/* Best Seller */}
       <div className="bg-[#ededed] py-10">
-        <div className="container mx-auto pb-10 text-center">
+        <div className="container mx-auto text-center">
           <h3 className="mb-8 inline-block border-b-[3px] border-primary pb-2 text-3xl md:text-4xl font-semibold">
             {t('HOME.BEST_SELLER.TITLE')}
           </h3>
           {hotProducts.length > 0 && (
-            <Swiper
-              modules={[Navigation, Autoplay]}
-              spaceBetween={30}
-              slidesPerView={4}
-              autoplay={{ delay: 3000, disableOnInteraction: false }}
-              loop
-              navigation
-              breakpoints={{
-                320: { slidesPerView: 1 },
-                768: { slidesPerView: 2 },
-                992: { slidesPerView: 3 },
-              }}
-            >
-              {hotProducts.map(item => (
-                <SwiperSlide key={item.id}>
-                  <Card className="flex h-full flex-col shadow-[0px_4px_16px_rgba(0,0,0,0.16)]">
-                    <div className="relative border-b border-[#dee2e6]">
-                      <Badge
-                        variant="destructive"
-                        className="absolute right-2 top-2 z-10"
-                      >
-                        {t('CATEGORY.HOT')}
-                      </Badge>
-                      <div
-                        className="my-8 h-[100px] sm:h-[120px]"
-                        style={{
-                          backgroundImage: `url(${item.imageUrl})`,
-                          backgroundSize: 'contain',
-                          backgroundRepeat: 'no-repeat',
-                          backgroundPosition: 'center',
-                        }}
-                      />
-                    </div>
-                    <CardContent className="flex-1">
-                      <p className="text-center text-base font-bold">
-                        {item.title}
-                      </p>
-                      <p className="overflow-hidden text-ellipsis whitespace-nowrap text-center text-sm text-muted-foreground">
-                        {item.content}
-                      </p>
-                      <div className="mt-4 flex items-end justify-center">
-                        {!item.price ? (
-                          <span className="text-2xl">
-                            {formatCurrency(item.originPrice)}
-                          </span>
-                        ) : (
-                          <>
-                            <del className="pr-2 text-xl text-muted-foreground">
-                              {formatCurrency(item.originPrice)}
-                            </del>
-                            <span className="text-2xl font-bold text-primary">
-                              {formatCurrency(item.price)}
-                            </span>
-                          </>
-                        )}
+            <div className="overflow-x-clip pb-4">
+              <Swiper
+                modules={[Navigation, Autoplay]}
+                spaceBetween={30}
+                slidesPerView={4}
+                autoplay={{ delay: 3000, disableOnInteraction: false }}
+                loop
+                navigation
+                style={{ overflow: 'visible' }}
+                breakpoints={{
+                  320: { slidesPerView: 1 },
+                  768: { slidesPerView: 2 },
+                  992: { slidesPerView: 3 },
+                }}
+              >
+                {hotProducts.map(item => (
+                  <SwiperSlide key={item.id}>
+                    <Card className="flex h-full flex-col shadow-lg">
+                      <div className="relative border-b border-[#dee2e6]">
+                        <Badge
+                          variant="destructive"
+                          className="absolute right-2 top-2 z-10"
+                        >
+                          {t('CATEGORY.HOT')}
+                        </Badge>
+                        <div
+                          className="my-8 h-[100px] sm:h-[120px]"
+                          style={{
+                            backgroundImage: `url(${item.imageUrl})`,
+                            backgroundSize: 'contain',
+                            backgroundRepeat: 'no-repeat',
+                            backgroundPosition: 'center',
+                          }}
+                        />
                       </div>
-                    </CardContent>
-                    <CardFooter className="flex-col gap-2 xl:flex-row">
-                      <Button asChild variant="outline" className="w-full">
-                        <Link href={`/detail/${item.id}`}>
-                          {t('PRODUCT.VIEW_MORE')}
-                        </Link>
-                      </Button>
-                      <Button
-                        variant="outline"
-                        className="w-full"
-                        onClick={() => buyNow(item.id, 1)}
-                      >
-                        {t('PRODUCT.BUY_NOW')}
-                      </Button>
-                    </CardFooter>
-                  </Card>
-                </SwiperSlide>
-              ))}
-            </Swiper>
+                      <CardContent className="flex-1">
+                        <p className="text-center text-base font-bold">
+                          {item.title}
+                        </p>
+                        <p className="overflow-hidden text-ellipsis whitespace-nowrap text-center text-sm text-muted-foreground">
+                          {item.content}
+                        </p>
+                        <div className="mt-4 flex items-end justify-center">
+                          {!item.price ? (
+                            <span className="text-2xl">
+                              {formatCurrency(item.originPrice)}
+                            </span>
+                          ) : (
+                            <>
+                              <del className="pr-2 text-xl text-muted-foreground">
+                                {formatCurrency(item.originPrice)}
+                              </del>
+                              <span className="text-2xl font-bold text-primary">
+                                {formatCurrency(item.price)}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </CardContent>
+                      <CardFooter className="flex-col gap-2">
+                        <Button asChild variant="outline" className="w-full">
+                          <Link href={`/detail/${item.id}`}>
+                            {t('PRODUCT.VIEW_MORE')}
+                          </Link>
+                        </Button>
+                        <Button
+                          variant="outline"
+                          className="w-full"
+                          onClick={() => buyNow(item.id, 1)}
+                        >
+                          {t('PRODUCT.BUY_NOW')}
+                        </Button>
+                      </CardFooter>
+                    </Card>
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            </div>
           )}
         </div>
       </div>

@@ -28,7 +28,10 @@ export async function GET(
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '取得產品失敗'
     console.error('Get product error:', message)
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }
 
@@ -75,7 +78,10 @@ export async function PUT(
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '更新產品失敗'
     console.error('Update product error:', message)
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }
 
@@ -104,6 +110,9 @@ export async function DELETE(
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '刪除產品失敗'
     console.error('Delete product error:', message)
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }

@@ -25,6 +25,9 @@ export async function GET(
       )
     }
 
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }

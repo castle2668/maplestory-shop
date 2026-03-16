@@ -43,7 +43,10 @@ export async function PUT(
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '更新商品數量失敗'
     console.error('Update cart item error:', message)
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }
 
@@ -76,6 +79,9 @@ export async function DELETE(
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '移除商品失敗'
     console.error('Delete cart item error:', message)
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }

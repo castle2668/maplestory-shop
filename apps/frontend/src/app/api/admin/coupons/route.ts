@@ -30,7 +30,10 @@ export async function GET(request: NextRequest) {
     const message =
       error instanceof Error ? error.message : '取得優惠券列表失敗'
     console.error('Get coupons error:', message)
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }
 
@@ -74,6 +77,9 @@ export async function POST(request: NextRequest) {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '建立優惠券失敗'
     console.error('Add coupon error:', message)
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }

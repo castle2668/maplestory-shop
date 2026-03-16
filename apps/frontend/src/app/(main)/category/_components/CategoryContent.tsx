@@ -167,7 +167,7 @@ const CategoryContent = () => {
                       )}
                     </div>
                   </CardContent>
-                  <CardFooter className="flex-col gap-2 xl:flex-row">
+                  <CardFooter className="flex-col gap-2">
                     <Button asChild variant="outline" className="w-full">
                       <Link href={`/detail/${item.id}`}>
                         {t('PRODUCT.VIEW_MORE')}

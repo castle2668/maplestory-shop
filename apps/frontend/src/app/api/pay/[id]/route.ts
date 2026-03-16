@@ -31,6 +31,9 @@ export async function POST(
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '付款失敗'
     console.error('Pay order error:', message)
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }

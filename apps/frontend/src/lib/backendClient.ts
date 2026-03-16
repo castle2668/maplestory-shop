@@ -9,17 +9,21 @@ interface FetchOptions {
 }
 
 export class BackendError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-  ) {
+  public readonly status: number
+
+  constructor(message: string, status: number) {
     super(message)
     this.name = 'BackendError'
+    this.status = status
   }
 }
 
 export function getErrorStatus(error: unknown): number {
-  if (error instanceof BackendError && error.status >= 400 && error.status < 500) {
+  if (
+    error instanceof BackendError &&
+    error.status >= 400 &&
+    error.status < 500
+  ) {
     return error.status
   }
   return 500

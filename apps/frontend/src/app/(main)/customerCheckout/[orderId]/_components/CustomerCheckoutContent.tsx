@@ -22,7 +22,7 @@ const CustomerCheckoutContent = () => {
   const { t } = useTranslation()
   const params = useParams()
   const { updateLoading, updateMessage, getCart } = useGlobal()
-  const [order, setOrder] = useState<any>({ user: {}, products: [] })
+  const [order, setOrder] = useState<any>({ items: [] })
 
   useEffect(() => {
     const orderId = params?.orderId as string
@@ -32,22 +32,7 @@ const CustomerCheckoutContent = () => {
       try {
         updateLoading(true)
         const response = await apiGetOrder(orderId)
-        const orderData = response.data.order || {}
-        // 將 products 物件轉換為陣列
-        let productsArray = []
-        if (Array.isArray(orderData.products)) {
-          productsArray = orderData.products
-        } else if (
-          orderData.products &&
-          typeof orderData.products === 'object'
-        ) {
-          productsArray = Object.values(orderData.products)
-        }
-        setOrder({
-          ...orderData,
-          products: productsArray,
-          user: orderData.user || {},
-        })
+        setOrder(response.data.order || {})
       } catch (error) {
         console.error('Failed to fetch order:', error)
       } finally {
@@ -55,7 +40,8 @@ const CustomerCheckoutContent = () => {
       }
     }
     fetchOrder()
-  }, [params?.orderId, updateLoading])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params?.orderId])
 
   const handlePayOrder = async () => {
     const orderId = params?.orderId as string
@@ -66,22 +52,7 @@ const CustomerCheckoutContent = () => {
       const response = await apiPayOrder(orderId)
       if (response.data.success) {
         const orderResponse = await apiGetOrder(orderId)
-        const orderData = orderResponse.data.order || {}
-        // 將 products 物件轉換為陣列
-        let productsArray = []
-        if (Array.isArray(orderData.products)) {
-          productsArray = orderData.products
-        } else if (
-          orderData.products &&
-          typeof orderData.products === 'object'
-        ) {
-          productsArray = Object.values(orderData.products)
-        }
-        setOrder({
-          ...orderData,
-          products: productsArray,
-          user: orderData.user || {},
-        })
+        setOrder(orderResponse.data.order || {})
         await getCart()
         updateMessage(t('CHECKOUT.PAYMENT_SUCCESS'), 'success')
       }
@@ -139,14 +110,13 @@ const CustomerCheckoutContent = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {Array.isArray(order.products) &&
-                  order.products.length > 0 &&
-                  order.products.map((item: any) => (
+                {Array.isArray(order.items) &&
+                  order.items.map((item: any) => (
                     <TableRow key={item.id}>
                       <TableCell>{item.product?.title}</TableCell>
                       <TableCell>{item.quantity}</TableCell>
                       <TableCell className="text-right">
-                        {formatCurrency(item.finalTotal)}
+                        {formatCurrency(item.price * item.quantity)}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -158,6 +128,18 @@ const CustomerCheckoutContent = () => {
                     {formatCurrency(order.total)}
                   </TableCell>
                 </TableRow>
+                {order.total !== order.finalTotal && (
+                  <TableRow>
+                    <TableCell colSpan={2} className="text-right">
+                      <span className="font-bold text-green-600">
+                        {t('CART.DISCOUNT_PRICE')}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right text-green-600">
+                      {formatCurrency(order.finalTotal)}
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           </div>
@@ -178,25 +160,25 @@ const CustomerCheckoutContent = () => {
                 <TableCell className="font-bold">
                   {t('CHECKOUT.EMAIL')}
                 </TableCell>
-                <TableCell>{order.user?.email}</TableCell>
+                <TableCell>{order.recipientEmail}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="font-bold">
                   {t('CHECKOUT.NAME')}
                 </TableCell>
-                <TableCell>{order.user?.name}</TableCell>
+                <TableCell>{order.recipientName}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="font-bold">
                   {t('CHECKOUT.RECIPIENT_PHONE')}
                 </TableCell>
-                <TableCell>{order.user?.tel}</TableCell>
+                <TableCell>{order.recipientPhone}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="font-bold">
                   {t('CHECKOUT.RECIPIENT_ADDRESS')}
                 </TableCell>
-                <TableCell>{order.user?.address}</TableCell>
+                <TableCell>{order.recipientAddress}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell className="font-bold">
@@ -220,9 +202,7 @@ const CustomerCheckoutContent = () => {
               <Button asChild variant="outline">
                 <Link href="/">{t('CHECKOUT.CANCEL_PURCHASE')}</Link>
               </Button>
-              <Button onClick={handlePayOrder}>
-                {t('CHECKOUT.CONFIRM_PAYMENT')}
-              </Button>
+              <Button type="submit">{t('CHECKOUT.CONFIRM_PAYMENT')}</Button>
             </>
           ) : (
             <>

@@ -19,6 +19,9 @@ export async function GET() {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '取得產品列表失敗'
     console.error('Get all products error:', message)
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }

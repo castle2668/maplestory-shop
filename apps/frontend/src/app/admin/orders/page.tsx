@@ -26,6 +26,7 @@ export default function AdminOrders() {
 
   useEffect(() => {
     getOrders(1)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const getOrders = async (page = 1) => {
@@ -34,7 +35,7 @@ export default function AdminOrders() {
       const response = await apiAdminGetOrder(page)
       setOrders(response.data.orders)
       setPagination(response.data.pagination)
-    } catch (error) {
+    } catch {
       updateMessage(t('ADMIN.ORDERS.FETCH_ERROR'), 'danger')
     } finally {
       updateLoading(false)
@@ -74,7 +75,12 @@ export default function AdminOrders() {
           <TableBody>
             {orders.map(order => (
               <TableRow key={order.id}>
-                <TableCell>{order.id}</TableCell>
+                <TableCell
+                  className="max-w-[120px] truncate font-mono text-xs"
+                  title={order.id}
+                >
+                  {order.id}
+                </TableCell>
                 <TableCell>
                   <p className="text-sm">{order.user?.name}</p>
                   <p className="text-xs text-muted-foreground">
@@ -82,7 +88,7 @@ export default function AdminOrders() {
                   </p>
                 </TableCell>
                 <TableCell>
-                  {order.products?.map((p: any) => p.product.title).join(', ')}
+                  {order.items?.map((p: any) => p.product?.title).join(', ')}
                 </TableCell>
                 <TableCell className="text-right">
                   {formatCurrency(order.total)}

@@ -73,30 +73,32 @@ const ProductDetail = ({ product }: ProductDetailProps) => {
         </BreadcrumbList>
       </Breadcrumb>
 
-      <div className="flex flex-col md:flex-row gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {/* Left Column - Product Image and Description */}
-        <div className="flex-1">
+        <div className="md:col-span-1">
           <div
             className="rounded-[10px] p-6 sm:p-8"
             style={{ border: '4px double #939699' }}
           >
             <div
-              className="h-[120px] sm:h-[220px] bg-contain bg-no-repeat bg-center mb-8"
+              className="mb-8 h-[150px] bg-contain bg-center bg-no-repeat sm:h-[250px]"
               style={{ backgroundImage: `url(${product.imageUrl})` }}
             />
-            <h6 className="text-base font-semibold text-primary pt-4 border-t border-[#dee2e6] mb-2">
+            <h6 className="mb-2 border-t border-[#dee2e6] pt-4 text-base font-semibold text-primary">
               {t('PRODUCT.PRODUCT_DESCRIPTION')}
             </h6>
-            <p className="mb-8">{product.content}</p>
-            <h6 className="text-base font-semibold text-primary pt-4 border-t border-[#dee2e6] mb-2">
+            <p className="mb-8 whitespace-pre-line text-sm">
+              {product.content}
+            </p>
+            <h6 className="mb-2 border-t border-[#dee2e6] pt-4 text-base font-semibold text-primary">
               {t('PRODUCT.PRODUCT_SPECS')}
             </h6>
-            <p>{product.description}</p>
+            <p className="whitespace-pre-line text-sm">{product.description}</p>
           </div>
         </div>
 
         {/* Right Column - Product Info */}
-        <div className="flex-1">
+        <div className="md:col-span-2">
           <div
             className="rounded-[10px] p-6 sm:p-8"
             style={{ border: '4px double #939699' }}
@@ -175,7 +177,7 @@ const ProductDetail = ({ product }: ProductDetailProps) => {
               <Table>
                 <TableBody>
                   <TableRow>
-                    <TableCell className="font-bold w-24">
+                    <TableCell className="w-24 whitespace-nowrap font-bold">
                       {t('PRODUCT.DELIVERY_TIME')}
                     </TableCell>
                     <TableCell>
@@ -186,19 +188,19 @@ const ProductDetail = ({ product }: ProductDetailProps) => {
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-bold">
+                    <TableCell className="whitespace-nowrap font-bold">
                       {t('PRODUCT.DELIVERY_METHOD')}
                     </TableCell>
                     <TableCell>{t('PRODUCT.DELIVERY_METHOD_DESC')}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-bold">
+                    <TableCell className="whitespace-nowrap font-bold">
                       {t('PRODUCT.DELIVERY_RANGE')}
                     </TableCell>
                     <TableCell>{t('PRODUCT.DELIVERY_RANGE_DESC')}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-bold">
+                    <TableCell className="whitespace-nowrap font-bold">
                       {t('PRODUCT.AFTER_SALES')}
                     </TableCell>
                     <TableCell>{t('PRODUCT.AFTER_SALES_DESC')}</TableCell>

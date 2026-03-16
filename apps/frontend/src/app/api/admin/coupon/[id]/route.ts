@@ -44,7 +44,10 @@ export async function PUT(
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '更新優惠券失敗'
     console.error('Update coupon error:', message)
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }
 
@@ -73,6 +76,9 @@ export async function DELETE(
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '刪除優惠券失敗'
     console.error('Delete coupon error:', message)
-    return NextResponse.json({ success: false, message }, { status: getErrorStatus(error) })
+    return NextResponse.json(
+      { success: false, message },
+      { status: getErrorStatus(error) },
+    )
   }
 }
