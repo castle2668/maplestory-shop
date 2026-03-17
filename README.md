@@ -62,6 +62,7 @@
 - [架構概覽](./docs/architecture/README.md) — Monorepo 架構、技術棧、資料流
 - [前端實作](./docs/architecture/frontend.md) — Next.js App Router、狀態管理、元件結構
 - [後端實作](./docs/architecture/backend.md) — NestJS 模組、API 端點、資料庫 Schema
+- [認證與授權](./docs/architecture/authorization.md) — OAuth、JWT、Token Rotation、Guard
 - [部署指南](./docs/deployment/README.md) — Vercel + Zeabur + Neon、Docker、環境變數
 
 ## 🔍 Introduction | 前端畫面介紹

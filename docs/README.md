@@ -7,8 +7,9 @@
 ### 架構
 
 - **[架構概覽](./architecture/README.md)** — Monorepo 結構、技術棧總覽、Shared Types、資料流與命名慣例
-- **[前端實作](./architecture/frontend.md)** — Next.js App Router、路由系統、狀態管理、認證流程、API 呼叫、樣式主題
-- **[後端實作](./architecture/backend.md)** — NestJS 模組架構、認證流程、資料庫 Schema、API 端點、DTO 驗證
+- **[前端實作](./architecture/frontend.md)** — Next.js App Router、路由系統、狀態管理、元件結構、樣式主題
+- **[後端實作](./architecture/backend.md)** — NestJS 模組架構、API 端點、資料庫 Schema、DTO 驗證
+- **[認證與授權](./architecture/authorization.md)** — Google OAuth 流程、JWT、Refresh Token Rotation、Guard 機制
 
 ### 維運
 
