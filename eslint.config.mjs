@@ -110,6 +110,20 @@ const config = [
     },
   },
 
+  // Backend 測試檔：放寬 type-checked 規則（mock 物件無法精確推斷型別）
+  {
+    files: ['apps/backend/**/*.spec.ts', 'apps/backend/**/*.e2e-spec.ts'],
+    rules: {
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/unbound-method': 'off',
+      '@typescript-eslint/require-await': 'off',
+    },
+  },
+
   // TypeScript 型別定義檔：關閉 no-unused-vars（避免 Module Augmentation 誤報）
   // 必須放在最後以覆蓋其他規則
   {
