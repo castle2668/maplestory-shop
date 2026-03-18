@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createNextLinkMock } from '@/__tests__/helpers/mocks'
+import { createI18nMock, createNextLinkMock } from '@/__tests__/helpers/mocks'
 
 const { mockPush, mockLogout, mockUpdateMessage } = vi.hoisted(() => ({
   mockPush: vi.fn(),
@@ -10,21 +10,15 @@ const { mockPush, mockLogout, mockUpdateMessage } = vi.hoisted(() => ({
   mockUpdateMessage: vi.fn(),
 }))
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => {
-      const t: Record<string, string> = {
-        'ADMIN.NAV.PRODUCTS': 'Products',
-        'ADMIN.NAV.ORDERS': 'Orders',
-        'ADMIN.NAV.COUPONS': 'Coupons',
-        'ADMIN.NAV.LOGOUT': 'Logout',
-        'ADMIN.NAV.LOGOUT_SUCCESS': 'Logged out successfully',
-      }
-      return t[key] || key
-    },
-    i18n: { language: 'en', changeLanguage: vi.fn() },
+vi.mock('react-i18next', () =>
+  createI18nMock({
+    'ADMIN.NAV.PRODUCTS': 'Products',
+    'ADMIN.NAV.ORDERS': 'Orders',
+    'ADMIN.NAV.COUPONS': 'Coupons',
+    'ADMIN.NAV.LOGOUT': 'Logout',
+    'ADMIN.NAV.LOGOUT_SUCCESS': 'Logged out successfully',
   }),
-}))
+)
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/admin/products',

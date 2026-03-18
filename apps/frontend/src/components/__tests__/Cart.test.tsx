@@ -3,38 +3,34 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  createI18nMock,
   createMockAuthState,
   createNextImageMock,
+  MOCK_USER,
   type MockAuthState,
 } from '@/__tests__/helpers/mocks'
 
 const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }))
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => {
-      const t: Record<string, string> = {
-        'CART.DIALOG_TITLE': 'Cart',
-        'CART.EMPTY_DIALOG': 'Your cart is empty!',
-        'CART.EMPTY_DIALOG_SUBTITLE': 'Go check out our products',
-        'CART.GO_SHOPPING': 'Go Shopping',
-        'CART.CONTINUE_SHOPPING': 'Continue Shopping',
-        'CART.CHECKOUT': 'Checkout',
-        'CART.PRODUCT_NAME': 'Product Name',
-        'CART.QUANTITY': 'Quantity',
-        'CART.SUBTOTAL': 'Subtotal',
-        'CART.TOTAL': 'Total',
-        'CART.COUPON_PLACEHOLDER': 'Enter coupon code',
-        'CART.APPLY_COUPON': 'Apply Coupon',
-        'CART.DISCOUNT_PRICE': 'Discounted Price',
-        'CART.COUPON_APPLIED': 'Coupon Applied',
-        'CART.DISCOUNT': 'Discount',
-      }
-      return t[key] || key
-    },
-    i18n: { language: 'en', changeLanguage: vi.fn() },
+vi.mock('react-i18next', () =>
+  createI18nMock({
+    'CART.DIALOG_TITLE': 'Cart',
+    'CART.EMPTY_DIALOG': 'Your cart is empty!',
+    'CART.EMPTY_DIALOG_SUBTITLE': 'Go check out our products',
+    'CART.GO_SHOPPING': 'Go Shopping',
+    'CART.CONTINUE_SHOPPING': 'Continue Shopping',
+    'CART.CHECKOUT': 'Checkout',
+    'CART.PRODUCT_NAME': 'Product Name',
+    'CART.QUANTITY': 'Quantity',
+    'CART.SUBTOTAL': 'Subtotal',
+    'CART.TOTAL': 'Total',
+    'CART.COUPON_PLACEHOLDER': 'Enter coupon code',
+    'CART.APPLY_COUPON': 'Apply Coupon',
+    'CART.DISCOUNT_PRICE': 'Discounted Price',
+    'CART.COUPON_APPLIED': 'Coupon Applied',
+    'CART.DISCOUNT': 'Discount',
   }),
-}))
+)
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush, replace: vi.fn(), back: vi.fn() }),
@@ -131,13 +127,7 @@ describe('Cart', () => {
   describe('when authenticated with empty cart', () => {
     beforeEach(() => {
       mockAuthState = createMockAuthState({
-        user: {
-          id: 'user-1',
-          email: 'test@example.com',
-          name: 'Test',
-          image: null,
-          role: 'USER',
-        },
+        user: { ...MOCK_USER, name: 'Test' },
         isAuthenticated: true,
       })
     })
@@ -179,13 +169,7 @@ describe('Cart', () => {
   describe('when authenticated with items in cart', () => {
     beforeEach(() => {
       mockAuthState = createMockAuthState({
-        user: {
-          id: 'user-1',
-          email: 'test@example.com',
-          name: 'Test',
-          image: null,
-          role: 'USER',
-        },
+        user: { ...MOCK_USER, name: 'Test' },
         isAuthenticated: true,
       })
       mockGlobalState = {

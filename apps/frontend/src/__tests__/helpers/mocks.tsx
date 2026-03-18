@@ -113,3 +113,30 @@ export function createI18nModuleMock() {
     },
   }
 }
+
+/** Common translation maps for reuse across tests */
+export const NAV_TRANSLATIONS: Record<string, string> = {
+  'NAV.HOME': 'Home',
+  'NAV.PRODUCTS': 'Products',
+  'NAV.CART': 'Cart',
+  'NAV.LOGIN': 'Login',
+  'NAV.LOGOUT': 'Logout',
+  'NAV.ADMIN_PANEL': 'Admin Panel',
+}
+
+/** Common user fixtures */
+export const MOCK_USER = {
+  id: 'user-1',
+  email: 'test@example.com',
+  name: 'Test User',
+  image: null as string | null,
+  role: 'USER' as const,
+}
+
+export const MOCK_ADMIN = {
+  id: 'admin-1',
+  email: 'castle2668@gmail.com',
+  name: 'Admin',
+  image: null as string | null,
+  role: 'ADMIN' as const,
+}

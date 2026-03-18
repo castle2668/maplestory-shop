@@ -2,25 +2,21 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'CART.PRODUCT_NAME': 'Product Name',
-        'CART.QUANTITY': 'Quantity',
-        'CART.SUBTOTAL': 'Subtotal',
-        'CART.TOTAL': 'Total',
-        'CART.DISCOUNT_PRICE': 'Discounted Price',
-        'CART.COUPON_PLACEHOLDER': 'Enter coupon code',
-        'CART.APPLY_COUPON': 'Apply Coupon',
-        'CART.COUPON_APPLIED': 'Coupon Applied',
-        'CART.DISCOUNT': 'Discount',
-      }
-      return translations[key] || key
-    },
-    i18n: { language: 'en', changeLanguage: vi.fn() },
+import { createI18nMock } from '@/__tests__/helpers/mocks'
+
+vi.mock('react-i18next', () =>
+  createI18nMock({
+    'CART.PRODUCT_NAME': 'Product Name',
+    'CART.QUANTITY': 'Quantity',
+    'CART.SUBTOTAL': 'Subtotal',
+    'CART.TOTAL': 'Total',
+    'CART.DISCOUNT_PRICE': 'Discounted Price',
+    'CART.COUPON_PLACEHOLDER': 'Enter coupon code',
+    'CART.APPLY_COUPON': 'Apply Coupon',
+    'CART.COUPON_APPLIED': 'Coupon Applied',
+    'CART.DISCOUNT': 'Discount',
   }),
-}))
+)
 
 import type { ICart } from '@maplestory-shop/shared-types'
 

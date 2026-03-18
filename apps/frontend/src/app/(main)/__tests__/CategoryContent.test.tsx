@@ -2,24 +2,20 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'CATEGORY.ALL': 'All Products',
-        'CATEGORY.HOT': 'Hot Items',
-        'CATEGORY.NEW': 'New Arrivals',
-        'CATEGORY.MAPLE_WEAPON': 'Maple Weapons',
-        'CATEGORY.MAPLE_ARMOR': 'Maple Armor',
-        'CATEGORY.UNWELCOME_GUEST': 'Unwelcome Guest',
-        'PRODUCT.VIEW_MORE': 'View More',
-        'PRODUCT.ADD_TO_CART': 'Add to Cart',
-      }
-      return translations[key] || key
-    },
-    i18n: { language: 'en', changeLanguage: vi.fn() },
+import { createI18nMock } from '@/__tests__/helpers/mocks'
+
+vi.mock('react-i18next', () =>
+  createI18nMock({
+    'CATEGORY.ALL': 'All Products',
+    'CATEGORY.HOT': 'Hot Items',
+    'CATEGORY.NEW': 'New Arrivals',
+    'CATEGORY.MAPLE_WEAPON': 'Maple Weapons',
+    'CATEGORY.MAPLE_ARMOR': 'Maple Armor',
+    'CATEGORY.UNWELCOME_GUEST': 'Unwelcome Guest',
+    'PRODUCT.VIEW_MORE': 'View More',
+    'PRODUCT.ADD_TO_CART': 'Add to Cart',
   }),
-}))
+)
 
 vi.mock('next/link', () => ({
   default: ({

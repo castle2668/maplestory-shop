@@ -3,28 +3,18 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  createI18nMock,
   createI18nModuleMock,
   createMockAuthState,
   createNextLinkMock,
   createNextNavigationMock,
+  MOCK_ADMIN,
+  MOCK_USER,
   type MockAuthState,
+  NAV_TRANSLATIONS,
 } from '@/__tests__/helpers/mocks'
 
-const NAV_TRANSLATIONS: Record<string, string> = {
-  'NAV.HOME': 'Home',
-  'NAV.PRODUCTS': 'Products',
-  'NAV.CART': 'Cart',
-  'NAV.LOGIN': 'Login',
-  'NAV.LOGOUT': 'Logout',
-  'NAV.ADMIN_PANEL': 'Admin Panel',
-}
-
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => NAV_TRANSLATIONS[key] || key,
-    i18n: { language: 'en', changeLanguage: vi.fn() },
-  }),
-}))
+vi.mock('react-i18next', () => createI18nMock(NAV_TRANSLATIONS))
 
 vi.mock('next/navigation', () => createNextNavigationMock())
 vi.mock('next/link', () => createNextLinkMock())
@@ -67,13 +57,7 @@ describe('MobileDrawer', () => {
   describe('when authenticated', () => {
     beforeEach(() => {
       mockAuthState = createMockAuthState({
-        user: {
-          id: 'user-1',
-          email: 'test@example.com',
-          name: 'Test User',
-          image: null,
-          role: 'USER',
-        },
+        user: MOCK_USER,
         isAuthenticated: true,
         logout: mockLogout,
       })
@@ -124,13 +108,7 @@ describe('MobileDrawer', () => {
   describe('when authenticated as admin', () => {
     beforeEach(() => {
       mockAuthState = createMockAuthState({
-        user: {
-          id: 'admin-1',
-          email: 'castle2668@gmail.com',
-          name: 'Admin',
-          image: null,
-          role: 'ADMIN',
-        },
+        user: MOCK_ADMIN,
         isAuthenticated: true,
         logout: mockLogout,
       })
