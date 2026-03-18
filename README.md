@@ -9,6 +9,8 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![pnpm](https://img.shields.io/badge/pnpm-Monorepo-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
 [![Deployed on Vercel](https://img.shields.io/badge/Vercel-Deployed-000?logo=vercel)](https://maplestory-shop.vercel.app/)
+![Frontend Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/castle2668/202bc95f0efcbf517c542fd859e2dafc/raw/frontend-coverage.json)
+![Backend Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/castle2668/202bc95f0efcbf517c542fd859e2dafc/raw/backend-coverage.json)
 
 歡迎來到楓之谷商城，這是我的電商網站作品，裡面充滿著我對前端開發與 MapleStory 的熱愛 🍁
 
@@ -64,6 +66,7 @@
 - [後端實作](./docs/architecture/backend.md) — NestJS 模組、API 端點、資料庫 Schema
 - [認證與授權](./docs/architecture/authorization.md) — OAuth、JWT、Token Rotation、Guard
 - [部署指南](./docs/deployment/README.md) — Vercel + Zeabur + Neon、Docker、環境變數
+- [Release 管理](./docs/release/README.md) — 分支策略、SemVer 版本規範、發佈流程
 
 ## 🔍 Introduction | 前端畫面介紹
 
