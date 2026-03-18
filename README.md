@@ -9,6 +9,7 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![pnpm](https://img.shields.io/badge/pnpm-Monorepo-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
 [![Deployed on Vercel](https://img.shields.io/badge/Vercel-Deployed-000?logo=vercel)](https://maplestory-shop.vercel.app/)
+
 ![Frontend Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/castle2668/202bc95f0efcbf517c542fd859e2dafc/raw/frontend-coverage.json)
 ![Backend Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/castle2668/202bc95f0efcbf517c542fd859e2dafc/raw/backend-coverage.json)
 
