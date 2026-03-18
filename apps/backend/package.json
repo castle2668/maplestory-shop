@@ -90,8 +90,15 @@
       "^.+\\.(t|j)s$": "ts-jest"
     },
     "collectCoverageFrom": [
-      "**/*.(t|j)s"
+      "**/*.service.ts",
+      "**/*.controller.ts",
+      "**/*.guard.ts",
+      "**/*.strategy.ts",
+      "!**/*.module.ts",
+      "!**/main.ts",
+      "!**/prisma.service.ts"
     ],
+    "coverageReporters": ["text", "json-summary", "lcov"],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
   }
