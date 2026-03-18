@@ -73,7 +73,9 @@ describe('backendFetch', () => {
       ok: true,
       text: vi.fn().mockResolvedValue(JSON.stringify({ data: 'test' })),
     }
-    vi.mocked(global.fetch).mockResolvedValue(mockResponse as Response)
+    vi.mocked(global.fetch).mockResolvedValue(
+      mockResponse as unknown as Response,
+    )
 
     const result = await backendFetch('/products')
 
@@ -93,7 +95,9 @@ describe('backendFetch', () => {
       ok: true,
       text: vi.fn().mockResolvedValue(JSON.stringify({ success: true })),
     }
-    vi.mocked(global.fetch).mockResolvedValue(mockResponse as Response)
+    vi.mocked(global.fetch).mockResolvedValue(
+      mockResponse as unknown as Response,
+    )
 
     const body = { name: 'Test Product' }
     await backendFetch('/products', { method: 'POST', body })
@@ -113,7 +117,9 @@ describe('backendFetch', () => {
       ok: true,
       text: vi.fn().mockResolvedValue(JSON.stringify({ data: 'secure' })),
     }
-    vi.mocked(global.fetch).mockResolvedValue(mockResponse as Response)
+    vi.mocked(global.fetch).mockResolvedValue(
+      mockResponse as unknown as Response,
+    )
 
     await backendFetch('/cart', { accessToken: 'my-token' })
 
@@ -132,7 +138,9 @@ describe('backendFetch', () => {
       ok: true,
       text: vi.fn().mockResolvedValue(''),
     }
-    vi.mocked(global.fetch).mockResolvedValue(mockResponse as Response)
+    vi.mocked(global.fetch).mockResolvedValue(
+      mockResponse as unknown as Response,
+    )
 
     const result = await backendFetch('/empty')
     expect(result).toBeNull()
@@ -204,7 +212,9 @@ describe('backendFetch', () => {
       ok: true,
       text: vi.fn().mockResolvedValue(JSON.stringify({ updated: true })),
     }
-    vi.mocked(global.fetch).mockResolvedValue(mockResponse as Response)
+    vi.mocked(global.fetch).mockResolvedValue(
+      mockResponse as unknown as Response,
+    )
 
     await backendFetch('/products/1', {
       method: 'PUT',
@@ -222,7 +232,9 @@ describe('backendFetch', () => {
       ok: true,
       text: vi.fn().mockResolvedValue(''),
     }
-    vi.mocked(global.fetch).mockResolvedValue(mockResponse as Response)
+    vi.mocked(global.fetch).mockResolvedValue(
+      mockResponse as unknown as Response,
+    )
 
     await backendFetch('/products/1', { method: 'DELETE' })
 

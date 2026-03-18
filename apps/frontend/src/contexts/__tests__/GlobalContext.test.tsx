@@ -500,12 +500,15 @@ describe('GlobalContext', () => {
   describe('buyNow', () => {
     it('should add to cart, refresh, and navigate on success', async () => {
       const mockPush = vi.fn()
-      vi.mocked(await import('next/navigation')).useRouter = () =>
-        ({
-          push: mockPush,
-          replace: vi.fn(),
-          back: vi.fn(),
-        }) as ReturnType<typeof import('next/navigation').useRouter>
+
+      ;(vi.mocked(await import('next/navigation')).useRouter as any) = () => ({
+        push: mockPush,
+        replace: vi.fn(),
+        back: vi.fn(),
+        forward: vi.fn(),
+        refresh: vi.fn(),
+        prefetch: vi.fn(),
+      })
 
       mockApiAddCart.mockResolvedValue({
         data: { success: true, message: 'Added' },
