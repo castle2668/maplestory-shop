@@ -10,6 +10,11 @@
 [![pnpm](https://img.shields.io/badge/pnpm-Monorepo-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
 [![Deployed on Vercel](https://img.shields.io/badge/Vercel-Deployed-000?logo=vercel)](https://maplestory-shop.vercel.app/)
 
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=castle2668_maplestory-shop&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=castle2668_maplestory-shop)
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=castle2668_maplestory-shop&metric=bugs)](https://sonarcloud.io/summary/new_code?id=castle2668_maplestory-shop)
+[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=castle2668_maplestory-shop&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=castle2668_maplestory-shop)
+[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=castle2668_maplestory-shop&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=castle2668_maplestory-shop)
+
 ![Frontend Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/castle2668/202bc95f0efcbf517c542fd859e2dafc/raw/frontend-coverage.json)
 ![Backend Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/castle2668/202bc95f0efcbf517c542fd859e2dafc/raw/backend-coverage.json)
 
@@ -46,7 +51,7 @@
 
 - 前端：Next.js 16、React 19、TypeScript、Tailwind CSS、Shadcn UI、NextAuth、Axios、i18next、Swiper
 - 後端：NestJS 11、Prisma 7、TypeScript、PostgreSQL 16、Passport + JWT、Swagger
-- 開發工具：pnpm、TurboRepo、Docker、Sentry
+- 開發工具：pnpm、TurboRepo、Docker、Sentry、SonarCloud
 
 ## 🌐 部署架構
 
