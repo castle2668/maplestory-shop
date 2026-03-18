@@ -2,12 +2,16 @@ import './instrument'
 import { NestFactory } from '@nestjs/core'
 import { ValidationPipe, VersioningType } from '@nestjs/common'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
+import { Logger } from 'nestjs-pino'
 import helmet from 'helmet'
 import { AppModule } from './app.module'
 import { HttpExceptionFilter } from './common/filters/http-exception.filter'
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule)
+  const app = await NestFactory.create(AppModule, { bufferLogs: true })
+
+  // 使用 Pino 作為應用程式日誌（替代預設的 ConsoleLogger）
+  app.useLogger(app.get(Logger))
 
   // Security headers（防 clickjacking、MIME sniffing 等常見攻擊）
   app.use(helmet())
