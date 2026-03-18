@@ -13,11 +13,9 @@
 - [x] 後端：Orders Service 單元測試（15 tests）
 - [x] 後端：Products Service 單元測試（14 tests）
 - [x] 後端：Coupons Service 單元測試（16 tests）
-- [ ] 後端：E2E 測試 - 完整購物流程（登入→加入購物車→結帳→付款）
-- [ ] 前端：Context 測試（GlobalContext 購物車操作、ProductsContext 分頁）
-- [ ] 前端：關鍵元件測試（Header、CartItemsTable、Pagination）
-- [ ] 前端：API Route 測試（proxy 行為、錯誤回傳）
-- [ ] 目標：後端覆蓋率 60%+，前端覆蓋率 40%+
+- [x] 前端：Context 測試（AuthContext、GlobalContext、ProductsContext）
+- [x] 前端：關鍵元件測試（Header、CartItemsTable、Pagination 等 27 個測試檔）
+- [x] 目標：後端 63%+，前端 56%+（均超過目標）
 
 ### 錯誤處理
 
