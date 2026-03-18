@@ -259,21 +259,27 @@ pnpm test:cov            # 測試覆蓋率
 - Commit message 格式：
 
   ```text
-  Type(Scope): Subject sentence case
+  Type(Scope): Subject
 
   1. First change description.
   2. Second change description.
 
+  Note:
+  1. Please run "pnpm install" to apply this commit.
   ```
 
-  - **Header（最長 72 字元）:** `Type(Scope): Subject`
+  - **Header（最長 72 字元）:** `Type(Scope): Subject` 或 `Type(Scope)!: Subject`（重大變更）
     - **Type（必填，首字大寫）:** `Build`, `Chore`, `CI`, `Deprecate`, `Docs`, `Feat`, `Fix`, `Perf`, `Refactor`, `Release`, `Test`, `Revert`, `Style`
     - **Scope（必填，首字大寫）:** `API`, `Config`, `Framework`, `Function`, `Git`, `Infra`, `Lang`, `Module`, `Project`, `Theme`, `Vendor`, `Views`
-    - **Subject:** sentence case，不得為空
+    - **Subject:** 祈使句，首字大寫，不帶主語，結尾不加符號。常用動詞：Add, Fix, Remove, Rename, Replace, Simplify, Update, Upgrade
     - **Breaking Change:** 若 Footer 含 `BREAKING CHANGE:`，Header 必須加 `!`（例如 `Feat(API)!: Remove legacy endpoint`）
-  - **Body（與 Header 之間空一行）:** 條列式以數字開頭，每行以 `.` 結尾，格式為 `1. xxxx.`
-  - **Footer:** 預設不加。需要時可用 `NOTE:` 或 `BREAKING CHANGE:`（每行最長 100 字元）
-  - **分批 Commit:** 相關的變更歸為同一個 commit，不需要把所有修改塞進一個 commit。例如後端修復一個、前端修復一個、測試修復一個，依功能或模組分門別類提交。
+  - **Body（與 Header 之間空一行）:** 條列式以阿拉伯數字開頭，每行首字大寫，以 `.` 結尾，格式為 `1. Xxxx.`。依重要度排序，無法區分則依首字字母排列
+  - **Footer（選填，與 Body 之間空一行）:** 關鍵字順序為 `BREAKING CHANGE:` → `Note:` → `Reference:`。內容同樣使用條列格式 `1. Xxxx.`（每行最長 100 字元）
+    - `BREAKING CHANGE:` 與 Body 之間須空**兩行**
+    - `Note:` 備忘說明（如 `1. Please run "pnpm install" to apply this commit.`）
+    - `Reference:` 參考資料、Issue Key
+  - **分批 Commit:** 相關的變更歸為同一個 commit，不需要把所有修改塞進一個 commit。例如後端修復一個、前端修復一個、測試修復一個，依功能或模組分門別類提交
+  - **不使用顏文字或表情符號**
 
 ### Deployment
 

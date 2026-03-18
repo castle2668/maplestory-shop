@@ -9,6 +9,9 @@ on:
       - main
       - dev
 
+permissions:
+  contents: read
+
 jobs:
   ci:
     name: Lint, Typecheck & Test
@@ -36,5 +39,48 @@ jobs:
       - name: Typecheck (Frontend)
         run: pnpm --filter frontend typecheck
 
+      - name: Test (Frontend)
+        run: pnpm --filter frontend test:cov
+
       - name: Test (Backend)
-        run: pnpm --filter backend test
+        run: pnpm --filter backend test:cov
+
+      - name: Extract frontend coverage
+        if: github.ref == 'refs/heads/main'
+        id: frontend-coverage
+        run: |
+          PCT=$(node -e "const c = require('./apps/frontend/coverage/coverage-summary.json'); console.log(c.total.lines.pct)")
+          echo "coverage=$PCT" >> "$GITHUB_OUTPUT"
+
+      - name: Extract backend coverage
+        if: github.ref == 'refs/heads/main'
+        id: backend-coverage
+        run: |
+          PCT=$(node -e "const c = require('./apps/backend/coverage/coverage-summary.json'); console.log(c.total.lines.pct)")
+          echo "coverage=$PCT" >> "$GITHUB_OUTPUT"
+
+      - name: Update frontend coverage badge
+        if: github.ref == 'refs/heads/main'
+        uses: Schneegans/dynamic-badges-action@e9a478b16159b4d31420099ba146cdc50f134483 # v1.7.0
+        with:
+          auth: ${{ secrets.GIST_SECRET }}
+          gistID: ${{ vars.COVERAGE_GIST_ID }}
+          filename: frontend-coverage.json
+          label: Frontend Coverage
+          message: ${{ steps.frontend-coverage.outputs.coverage }}%
+          valColorRange: ${{ steps.frontend-coverage.outputs.coverage }}
+          minColorRange: 0
+          maxColorRange: 100
+
+      - name: Update backend coverage badge
+        if: github.ref == 'refs/heads/main'
+        uses: Schneegans/dynamic-badges-action@e9a478b16159b4d31420099ba146cdc50f134483 # v1.7.0
+        with:
+          auth: ${{ secrets.GIST_SECRET }}
+          gistID: ${{ vars.COVERAGE_GIST_ID }}
+          filename: backend-coverage.json
+          label: Backend Coverage
+          message: ${{ steps.backend-coverage.outputs.coverage }}%
+          valColorRange: ${{ steps.backend-coverage.outputs.coverage }}
+          minColorRange: 0
+          maxColorRange: 100

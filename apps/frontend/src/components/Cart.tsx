@@ -157,6 +157,7 @@ const Cart = () => {
               height={88}
               style={{ objectFit: 'contain' }}
               loading="eager"
+              unoptimized
             />
             <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
               {state.cart.items.length}

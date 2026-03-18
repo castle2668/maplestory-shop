@@ -3,4 +3,5 @@ node_modules
 build
 dist
 public
+coverage
 next-env.d.ts

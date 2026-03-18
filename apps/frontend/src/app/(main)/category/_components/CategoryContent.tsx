@@ -107,6 +107,7 @@ const CategoryContent = () => {
                     width={50}
                     height={50}
                     style={{ objectFit: 'contain' }}
+                    unoptimized={cat.image.endsWith('.gif')}
                   />
                   <span className="ml-4 font-bold">{cat.label}</span>
                 </button>
