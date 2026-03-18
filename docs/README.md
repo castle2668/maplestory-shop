@@ -14,3 +14,4 @@
 ### 維運
 
 - **[部署指南](./deployment/README.md)** — 本地開發環境、雲端部署（Vercel + Zeabur + Neon）、Docker、Google OAuth 設定
+- **[Release 管理](./release/README.md)** — 分支策略、版本規範（SemVer）、發佈流程、Hotfix SOP
