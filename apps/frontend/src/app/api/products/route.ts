@@ -11,7 +11,7 @@ interface ProductsResponse {
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams
-    const page = parseInt(searchParams.get('page') || '1', 10)
+    const page = Number.parseInt(searchParams.get('page') || '1', 10)
     const limit = 10
 
     const result = await backendFetch<ProductsResponse>(

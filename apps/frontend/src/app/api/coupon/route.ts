@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { data } = body
 
-    if (!data || !data.code) {
+    if (!data?.code) {
       return NextResponse.json(
         { success: false, message: '請輸入優惠券代碼' },
         { status: 400 },

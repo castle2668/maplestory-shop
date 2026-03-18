@@ -8,9 +8,9 @@ import { useAuth } from '@/contexts/AuthContext'
 
 export default function AdminLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode
-}) {
+}>) {
   const router = useRouter()
   const { loading, isAuthenticated } = useAuth()
 

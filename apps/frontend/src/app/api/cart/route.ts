@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { data } = body
 
-    if (!data || !data.productId) {
+    if (!data?.productId) {
       return NextResponse.json(
         { success: false, message: '缺少商品資料' },
         { status: 400 },
