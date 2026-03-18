@@ -10,6 +10,7 @@ vi.mock('next/image', () => ({
     alt: string
     src: string
     [key: string]: unknown
+    // eslint-disable-next-line @next/next/no-img-element
   }) => <img alt={alt} src={src} {...props} />,
 }))
 

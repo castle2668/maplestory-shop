@@ -2,10 +2,18 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import {
+  createMockAuthState,
+  createNextImageMock,
+  type MockAuthState,
+} from '@/__tests__/helpers/mocks'
+
+const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }))
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => {
-      const translations: Record<string, string> = {
+      const t: Record<string, string> = {
         'CART.DIALOG_TITLE': 'Cart',
         'CART.EMPTY_DIALOG': 'Your cart is empty!',
         'CART.EMPTY_DIALOG_SUBTITLE': 'Go check out our products',
@@ -22,42 +30,19 @@ vi.mock('react-i18next', () => ({
         'CART.COUPON_APPLIED': 'Coupon Applied',
         'CART.DISCOUNT': 'Discount',
       }
-      return translations[key] || key
+      return t[key] || key
     },
     i18n: { language: 'en', changeLanguage: vi.fn() },
   }),
 }))
 
-const mockPush = vi.fn()
-
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: mockPush,
-    replace: vi.fn(),
-    back: vi.fn(),
-  }),
+  useRouter: () => ({ push: mockPush, replace: vi.fn(), back: vi.fn() }),
   usePathname: () => '/',
 }))
+vi.mock('next/image', () => createNextImageMock())
 
-vi.mock('next/image', () => ({
-  default: ({
-    alt,
-    src,
-    ...props
-  }: {
-    alt: string
-    src: string
-    [key: string]: unknown
-  }) => <img alt={alt} src={src} {...props} />,
-}))
-
-let mockAuthState: {
-  user: Record<string, unknown> | null
-  isAuthenticated: boolean
-  loading: boolean
-  loginWithGoogle: () => Promise<void>
-  logout: () => Promise<void>
-}
+let mockAuthState: MockAuthState
 
 let mockGlobalState: {
   state: {
@@ -99,22 +84,11 @@ import Cart from '../Cart'
 describe('Cart', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockAuthState = {
-      user: null,
-      isAuthenticated: false,
-      loading: false,
-      loginWithGoogle: vi.fn(),
-      logout: vi.fn(),
-    }
+    mockAuthState = createMockAuthState()
     mockGlobalState = {
       state: {
         isLoading: false,
-        cart: {
-          items: [],
-          total: 0,
-          finalTotal: 0,
-          coupon: null,
-        },
+        cart: { items: [], total: 0, finalTotal: 0, coupon: null },
       },
       removeCart: vi.fn(),
       addCouponCode: vi.fn(),
@@ -125,7 +99,6 @@ describe('Cart', () => {
 
   it('should render the cart button', () => {
     render(<Cart />)
-
     expect(screen.getByLabelText('cart')).toBeInTheDocument()
   })
 
@@ -134,8 +107,6 @@ describe('Cart', () => {
     render(<Cart />)
 
     await user.click(screen.getByLabelText('cart'))
-
-    // Dialog should be open with title
     expect(screen.getByText('Cart')).toBeInTheDocument()
   })
 
@@ -145,7 +116,6 @@ describe('Cart', () => {
       render(<Cart />)
 
       await user.click(screen.getByLabelText('cart'))
-
       expect(screen.getByText('使用 Google 帳號登入')).toBeInTheDocument()
     })
 
@@ -154,25 +124,22 @@ describe('Cart', () => {
       render(<Cart />)
 
       await user.click(screen.getByLabelText('cart'))
-
       expect(screen.getByText('Continue Shopping')).toBeInTheDocument()
     })
   })
 
   describe('when authenticated with empty cart', () => {
     beforeEach(() => {
-      mockAuthState = {
+      mockAuthState = createMockAuthState({
         user: {
           id: 'user-1',
           email: 'test@example.com',
           name: 'Test',
+          image: null,
           role: 'USER',
         },
         isAuthenticated: true,
-        loading: false,
-        loginWithGoogle: vi.fn(),
-        logout: vi.fn(),
-      }
+      })
     })
 
     it('should show empty cart message', async () => {
@@ -181,7 +148,6 @@ describe('Cart', () => {
 
       await user.click(screen.getByLabelText('cart'))
 
-      // Text spans multiple elements inside h5, so use a function matcher
       expect(
         screen.getByText((_content, element) => {
           return (
@@ -197,7 +163,6 @@ describe('Cart', () => {
       render(<Cart />)
 
       await user.click(screen.getByLabelText('cart'))
-
       expect(screen.getByText('Go Shopping')).toBeInTheDocument()
     })
 
@@ -207,25 +172,22 @@ describe('Cart', () => {
 
       await user.click(screen.getByLabelText('cart'))
       await user.click(screen.getByText('Go Shopping'))
-
       expect(mockPush).toHaveBeenCalledWith('/category')
     })
   })
 
   describe('when authenticated with items in cart', () => {
     beforeEach(() => {
-      mockAuthState = {
+      mockAuthState = createMockAuthState({
         user: {
           id: 'user-1',
           email: 'test@example.com',
           name: 'Test',
+          image: null,
           role: 'USER',
         },
         isAuthenticated: true,
-        loading: false,
-        loginWithGoogle: vi.fn(),
-        logout: vi.fn(),
-      }
+      })
       mockGlobalState = {
         state: {
           isLoading: false,
@@ -261,7 +223,6 @@ describe('Cart', () => {
       render(<Cart />)
 
       await user.click(screen.getByLabelText('cart'))
-
       expect(screen.getByText('Maple Sword')).toBeInTheDocument()
     })
 
@@ -270,7 +231,6 @@ describe('Cart', () => {
       render(<Cart />)
 
       await user.click(screen.getByLabelText('cart'))
-
       expect(screen.getByText('Checkout')).toBeInTheDocument()
       expect(screen.getByText('Continue Shopping')).toBeInTheDocument()
     })
@@ -281,23 +241,18 @@ describe('Cart', () => {
 
       await user.click(screen.getByLabelText('cart'))
       await user.click(screen.getByText('Checkout'))
-
       expect(mockPush).toHaveBeenCalledWith('/customerOrder')
     })
   })
 
   describe('when auth is loading', () => {
     it('should show loading state', async () => {
-      mockAuthState = {
-        ...mockAuthState,
-        loading: true,
-      }
+      mockAuthState = createMockAuthState({ loading: true })
 
       const user = userEvent.setup()
       render(<Cart />)
 
       await user.click(screen.getByLabelText('cart'))
-
       expect(screen.getByText('載入中...')).toBeInTheDocument()
     })
   })

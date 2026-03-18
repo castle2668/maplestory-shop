@@ -2,19 +2,25 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const mockPush = vi.fn()
+import { createNextLinkMock } from '@/__tests__/helpers/mocks'
+
+const { mockPush, mockLogout, mockUpdateMessage } = vi.hoisted(() => ({
+  mockPush: vi.fn(),
+  mockLogout: vi.fn(),
+  mockUpdateMessage: vi.fn(),
+}))
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => {
-      const translations: Record<string, string> = {
+      const t: Record<string, string> = {
         'ADMIN.NAV.PRODUCTS': 'Products',
         'ADMIN.NAV.ORDERS': 'Orders',
         'ADMIN.NAV.COUPONS': 'Coupons',
         'ADMIN.NAV.LOGOUT': 'Logout',
         'ADMIN.NAV.LOGOUT_SUCCESS': 'Logged out successfully',
       }
-      return translations[key] || key
+      return t[key] || key
     },
     i18n: { language: 'en', changeLanguage: vi.fn() },
   }),
@@ -22,42 +28,16 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/admin/products',
-  useRouter: () => ({
-    push: mockPush,
-    replace: vi.fn(),
-    back: vi.fn(),
-  }),
+  useRouter: () => ({ push: mockPush, replace: vi.fn(), back: vi.fn() }),
 }))
-
-vi.mock('next/link', () => ({
-  default: ({
-    children,
-    href,
-    ...rest
-  }: {
-    children: React.ReactNode
-    href: string
-    [key: string]: unknown
-  }) => (
-    <a href={href} {...rest}>
-      {children}
-    </a>
-  ),
-}))
-
-const mockLogout = vi.fn()
-const mockUpdateMessage = vi.fn()
+vi.mock('next/link', () => createNextLinkMock())
 
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({
-    logout: mockLogout,
-  }),
+  useAuth: () => ({ logout: mockLogout }),
 }))
 
 vi.mock('@/contexts/GlobalContext', () => ({
-  useGlobal: () => ({
-    updateMessage: mockUpdateMessage,
-  }),
+  useGlobal: () => ({ updateMessage: mockUpdateMessage }),
 }))
 
 import AdminNavbar from '../admin/Navbar'
@@ -85,7 +65,6 @@ describe('AdminNavbar', () => {
 
   it('should render logout button', () => {
     render(<AdminNavbar />)
-
     expect(screen.getAllByText('Logout').length).toBeGreaterThanOrEqual(1)
   })
 
@@ -93,7 +72,6 @@ describe('AdminNavbar', () => {
     const user = userEvent.setup()
     render(<AdminNavbar />)
 
-    // Click the desktop logout button (there are multiple - desktop nav + mobile drawer)
     const logoutButtons = screen.getAllByText('Logout')
     await user.click(logoutButtons[0])
 
@@ -107,7 +85,6 @@ describe('AdminNavbar', () => {
 
   it('should render mobile menu button', () => {
     render(<AdminNavbar />)
-
     expect(screen.getByLabelText('open drawer')).toBeInTheDocument()
   })
 })

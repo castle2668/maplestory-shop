@@ -2,51 +2,40 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import {
+  createMockAuthState,
+  createNextLinkMock,
+  createNextNavigationMock,
+  type MockAuthState,
+} from '@/__tests__/helpers/mocks'
+
+const NAV_TRANSLATIONS: Record<string, string> = {
+  'NAV.HOME': 'Home',
+  'NAV.PRODUCTS': 'Products',
+  'NAV.CART': 'Cart',
+  'NAV.LOGIN': 'Login',
+  'NAV.LOGOUT': 'Logout',
+  'NAV.ADMIN_PANEL': 'Admin Panel',
+}
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'NAV.HOME': 'Home',
-        'NAV.PRODUCTS': 'Products',
-        'NAV.CART': 'Cart',
-        'NAV.LOGIN': 'Login',
-        'NAV.LOGOUT': 'Logout',
-        'NAV.ADMIN_PANEL': 'Admin Panel',
-      }
-      return translations[key] || key
-    },
+    t: (key: string) => NAV_TRANSLATIONS[key] || key,
     i18n: { language: 'en', changeLanguage: vi.fn() },
   }),
 }))
 
-vi.mock('next/navigation', () => ({
-  usePathname: () => '/',
-}))
-
-vi.mock('next/link', () => ({
-  default: ({
-    children,
-    href,
-    ...rest
-  }: {
-    children: React.ReactNode
-    href: string
-    [key: string]: unknown
-  }) => (
-    <a href={href} {...rest}>
-      {children}
-    </a>
-  ),
-}))
+vi.mock('next/navigation', () => createNextNavigationMock())
+vi.mock('next/link', () => createNextLinkMock())
 
 const mockLogout = vi.fn()
 const mockLoginWithGoogle = vi.fn()
+let mockAuthState: MockAuthState
 
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => mockAuthState,
 }))
 
-// Mock the LanguageSwitcher and MobileDrawer since they have complex internal state
 vi.mock('../LanguageSwitcher', () => ({
   default: () => <div data-testid="language-switcher">Language Switcher</div>,
 }))
@@ -60,32 +49,15 @@ vi.mock('../MobileDrawer', () => ({
     ) : null,
 }))
 
-let mockAuthState: {
-  user: {
-    id: string
-    email: string
-    name: string
-    image: string | null
-    role: 'USER' | 'ADMIN'
-  } | null
-  isAuthenticated: boolean
-  loading: boolean
-  loginWithGoogle: () => Promise<void>
-  logout: () => Promise<void>
-}
-
 import Header from '../Header'
 
 describe('Header', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockAuthState = {
-      user: null,
-      isAuthenticated: false,
-      loading: false,
+    mockAuthState = createMockAuthState({
       loginWithGoogle: mockLoginWithGoogle,
       logout: mockLogout,
-    }
+    })
   })
 
   describe('when not authenticated', () => {
@@ -107,26 +79,23 @@ describe('Header', () => {
 
     it('should render login link when not authenticated', () => {
       render(<Header />)
-
       expect(screen.getByText('Login')).toBeInTheDocument()
     })
 
     it('should not render logout option when not authenticated', () => {
       render(<Header />)
-
       expect(screen.queryByText('Logout')).not.toBeInTheDocument()
     })
 
     it('should not show admin panel link when not authenticated', () => {
       render(<Header />)
-
       expect(screen.queryByText('Admin Panel')).not.toBeInTheDocument()
     })
   })
 
   describe('when authenticated as regular user', () => {
     beforeEach(() => {
-      mockAuthState = {
+      mockAuthState = createMockAuthState({
         user: {
           id: 'user-1',
           email: 'user@example.com',
@@ -135,29 +104,25 @@ describe('Header', () => {
           role: 'USER',
         },
         isAuthenticated: true,
-        loading: false,
         loginWithGoogle: mockLoginWithGoogle,
         logout: mockLogout,
-      }
+      })
     })
 
     it('should not render login link', () => {
       render(<Header />)
-
       expect(screen.queryByText('Login')).not.toBeInTheDocument()
     })
 
     it('should render user avatar button', () => {
       render(<Header />)
-
-      // The avatar fallback should contain the first letter of the user's name
       expect(screen.getByText('T')).toBeInTheDocument()
     })
   })
 
   describe('when authenticated as admin', () => {
     beforeEach(() => {
-      mockAuthState = {
+      mockAuthState = createMockAuthState({
         user: {
           id: 'admin-1',
           email: 'castle2668@gmail.com',
@@ -166,15 +131,13 @@ describe('Header', () => {
           role: 'ADMIN',
         },
         isAuthenticated: true,
-        loading: false,
         loginWithGoogle: mockLoginWithGoogle,
         logout: mockLogout,
-      }
+      })
     })
 
     it('should render user avatar with admin styling', () => {
       render(<Header />)
-
       const fallback = screen.getByText('A')
       expect(fallback).toBeInTheDocument()
     })
@@ -183,7 +146,6 @@ describe('Header', () => {
   describe('mobile menu', () => {
     it('should render mobile menu button', () => {
       render(<Header />)
-
       expect(screen.getByLabelText('open drawer')).toBeInTheDocument()
     })
 
@@ -191,9 +153,7 @@ describe('Header', () => {
       const user = userEvent.setup()
       render(<Header />)
 
-      const menuButton = screen.getByLabelText('open drawer')
-      await user.click(menuButton)
-
+      await user.click(screen.getByLabelText('open drawer'))
       expect(screen.getByTestId('mobile-drawer')).toBeInTheDocument()
     })
 
@@ -201,12 +161,8 @@ describe('Header', () => {
       const user = userEvent.setup()
       render(<Header />)
 
-      const menuButton = screen.getByLabelText('open drawer')
-      await user.click(menuButton)
-
-      const closeButton = screen.getByText('Close')
-      await user.click(closeButton)
-
+      await user.click(screen.getByLabelText('open drawer'))
+      await user.click(screen.getByText('Close'))
       expect(screen.queryByTestId('mobile-drawer')).not.toBeInTheDocument()
     })
   })
@@ -214,7 +170,6 @@ describe('Header', () => {
   describe('language switcher', () => {
     it('should render language switcher', () => {
       render(<Header />)
-
       expect(screen.getByTestId('language-switcher')).toBeInTheDocument()
     })
   })

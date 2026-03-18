@@ -120,7 +120,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       updateLoading(false)
     }
-  }, [updateLoading])
+  }, [updateLoading, t])
 
   const updateMessage = useCallback(
     (message: string, status: 'success' | 'danger' | 'warning' | 'info') => {

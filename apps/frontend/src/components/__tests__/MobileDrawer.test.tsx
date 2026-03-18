@@ -2,67 +2,36 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import {
+  createI18nModuleMock,
+  createMockAuthState,
+  createNextLinkMock,
+  createNextNavigationMock,
+  type MockAuthState,
+} from '@/__tests__/helpers/mocks'
+
+const NAV_TRANSLATIONS: Record<string, string> = {
+  'NAV.HOME': 'Home',
+  'NAV.PRODUCTS': 'Products',
+  'NAV.CART': 'Cart',
+  'NAV.LOGIN': 'Login',
+  'NAV.LOGOUT': 'Logout',
+  'NAV.ADMIN_PANEL': 'Admin Panel',
+}
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'NAV.HOME': 'Home',
-        'NAV.PRODUCTS': 'Products',
-        'NAV.CART': 'Cart',
-        'NAV.LOGIN': 'Login',
-        'NAV.LOGOUT': 'Logout',
-        'NAV.ADMIN_PANEL': 'Admin Panel',
-      }
-      return translations[key] || key
-    },
+    t: (key: string) => NAV_TRANSLATIONS[key] || key,
     i18n: { language: 'en', changeLanguage: vi.fn() },
   }),
 }))
 
-vi.mock('next/navigation', () => ({
-  usePathname: () => '/',
-}))
-
-vi.mock('next/link', () => ({
-  default: ({
-    children,
-    href,
-    ...rest
-  }: {
-    children: React.ReactNode
-    href: string
-    [key: string]: unknown
-  }) => (
-    <a href={href} {...rest}>
-      {children}
-    </a>
-  ),
-}))
-
-vi.mock('@/i18n', () => ({
-  SUPPORTED_LANGUAGES: ['zh-TW', 'en', 'ja'] as const,
-  LANGUAGE_NAMES: {
-    'zh-TW': '繁體中文',
-    en: 'English',
-    ja: '日本語',
-  },
-}))
+vi.mock('next/navigation', () => createNextNavigationMock())
+vi.mock('next/link', () => createNextLinkMock())
+vi.mock('@/i18n', () => createI18nModuleMock())
 
 const mockLogout = vi.fn()
-
-let mockAuthState: {
-  user: {
-    id: string
-    email: string
-    name: string
-    image: string | null
-    role: 'USER' | 'ADMIN'
-  } | null
-  isAuthenticated: boolean
-  loading: boolean
-  loginWithGoogle: () => Promise<void>
-  logout: () => Promise<void>
-}
+let mockAuthState: MockAuthState
 
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => mockAuthState,
@@ -73,19 +42,11 @@ import MobileDrawer from '../MobileDrawer'
 describe('MobileDrawer', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockAuthState = {
-      user: null,
-      isAuthenticated: false,
-      loading: false,
-      loginWithGoogle: vi.fn(),
-      logout: mockLogout,
-    }
+    mockAuthState = createMockAuthState({ logout: mockLogout })
   })
 
   it('should not render content when closed', () => {
     render(<MobileDrawer open={false} onClose={vi.fn()} />)
-
-    // When closed, the drawer content should not be visible
     expect(screen.queryByText('Home')).not.toBeInTheDocument()
   })
 
@@ -100,13 +61,12 @@ describe('MobileDrawer', () => {
 
   it('should not show logout when unauthenticated', () => {
     render(<MobileDrawer open={true} onClose={vi.fn()} />)
-
     expect(screen.queryByText('Logout')).not.toBeInTheDocument()
   })
 
   describe('when authenticated', () => {
     beforeEach(() => {
-      mockAuthState = {
+      mockAuthState = createMockAuthState({
         user: {
           id: 'user-1',
           email: 'test@example.com',
@@ -115,10 +75,8 @@ describe('MobileDrawer', () => {
           role: 'USER',
         },
         isAuthenticated: true,
-        loading: false,
-        loginWithGoogle: vi.fn(),
         logout: mockLogout,
-      }
+      })
     })
 
     it('should show user info when authenticated', () => {
@@ -130,19 +88,16 @@ describe('MobileDrawer', () => {
 
     it('should show logout button when authenticated', () => {
       render(<MobileDrawer open={true} onClose={vi.fn()} />)
-
       expect(screen.getByText('Logout')).toBeInTheDocument()
     })
 
     it('should not show login when authenticated', () => {
       render(<MobileDrawer open={true} onClose={vi.fn()} />)
-
       expect(screen.queryByText('Login')).not.toBeInTheDocument()
     })
 
     it('should not show admin panel for regular users', () => {
       render(<MobileDrawer open={true} onClose={vi.fn()} />)
-
       expect(screen.queryByText('Admin Panel')).not.toBeInTheDocument()
     })
 
@@ -168,7 +123,7 @@ describe('MobileDrawer', () => {
 
   describe('when authenticated as admin', () => {
     beforeEach(() => {
-      mockAuthState = {
+      mockAuthState = createMockAuthState({
         user: {
           id: 'admin-1',
           email: 'castle2668@gmail.com',
@@ -177,15 +132,12 @@ describe('MobileDrawer', () => {
           role: 'ADMIN',
         },
         isAuthenticated: true,
-        loading: false,
-        loginWithGoogle: vi.fn(),
         logout: mockLogout,
-      }
+      })
     })
 
     it('should show admin panel link for admin users', () => {
       render(<MobileDrawer open={true} onClose={vi.fn()} />)
-
       expect(screen.getByText('Admin Panel')).toBeInTheDocument()
     })
   })
@@ -193,8 +145,6 @@ describe('MobileDrawer', () => {
   describe('language switcher', () => {
     it('should render language options', () => {
       render(<MobileDrawer open={true} onClose={vi.fn()} />)
-
-      // The language section should show the current language name
       expect(screen.getByText('English')).toBeInTheDocument()
     })
 
@@ -202,10 +152,8 @@ describe('MobileDrawer', () => {
       const user = userEvent.setup()
       render(<MobileDrawer open={true} onClose={vi.fn()} />)
 
-      // Click the language button to expand
       await user.click(screen.getByText('English'))
 
-      // After expanding, all language options should be visible
       expect(screen.getByText('繁體中文')).toBeInTheDocument()
       expect(screen.getByText('日本語')).toBeInTheDocument()
     })
