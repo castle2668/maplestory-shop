@@ -17,7 +17,7 @@ import { AdminGuard } from '../auth/guards/admin.guard'
 
 @Controller('products')
 export class ProductsController {
-  constructor(private productsService: ProductsService) {}
+  constructor(private readonly productsService: ProductsService) {}
 
   // GET /products - 取得商品列表（公開）
   @Get()
@@ -27,8 +27,8 @@ export class ProductsController {
     @Query('category') category?: string,
   ) {
     return this.productsService.findAll({
-      page: page ? parseInt(page) : undefined,
-      limit: limit ? parseInt(limit) : undefined,
+      page: page ? Number.parseInt(page) : undefined,
+      limit: limit ? Number.parseInt(limit) : undefined,
       category,
     })
   }

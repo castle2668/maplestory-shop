@@ -7,7 +7,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard'
 
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(private readonly authService: AuthService) {}
 
   // POST /auth/oauth/google - Google OAuth 登入
   @Throttle({ default: { limit: 5, ttl: 60000 } }) // 限制：每分鐘最多 5 次登入請求

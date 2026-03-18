@@ -7,7 +7,7 @@ import { PrismaService } from '../prisma/prisma.service'
 
 @Injectable()
 export class OrdersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   // 建立訂單（從購物車結帳）
   async create(
@@ -46,7 +46,7 @@ export class OrdersService {
         where: { code: data.couponCode.toUpperCase() },
       })
 
-      if (!coupon || !coupon.isEnabled || new Date() > coupon.dueDate) {
+      if (!coupon?.isEnabled || new Date() > coupon.dueDate) {
         throw new BadRequestException('優惠券無效或已過期')
       }
 
