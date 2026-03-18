@@ -1,6 +1,7 @@
 'use client'
 
 import type { ICart } from '@maplestory-shop/shared-types'
+import axios from 'axios'
 import { useRouter } from 'next/navigation'
 import {
   createContext,
@@ -106,6 +107,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       })
     } catch (error) {
       console.error('Failed to get cart:', error)
+      toast.error(t('COMMON.ERROR'))
       dispatch({
         type: 'SET_CART',
         payload: {
@@ -261,9 +263,11 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
           const errorMessage = response.data.message || t('CART.COUPON_ERROR')
           updateMessage(errorMessage, 'danger')
         }
-      } catch (error: any) {
+      } catch (error) {
         const errorMessage =
-          error.response?.data?.message || t('CART.COUPON_ERROR')
+          axios.isAxiosError(error) && error.response?.data?.message
+            ? error.response.data.message
+            : t('CART.COUPON_ERROR')
         updateMessage(errorMessage, 'danger')
       } finally {
         updateLoading(false)
