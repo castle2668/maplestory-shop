@@ -152,11 +152,7 @@ const CategoryContent = () => {
                       {item.content}
                     </p>
                     <div className="mt-4 flex items-end justify-center">
-                      {!item.price ? (
-                        <span className="text-2xl">
-                          {formatCurrency(item.originPrice)}
-                        </span>
-                      ) : (
+                      {item.price ? (
                         <>
                           <del className="pr-2 text-xl text-muted-foreground">
                             {formatCurrency(item.originPrice)}
@@ -165,6 +161,10 @@ const CategoryContent = () => {
                             {formatCurrency(item.price)}
                           </span>
                         </>
+                      ) : (
+                        <span className="text-2xl">
+                          {formatCurrency(item.originPrice)}
+                        </span>
                       )}
                     </div>
                   </CardContent>

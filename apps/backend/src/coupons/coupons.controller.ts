@@ -16,7 +16,7 @@ import { AdminGuard } from '../auth/guards/admin.guard'
 
 @Controller('coupons')
 export class CouponsController {
-  constructor(private couponsService: CouponsService) {}
+  constructor(private readonly couponsService: CouponsService) {}
 
   // POST /coupons/validate - 驗證優惠券（需登入）
   @UseGuards(JwtAuthGuard)

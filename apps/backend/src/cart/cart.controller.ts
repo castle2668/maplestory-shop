@@ -22,7 +22,7 @@ interface AuthRequest {
 @Controller('cart')
 @UseGuards(JwtAuthGuard) // 所有購物車操作都需要登入
 export class CartController {
-  constructor(private cartService: CartService) {}
+  constructor(private readonly cartService: CartService) {}
 
   // GET /cart - 取得購物車
   @Get()

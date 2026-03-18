@@ -8,9 +8,9 @@ import Header from '@/components/Header'
 
 export default function MainLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode
-}) {
+}>) {
   const pathname = usePathname()
   const showCart = ['/', '/category', pathname?.startsWith('/detail')].some(
     path =>

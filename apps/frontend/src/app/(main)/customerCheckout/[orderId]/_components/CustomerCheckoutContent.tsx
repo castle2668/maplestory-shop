@@ -65,18 +65,18 @@ const CustomerCheckoutContent = () => {
 
   return (
     <div className="container mx-auto px-4 py-10">
-      {!order.isPaid ? (
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-semibold mb-8 pb-2 inline-block border-b-[3px] border-primary">
-            {t('CHECKOUT.CONFIRM_ORDER')}
-          </h1>
-        </div>
-      ) : (
+      {order.isPaid ? (
         <div className="text-center mb-8">
           <h1 className="text-4xl font-semibold mb-8 pb-2 inline-block border-b-[3px] border-primary">
             {t('CHECKOUT.PAYMENT_COMPLETE')}
           </h1>
           <p className="text-lg mb-8">{t('CHECKOUT.THANK_YOU')}</p>
+        </div>
+      ) : (
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-semibold mb-8 pb-2 inline-block border-b-[3px] border-primary">
+            {t('CHECKOUT.CONFIRM_ORDER')}
+          </h1>
         </div>
       )}
 
@@ -185,10 +185,10 @@ const CustomerCheckoutContent = () => {
                   {t('CHECKOUT.PAYMENT_STATUS')}
                 </TableCell>
                 <TableCell>
-                  {!order.isPaid ? (
-                    <span>{t('CHECKOUT.NOT_PAID')}</span>
-                  ) : (
+                  {order.isPaid ? (
                     <span className="text-green-600">{t('CHECKOUT.PAID')}</span>
+                  ) : (
+                    <span>{t('CHECKOUT.NOT_PAID')}</span>
                   )}
                 </TableCell>
               </TableRow>
@@ -197,14 +197,7 @@ const CustomerCheckoutContent = () => {
         </div>
 
         <div className="flex justify-end gap-2">
-          {!order.isPaid ? (
-            <>
-              <Button asChild variant="outline">
-                <Link href="/">{t('CHECKOUT.CANCEL_PURCHASE')}</Link>
-              </Button>
-              <Button type="submit">{t('CHECKOUT.CONFIRM_PAYMENT')}</Button>
-            </>
-          ) : (
+          {order.isPaid ? (
             <>
               <Button asChild variant="outline">
                 <Link href="/">{t('CHECKOUT.BACK_HOME')}</Link>
@@ -212,6 +205,13 @@ const CustomerCheckoutContent = () => {
               <Button asChild>
                 <Link href="/category">{t('CHECKOUT.CONTINUE_SHOPPING')}</Link>
               </Button>
+            </>
+          ) : (
+            <>
+              <Button asChild variant="outline">
+                <Link href="/">{t('CHECKOUT.CANCEL_PURCHASE')}</Link>
+              </Button>
+              <Button type="submit">{t('CHECKOUT.CONFIRM_PAYMENT')}</Button>
             </>
           )}
         </div>

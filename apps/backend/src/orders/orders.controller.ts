@@ -20,7 +20,7 @@ interface AuthRequest {
 @Controller('orders')
 @UseGuards(JwtAuthGuard) // 所有訂單操作都需要登入
 export class OrdersController {
-  constructor(private ordersService: OrdersService) {}
+  constructor(private readonly ordersService: OrdersService) {}
 
   // POST /orders - 建立訂單（從購物車結帳）
   @Post()

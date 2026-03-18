@@ -2,20 +2,20 @@ import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { OAuth2Client } from 'google-auth-library'
-import { randomBytes } from 'crypto'
+import { randomBytes } from 'node:crypto'
 import { PrismaService } from '../prisma/prisma.service'
 
 // 管理員 email 白名單
-const ADMIN_EMAILS = ['castle2668@gmail.com']
+const ADMIN_EMAILS = new Set(['castle2668@gmail.com'])
 
 @Injectable()
 export class AuthService {
-  private googleClient: OAuth2Client
+  private readonly googleClient: OAuth2Client
 
   constructor(
-    private prisma: PrismaService,
-    private jwtService: JwtService,
-    private configService: ConfigService,
+    private readonly prisma: PrismaService,
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
   ) {
     const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID')
     if (!clientId) {
@@ -56,7 +56,7 @@ export class AuthService {
     }
 
     // 判斷是否為管理員
-    const isAdmin = ADMIN_EMAILS.includes(email)
+    const isAdmin = ADMIN_EMAILS.has(email)
     const role = isAdmin ? 'ADMIN' : 'USER'
 
     // 先用 googleId 找用戶

@@ -3,7 +3,7 @@ import { PrismaService } from '../prisma/prisma.service'
 
 @Injectable()
 export class ProductsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   // 取得所有商品（支援分頁、分類篩選）
   async findAll(params: { page?: number; limit?: number; category?: string }) {

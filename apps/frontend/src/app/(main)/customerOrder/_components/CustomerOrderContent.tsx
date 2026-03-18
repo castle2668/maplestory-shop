@@ -1,7 +1,6 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Minus, Plus, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -9,6 +8,7 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
+import CartItemsTable from '@/components/shared/CartItemsTable'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -18,27 +18,10 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableFooter,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/contexts/AuthContext'
 import { useGlobal } from '@/contexts/GlobalContext'
 import { apiCreateOrder } from '@/lib/apiClient'
-import { formatCurrency } from '@/utils/currency'
 
 const orderFormSchema = z.object({
   email: z.string().min(1, '請輸入信箱').email('請輸入有效的信箱'),
@@ -137,6 +120,11 @@ const CustomerOrderContent = () => {
     updateQtyBySelect(cid, pid, Number(value))
   }
 
+  const handleApplyCoupon = () => {
+    addCouponCode(couponCode)
+    setCouponCode('')
+  }
+
   const isCartEmpty = !state.cart?.items || state.cart.items.length === 0
 
   // 未登入時顯示登入提示
@@ -182,151 +170,16 @@ const CustomerOrderContent = () => {
 
       {state.cart?.items && state.cart.items.length !== 0 ? (
         <div className="mb-8">
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="whitespace-nowrap"></TableHead>
-                  <TableHead className="whitespace-nowrap">
-                    {t('CART.PRODUCT_NAME')}
-                  </TableHead>
-                  <TableHead className="whitespace-nowrap">
-                    {t('CART.QUANTITY')}
-                  </TableHead>
-                  <TableHead className="whitespace-nowrap text-right">
-                    {t('CART.SUBTOTAL')}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {state.cart.items.map(item => (
-                  <TableRow key={item.id}>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-primary"
-                        onClick={() => removeCart(item.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
-                    <TableCell>{item.product.title}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="hidden h-8 w-8 sm:flex"
-                          onClick={() =>
-                            handleMinusQty(
-                              item.id,
-                              item.product.id,
-                              item.quantity,
-                            )
-                          }
-                        >
-                          <Minus className="h-4 w-4" />
-                        </Button>
-                        <Select
-                          value={String(item.quantity)}
-                          onValueChange={value =>
-                            handleSelectQty(item.id, item.product.id, value)
-                          }
-                        >
-                          <SelectTrigger className="w-24">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Array.from({ length: 10 }, (_, i) => i + 1).map(
-                              num => (
-                                <SelectItem key={num} value={String(num)}>
-                                  {num}
-                                </SelectItem>
-                              ),
-                            )}
-                          </SelectContent>
-                        </Select>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="hidden h-8 w-8 sm:flex"
-                          onClick={() =>
-                            handleAddQty(
-                              item.id,
-                              item.product.id,
-                              item.quantity,
-                            )
-                          }
-                        >
-                          <Plus className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {formatCurrency(item.finalTotal)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-              <TableFooter>
-                <TableRow>
-                  <TableCell colSpan={3} className="text-right font-bold">
-                    {t('CART.TOTAL')}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {formatCurrency(state.cart.total || 0)}
-                  </TableCell>
-                </TableRow>
-                {state.cart.total !== state.cart.finalTotal && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={3}
-                      className="text-right font-bold text-green-600"
-                    >
-                      {t('CART.DISCOUNT_PRICE')}
-                    </TableCell>
-                    <TableCell className="text-right text-green-600">
-                      {formatCurrency(state.cart.finalTotal || 0)}
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableFooter>
-            </Table>
-          </div>
-          <div className="mt-4">
-            <div className="mb-2 flex gap-2">
-              <Input
-                placeholder={t('CART.COUPON_PLACEHOLDER')}
-                value={couponCode}
-                onChange={e => setCouponCode(e.target.value)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter') {
-                    addCouponCode(couponCode)
-                    setCouponCode('')
-                  }
-                }}
-              />
-              <Button
-                variant="outline"
-                onClick={() => {
-                  addCouponCode(couponCode)
-                  setCouponCode('')
-                }}
-                className="whitespace-nowrap"
-              >
-                {t('CART.APPLY_COUPON')}
-              </Button>
-            </div>
-            {state.cart?.coupon && (
-              <div className="flex items-center gap-2 rounded-md bg-green-100 p-2">
-                <p className="text-sm text-green-800">
-                  {t('CART.COUPON_APPLIED')}: {state.cart.coupon.code} (
-                  {state.cart.coupon.percent}% {t('CART.DISCOUNT')})
-                </p>
-              </div>
-            )}
-          </div>
+          <CartItemsTable
+            cart={state.cart}
+            couponCode={couponCode}
+            onCouponCodeChange={setCouponCode}
+            onApplyCoupon={handleApplyCoupon}
+            onRemoveItem={removeCart}
+            onAddQty={handleAddQty}
+            onMinusQty={handleMinusQty}
+            onSelectQty={handleSelectQty}
+          />
         </div>
       ) : (
         <div className="mb-8 rounded-[10px] bg-[#ededed] py-8 text-center">

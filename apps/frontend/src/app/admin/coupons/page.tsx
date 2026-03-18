@@ -96,12 +96,12 @@ const AdminCoupons = () => {
     setIsEdit(edit)
     if (edit && coupon) {
       setEditId(coupon.id)
+      const dueDateValue =
+        typeof coupon.dueDate === 'number'
+          ? coupon.dueDate * 1000
+          : coupon.dueDate
       const dueDateInput = coupon.dueDate
-        ? dayjs(
-            typeof coupon.dueDate === 'number'
-              ? coupon.dueDate * 1000
-              : coupon.dueDate,
-          ).format('YYYY-MM-DDTHH:mm')
+        ? dayjs(dueDateValue).format('YYYY-MM-DDTHH:mm')
         : ''
       form.reset({
         title: coupon.title ?? '',

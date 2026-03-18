@@ -8,7 +8,7 @@ import { PrismaService } from '../prisma/prisma.service'
 
 @Injectable()
 export class CouponsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   // 取得所有優惠券（Admin）
   async findAll() {

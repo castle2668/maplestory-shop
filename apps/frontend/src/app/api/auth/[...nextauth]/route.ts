@@ -108,7 +108,9 @@ const authOptions: NextAuthOptions = {
       session.accessToken = token.accessToken as string
       session.refreshToken = token.refreshToken as string
       session.accessTokenExpires = token.accessTokenExpires as number
-      session.user = token.user as typeof session.user
+      if (token.user) {
+        session.user = token.user
+      }
       return session
     },
   },

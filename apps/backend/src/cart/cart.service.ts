@@ -9,8 +9,8 @@ import { CouponsService } from '../coupons/coupons.service'
 @Injectable()
 export class CartService {
   constructor(
-    private prisma: PrismaService,
-    private couponsService: CouponsService,
+    private readonly prisma: PrismaService,
+    private readonly couponsService: CouponsService,
   ) {}
 
   // 取得或建立用戶的購物車
@@ -112,7 +112,7 @@ export class CartService {
     const product = await this.prisma.product.findUnique({
       where: { id: productId },
     })
-    if (!product || !product.isEnabled) {
+    if (!product?.isEnabled) {
       throw new NotFoundException('商品不存在')
     }
 

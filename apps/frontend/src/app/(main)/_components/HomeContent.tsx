@@ -169,11 +169,7 @@ const HomeContent = () => {
                           {item.content}
                         </p>
                         <div className="mt-4 flex items-end justify-center">
-                          {!item.price ? (
-                            <span className="text-2xl">
-                              {formatCurrency(item.originPrice)}
-                            </span>
-                          ) : (
+                          {item.price ? (
                             <>
                               <del className="pr-2 text-xl text-muted-foreground">
                                 {formatCurrency(item.originPrice)}
@@ -182,6 +178,10 @@ const HomeContent = () => {
                                 {formatCurrency(item.price)}
                               </span>
                             </>
+                          ) : (
+                            <span className="text-2xl">
+                              {formatCurrency(item.originPrice)}
+                            </span>
                           )}
                         </div>
                       </CardContent>
@@ -215,8 +215,8 @@ const HomeContent = () => {
             {t('HOME.TESTIMONIALS.TITLE')}
           </h3>
           <div className="mb-8 flex flex-col gap-6 md:flex-row">
-            {testimonials.map((person, index) => (
-              <div key={index} className="flex-1">
+            {testimonials.map(person => (
+              <div key={person.name} className="flex-1">
                 <div
                   className="mx-auto mb-6 h-[200px] w-[200px] rounded-full bg-[#f8f9fa]"
                   style={{
@@ -280,7 +280,7 @@ const HomeContent = () => {
             }}
           >
             {jobImages.map((image, index) => (
-              <SwiperSlide key={index}>
+              <SwiperSlide key={image}>
                 <div className="relative h-[250px]">
                   <Image
                     src={image}

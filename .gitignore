@@ -3,6 +3,7 @@
 
 # IDE
 .idea/
+.mcp.json
 *.suo
 *.ntvs*
 *.njsproj

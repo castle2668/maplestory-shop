@@ -13,7 +13,7 @@ interface PageProps {
 async function getProduct(id: string): Promise<IProduct | null> {
   try {
     const product = await backendFetch<IProduct>(`/products/${id}`)
-    if (!product || !product.isEnabled) return null
+    if (!product?.isEnabled) return null
     return product
   } catch {
     return null

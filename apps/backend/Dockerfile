@@ -29,6 +29,10 @@ FROM node:20-alpine AS runner
 
 WORKDIR /app
 
+# 建立非 root 用戶
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nestjs
+
 # 只複製必要檔案
 COPY --from=builder /app/backend/dist ./dist
 COPY --from=builder /app/backend/node_modules ./node_modules
@@ -38,6 +42,8 @@ COPY --from=builder /app/backend/prisma ./prisma
 # 環境變數
 ENV NODE_ENV=production
 ENV PORT=3001
+
+USER nestjs
 
 EXPOSE 3001
 
