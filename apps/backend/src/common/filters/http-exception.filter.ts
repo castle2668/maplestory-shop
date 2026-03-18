@@ -38,6 +38,22 @@ export class HttpExceptionFilter implements ExceptionFilter {
           status = HttpStatus.CONFLICT
           message = '資料已存在（重複的唯一欄位）'
           break
+        case 'P2003': // Foreign key constraint failed
+          status = HttpStatus.BAD_REQUEST
+          message = '關聯資料不存在（外鍵約束違規）'
+          break
+        case 'P2014': // Required relation violation
+          status = HttpStatus.BAD_REQUEST
+          message = '必要的關聯資料缺失'
+          break
+        case 'P2021': // Table does not exist
+          status = HttpStatus.INTERNAL_SERVER_ERROR
+          message = '資料表不存在，請聯繫管理員'
+          break
+        case 'P2022': // Column does not exist
+          status = HttpStatus.INTERNAL_SERVER_ERROR
+          message = '資料欄位不存在，請聯繫管理員'
+          break
         case 'P2025': // Record not found
           status = HttpStatus.NOT_FOUND
           message = '找不到指定資料'
