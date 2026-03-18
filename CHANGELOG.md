@@ -84,6 +84,7 @@
 * **Config:** Fix AppController spec and update commit guidelines ([1fc5639](https://github.com/castle2668/maplestory-shop/commit/1fc563941d3dc9ce3a2ff31793998c06ef22abc4))
 * **Config:** Fix ESLint error and clean up project config ([cd39285](https://github.com/castle2668/maplestory-shop/commit/cd392859281ff9eb7c8989bda54ecb2511ee46e1))
 * **Config:** Patch qs vulnerability via pnpm overrides ([6644c7e](https://github.com/castle2668/maplestory-shop/commit/6644c7e1f8b36ffa586888c862d4ff3caaf1a57c))
+* **Config:** Remove unsupported all option from Vitest 4 coverage ([7901bdf](https://github.com/castle2668/maplestory-shop/commit/7901bdfd5c34cfcf2eda51d0433cdc109d830a6c))
 * **Config:** Rename frontend package to avoid name collision with root ([b425ba4](https://github.com/castle2668/maplestory-shop/commit/b425ba4541b40d84c0731929b486e6fd617e4e3d))
 * **Config:** Update SonarCloud action to v6.0.0 ([61c474c](https://github.com/castle2668/maplestory-shop/commit/61c474c08c07d77d1e6e7f493b3c72945d920574))
 * **Config:** Use commit SHA for SonarCloud action ([93e0528](https://github.com/castle2668/maplestory-shop/commit/93e0528d9be84ea73cd1a46871bc5e6542290953))
