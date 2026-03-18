@@ -16,6 +16,6 @@ jobs:
 
     steps:
       - name: Release Please
-        uses: googleapis/release-please-action@a02a34c4d625f9be7cb89f4291f2343dd1ad207e # v4
+        uses: googleapis/release-please-action@c3fc4de07084f75a2b61a5b933069bda6edf3d5c # v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
