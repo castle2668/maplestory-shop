@@ -116,11 +116,7 @@ const ProductDetail = ({ product }: ProductDetailProps) => {
               {product.title}
             </h2>
 
-            {!product.price ? (
-              <p className="text-2xl mt-6 mb-4">
-                NT{formatCurrency(product.originPrice)}
-              </p>
-            ) : (
+            {product.price ? (
               <>
                 <p className="text-base text-muted-foreground mt-6">
                   {t('PRODUCT.ORIGINAL_PRICE')} NT
@@ -130,6 +126,10 @@ const ProductDetail = ({ product }: ProductDetailProps) => {
                   {t('PRODUCT.SPECIAL_PRICE')} NT{formatCurrency(product.price)}
                 </p>
               </>
+            ) : (
+              <p className="text-2xl mt-6 mb-4">
+                NT{formatCurrency(product.originPrice)}
+              </p>
             )}
 
             <div className="my-6">

@@ -113,6 +113,203 @@ const Cart = () => {
     await loginWithGoogle()
   }
 
+  const renderDialogBody = () => {
+    if (authLoading) {
+      return (
+        <div className="py-8 text-center text-muted-foreground">載入中...</div>
+      )
+    }
+    if (!isAuthenticated) {
+      return renderNotLoggedIn()
+    }
+    if (state.cart?.items && state.cart.items.length !== 0) {
+      return (
+        <div>
+          <div className="mb-4 rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="whitespace-nowrap"></TableHead>
+                  <TableHead className="whitespace-nowrap">
+                    {t('CART.PRODUCT_NAME')}
+                  </TableHead>
+                  <TableHead className="whitespace-nowrap">
+                    {t('CART.QUANTITY')}
+                  </TableHead>
+                  <TableHead className="whitespace-nowrap text-right">
+                    {t('CART.SUBTOTAL')}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {state.cart.items.map(item => (
+                  <TableRow key={item.id}>
+                    <TableCell>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-primary"
+                        onClick={() => removeCart(item.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                    <TableCell>{item.product.title}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="hidden h-8 w-8 sm:flex"
+                          onClick={() =>
+                            handleMinusQty(
+                              item.id,
+                              item.product.id,
+                              item.quantity,
+                            )
+                          }
+                        >
+                          <Minus className="h-4 w-4" />
+                        </Button>
+                        <Select
+                          value={String(item.quantity)}
+                          onValueChange={value =>
+                            handleSelectQty(item.id, item.product.id, value)
+                          }
+                        >
+                          <SelectTrigger className="w-20">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {Array.from({ length: 10 }, (_, i) => i + 1).map(
+                              num => (
+                                <SelectItem key={num} value={String(num)}>
+                                  {num}
+                                </SelectItem>
+                              ),
+                            )}
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="hidden h-8 w-8 sm:flex"
+                          onClick={() =>
+                            handleAddQty(
+                              item.id,
+                              item.product.id,
+                              item.quantity,
+                            )
+                          }
+                        >
+                          <Plus className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {formatCurrency(item.finalTotal)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+              <TableFooter>
+                <TableRow>
+                  <TableCell colSpan={3} className="text-right font-bold">
+                    {t('CART.TOTAL')}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {formatCurrency(state.cart.total)}
+                  </TableCell>
+                </TableRow>
+                {state.cart.total !== state.cart.finalTotal && (
+                  <TableRow>
+                    <TableCell
+                      colSpan={3}
+                      className="text-right font-bold text-green-600"
+                    >
+                      {t('CART.DISCOUNT_PRICE')}
+                    </TableCell>
+                    <TableCell className="text-right text-green-600">
+                      {formatCurrency(state.cart.finalTotal)}
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableFooter>
+            </Table>
+          </div>
+          <div>
+            <div className="mb-2 flex gap-2">
+              <Input
+                placeholder={t('CART.COUPON_PLACEHOLDER')}
+                value={couponCode}
+                onChange={e => setCouponCode(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') handleAddCoupon()
+                }}
+              />
+              <Button
+                variant="outline"
+                onClick={handleAddCoupon}
+                className="whitespace-nowrap"
+              >
+                {t('CART.APPLY_COUPON')}
+              </Button>
+            </div>
+            {state.cart?.coupon && (
+              <div className="flex items-center gap-2 rounded-md bg-green-100 p-2">
+                <p className="text-sm text-green-800">
+                  {t('CART.COUPON_APPLIED')}: {state.cart.coupon.code} (
+                  {state.cart.coupon.percent}% {t('CART.DISCOUNT')})
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )
+    }
+    return (
+      <div className="py-8 text-center">
+        <Image
+          src="/images/penguine.png"
+          alt="empty cart"
+          width={150}
+          height={150}
+          className="mb-4 inline-block"
+        />
+        <h5 className="text-xl text-muted-foreground">
+          {t('CART.EMPTY_DIALOG')}
+          <br />
+          {t('CART.EMPTY_DIALOG_SUBTITLE')}
+        </h5>
+      </div>
+    )
+  }
+
+  const renderDialogFooter = () => {
+    if (!isAuthenticated) {
+      return (
+        <Button variant="ghost" onClick={handleClose}>
+          {t('CART.CONTINUE_SHOPPING')}
+        </Button>
+      )
+    }
+    if (state.cart?.items && state.cart.items.length !== 0) {
+      return (
+        <>
+          <Button variant="ghost" onClick={handleClose}>
+            {t('CART.CONTINUE_SHOPPING')}
+          </Button>
+          <Button onClick={handleCheckout}>{t('CART.CHECKOUT')}</Button>
+        </>
+      )
+    }
+    return (
+      <Button className="w-full" onClick={handleGoShopping}>
+        {t('CART.GO_SHOPPING')}
+      </Button>
+    )
+  }
+
   // 未登入時的購物車內容
   const renderNotLoggedIn = () => (
     <div className="py-8 text-center">
@@ -181,194 +378,9 @@ const Cart = () => {
             <DialogTitle>{t('CART.DIALOG_TITLE')}</DialogTitle>
           </DialogHeader>
 
-          {/* 載入中 */}
-          {authLoading ? (
-            <div className="py-8 text-center text-muted-foreground">
-              載入中...
-            </div>
-          ) : !isAuthenticated ? (
-            /* 未登入 */
-            renderNotLoggedIn()
-          ) : state.cart?.items && state.cart.items.length !== 0 ? (
-            /* 已登入且有商品 */
-            <div>
-              <div className="mb-4 rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="whitespace-nowrap"></TableHead>
-                      <TableHead className="whitespace-nowrap">
-                        {t('CART.PRODUCT_NAME')}
-                      </TableHead>
-                      <TableHead className="whitespace-nowrap">
-                        {t('CART.QUANTITY')}
-                      </TableHead>
-                      <TableHead className="whitespace-nowrap text-right">
-                        {t('CART.SUBTOTAL')}
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {state.cart.items.map(item => (
-                      <TableRow key={item.id}>
-                        <TableCell>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-primary"
-                            onClick={() => removeCart(item.id)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                        <TableCell>{item.product.title}</TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="hidden h-8 w-8 sm:flex"
-                              onClick={() =>
-                                handleMinusQty(
-                                  item.id,
-                                  item.product.id,
-                                  item.quantity,
-                                )
-                              }
-                            >
-                              <Minus className="h-4 w-4" />
-                            </Button>
-                            <Select
-                              value={String(item.quantity)}
-                              onValueChange={value =>
-                                handleSelectQty(item.id, item.product.id, value)
-                              }
-                            >
-                              <SelectTrigger className="w-20">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {Array.from(
-                                  { length: 10 },
-                                  (_, i) => i + 1,
-                                ).map(num => (
-                                  <SelectItem key={num} value={String(num)}>
-                                    {num}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="hidden h-8 w-8 sm:flex"
-                              onClick={() =>
-                                handleAddQty(
-                                  item.id,
-                                  item.product.id,
-                                  item.quantity,
-                                )
-                              }
-                            >
-                              <Plus className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {formatCurrency(item.finalTotal)}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                  <TableFooter>
-                    <TableRow>
-                      <TableCell colSpan={3} className="text-right font-bold">
-                        {t('CART.TOTAL')}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {formatCurrency(state.cart.total)}
-                      </TableCell>
-                    </TableRow>
-                    {state.cart.total !== state.cart.finalTotal && (
-                      <TableRow>
-                        <TableCell
-                          colSpan={3}
-                          className="text-right font-bold text-green-600"
-                        >
-                          {t('CART.DISCOUNT_PRICE')}
-                        </TableCell>
-                        <TableCell className="text-right text-green-600">
-                          {formatCurrency(state.cart.finalTotal)}
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableFooter>
-                </Table>
-              </div>
-              <div>
-                <div className="mb-2 flex gap-2">
-                  <Input
-                    placeholder={t('CART.COUPON_PLACEHOLDER')}
-                    value={couponCode}
-                    onChange={e => setCouponCode(e.target.value)}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') handleAddCoupon()
-                    }}
-                  />
-                  <Button
-                    variant="outline"
-                    onClick={handleAddCoupon}
-                    className="whitespace-nowrap"
-                  >
-                    {t('CART.APPLY_COUPON')}
-                  </Button>
-                </div>
-                {state.cart?.coupon && (
-                  <div className="flex items-center gap-2 rounded-md bg-green-100 p-2">
-                    <p className="text-sm text-green-800">
-                      {t('CART.COUPON_APPLIED')}: {state.cart.coupon.code} (
-                      {state.cart.coupon.percent}% {t('CART.DISCOUNT')})
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : (
-            /* 已登入但購物車空的 */
-            <div className="py-8 text-center">
-              <Image
-                src="/images/penguine.png"
-                alt="empty cart"
-                width={150}
-                height={150}
-                className="mb-4 inline-block"
-              />
-              <h5 className="text-xl text-muted-foreground">
-                {t('CART.EMPTY_DIALOG')}
-                <br />
-                {t('CART.EMPTY_DIALOG_SUBTITLE')}
-              </h5>
-            </div>
-          )}
+          {renderDialogBody()}
 
-          <DialogFooter>
-            {!isAuthenticated ? (
-              <Button variant="ghost" onClick={handleClose}>
-                {t('CART.CONTINUE_SHOPPING')}
-              </Button>
-            ) : state.cart?.items && state.cart.items.length !== 0 ? (
-              <>
-                <Button variant="ghost" onClick={handleClose}>
-                  {t('CART.CONTINUE_SHOPPING')}
-                </Button>
-                <Button onClick={handleCheckout}>{t('CART.CHECKOUT')}</Button>
-              </>
-            ) : (
-              <Button className="w-full" onClick={handleGoShopping}>
-                {t('CART.GO_SHOPPING')}
-              </Button>
-            )}
-          </DialogFooter>
+          <DialogFooter>{renderDialogFooter()}</DialogFooter>
         </DialogContent>
       </Dialog>
     </>
