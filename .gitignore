@@ -4,6 +4,7 @@
 # IDE
 .idea/
 .mcp.json
+.claude/settings.local.json
 *.suo
 *.ntvs*
 *.njsproj
