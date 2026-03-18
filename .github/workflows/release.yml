@@ -1,0 +1,21 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    name: Release Please
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Release Please
+        uses: googleapis/release-please-action@a02a34c4d625f9be7cb89f4291f2343dd1ad207e # v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}

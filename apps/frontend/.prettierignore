@@ -1,0 +1,7 @@
+node_modules
+.next
+build
+dist
+public
+coverage
+next-env.d.ts

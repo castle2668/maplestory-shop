@@ -24,3 +24,6 @@ apps/backend/dist
 .turbo
 *.tsbuildinfo
 
+# Test coverage
+coverage/
+

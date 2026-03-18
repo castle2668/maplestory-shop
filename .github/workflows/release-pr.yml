@@ -1,0 +1,58 @@
+name: Create Release PR
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  create-release-pr:
+    name: Create dev → main PR
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Get commit summary
+        id: commits
+        run: |
+          SUMMARY=$(git log origin/main..origin/dev --oneline --no-merges | head -20)
+          {
+            echo "summary<<EOF"
+            echo "$SUMMARY"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create or update PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SUMMARY: ${{ steps.commits.outputs.summary }}
+        run: |
+          EXISTING_PR=$(gh pr list --base main --head dev --json number --jq '.[0].number')
+
+          BODY="## Release: dev → main
+
+          ### Commits included
+          ${COMMIT_SUMMARY}
+
+          ### Checklist
+          - [ ] CI 全部通過
+          - [ ] 功能驗證完成
+          - [ ] Code review 完成"
+
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Updating existing PR #$EXISTING_PR"
+            gh pr edit "$EXISTING_PR" --body "$BODY"
+          else
+            echo "Creating new PR"
+            gh pr create \
+              --base main \
+              --head dev \
+              --title "Release: dev → main" \
+              --body "$BODY"
+          fi

@@ -1,5 +1,17 @@
 # 楓之谷商城 (MapleStory Shop)
 
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev/)
+[![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)](https://nestjs.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![pnpm](https://img.shields.io/badge/pnpm-Monorepo-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
+[![Deployed on Vercel](https://img.shields.io/badge/Vercel-Deployed-000?logo=vercel)](https://maplestory-shop.vercel.app/)
+![Frontend Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/castle2668/202bc95f0efcbf517c542fd859e2dafc/raw/frontend-coverage.json)
+![Backend Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/castle2668/202bc95f0efcbf517c542fd859e2dafc/raw/backend-coverage.json)
+
 歡迎來到楓之谷商城，這是我的電商網站作品，裡面充滿著我對前端開發與 MapleStory 的熱愛 🍁
 
 ## 📁 專案結構簡介
@@ -31,9 +43,9 @@
 
 ## 🛠 技術總覽
 
-- 前端：Next.js 16、React 19、TypeScript、Material-UI (MUI)、NextAuth、Axios、i18next、Swiper
-- 後端：NestJS、Prisma、TypeScript、PostgreSQL、Passport + JWT、Swagger
-- 開發工具：pnpm、TurboRepo、Docker
+- 前端：Next.js 16、React 19、TypeScript、Tailwind CSS、Shadcn UI、NextAuth、Axios、i18next、Swiper
+- 後端：NestJS 11、Prisma 7、TypeScript、PostgreSQL 16、Passport + JWT、Swagger
+- 開發工具：pnpm、TurboRepo、Docker、Sentry
 
 ## 🌐 部署架構
 
@@ -43,31 +55,18 @@
 - **Zeabur** — 後端 NestJS API 服務
 - **Vercel** — 前端 Next.js 網站
 
-### Neon（Database）
+> 📖 詳細部署指南與環境變數設定請參閱 [docs/deployment](./docs/deployment/README.md)
 
-建立 PostgreSQL 資料庫後，取得連線字串填入 Zeabur 的 `DATABASE_URL`。
+## 📚 文件
 
-### Zeabur（Backend）
+詳細的技術文件請參閱 [`docs/`](./docs/README.md)：
 
-| 環境變數 | 說明 |
-|---------|------|
-| `DATABASE_URL` | Neon PostgreSQL 連線字串 |
-| `JWT_SECRET` | JWT 簽名密鑰 |
-| `GOOGLE_CLIENT_ID` | Google OAuth Client ID |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret |
-| `FRONTEND_URL` | Vercel 前端網址（CORS 設定用） |
-| `PORT` | 服務埠號（Zeabur 設為 `8080`） |
-| `PASSWORD` | Zeabur 平台存取密碼（非程式碼使用） |
-
-### Vercel（Frontend）
-
-| 環境變數 | 說明 |
-|---------|------|
-| `BACKEND_URL` | Zeabur 後端 API 網址 |
-| `NEXTAUTH_URL` | Vercel 前端網址 |
-| `NEXTAUTH_SECRET` | NextAuth 加密密鑰 |
-| `GOOGLE_CLIENT_ID` | Google OAuth Client ID |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret |
+- [架構概覽](./docs/architecture/README.md) — Monorepo 架構、技術棧、資料流
+- [前端實作](./docs/architecture/frontend.md) — Next.js App Router、狀態管理、元件結構
+- [後端實作](./docs/architecture/backend.md) — NestJS 模組、API 端點、資料庫 Schema
+- [認證與授權](./docs/architecture/authorization.md) — OAuth、JWT、Token Rotation、Guard
+- [部署指南](./docs/deployment/README.md) — Vercel + Zeabur + Neon、Docker、環境變數
+- [Release 管理](./docs/release/README.md) — 分支策略、SemVer 版本規範、發佈流程
 
 ## 🔍 Introduction | 前端畫面介紹
 
