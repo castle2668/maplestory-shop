@@ -61,6 +61,7 @@ module.exports = {
     // Footer 規則
     'footer-leading-blank': [2, 'always'], // Footer 前需空一行
     'footer-max-line-length': [2, 'always', 100], // Footer 最長 100 字元
+    'custom-footer-line-format': [2, 'always'], // Local Plugins: Footer 條列式以數字開頭，結尾以 "." 並符合格式 "1. xxxx."
     'breaking-change': [2, 'always'], // Local Plugins: 重大變更的 Header 中必須包含驚嘆號 "!",
   },
   plugins: [
@@ -84,6 +85,29 @@ module.exports = {
                 ]
           }
           // Body 為空時不做任何處理
+          return [true]
+        },
+        'custom-footer-line-format': parsed => {
+          // 檢查 Footer notes 條列式格式
+          if (parsed.notes && parsed.notes.length > 0) {
+            const footerLineRegex = /^\d+\.\s.*\.$/
+
+            for (const note of parsed.notes) {
+              const lines = note.text
+                .split('\n')
+                .filter(line => line.trim() !== '')
+
+              if (
+                lines.length > 0 &&
+                !lines.every(line => footerLineRegex.test(line))
+              ) {
+                return [
+                  false,
+                  'Footer 條列式應以數字開頭，結尾以 "." 並符合格式 "1. xxxx."',
+                ]
+              }
+            }
+          }
           return [true]
         },
         'breaking-change': parsed => {
