@@ -8,6 +8,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useReducer,
 } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -119,164 +120,157 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [updateLoading])
 
-  const removeCart = async (id: string) => {
-    try {
-      updateLoading(true)
-      const response = await apiRemoveCart(id)
-      if (response.data.success) {
-        updateMessage(t('MESSAGES.REMOVE_SUCCESS'), 'success')
-        await getCart()
-      } else {
+  const updateMessage = useCallback(
+    (message: string, status: 'success' | 'danger' | 'warning' | 'info') => {
+      switch (status) {
+        case 'success':
+          toast.success(message)
+          break
+        case 'danger':
+          toast.error(message)
+          break
+        case 'warning':
+          toast.warning(message)
+          break
+        case 'info':
+          toast.info(message)
+          break
+      }
+    },
+    [],
+  )
+
+  const removeCart = useCallback(
+    async (id: string) => {
+      try {
+        updateLoading(true)
+        const response = await apiRemoveCart(id)
+        if (response.data.success) {
+          updateMessage(t('MESSAGES.REMOVE_SUCCESS'), 'success')
+          await getCart()
+        } else {
+          updateMessage(t('COMMON.ERROR'), 'danger')
+        }
+      } catch {
         updateMessage(t('COMMON.ERROR'), 'danger')
+      } finally {
+        updateLoading(false)
       }
-    } catch {
-      updateMessage(t('COMMON.ERROR'), 'danger')
-    } finally {
-      updateLoading(false)
-    }
-  }
+    },
+    [updateLoading, updateMessage, getCart, t],
+  )
 
-  const addToCart = async (id: string, qty: number) => {
-    try {
-      updateLoading(true)
-      const cart = {
-        data: {
-          productId: id,
-          quantity: qty,
-        },
-      }
-      const response = await apiAddCart(cart)
-      if (response.data.success && response.data.message) {
-        updateMessage(t('MESSAGES.ADD_TO_CART_SUCCESS'), 'success')
-        await getCart()
-      } else {
+  const addToCart = useCallback(
+    async (id: string, qty: number) => {
+      try {
+        updateLoading(true)
+        const cart = {
+          data: {
+            productId: id,
+            quantity: qty,
+          },
+        }
+        const response = await apiAddCart(cart)
+        if (response.data.success && response.data.message) {
+          updateMessage(t('MESSAGES.ADD_TO_CART_SUCCESS'), 'success')
+          await getCart()
+        } else {
+          updateMessage(t('COMMON.ERROR'), 'danger')
+        }
+      } catch {
         updateMessage(t('COMMON.ERROR'), 'danger')
+      } finally {
+        updateLoading(false)
       }
-    } catch {
-      updateMessage(t('COMMON.ERROR'), 'danger')
-    } finally {
-      updateLoading(false)
-    }
-  }
+    },
+    [updateLoading, updateMessage, getCart, t],
+  )
 
-  const buyNow = async (id: string, qty: number) => {
-    try {
-      updateLoading(true)
-      const cart = {
-        data: {
-          productId: id,
-          quantity: qty,
-        },
-      }
-      const response = await apiAddCart(cart)
-      if (response.data.success && response.data.message) {
-        updateMessage(t('MESSAGES.ADD_TO_CART_SUCCESS'), 'success')
-        await getCart()
-        router.push('/customerOrder')
-      } else {
+  const buyNow = useCallback(
+    async (id: string, qty: number) => {
+      try {
+        updateLoading(true)
+        const cart = {
+          data: {
+            productId: id,
+            quantity: qty,
+          },
+        }
+        const response = await apiAddCart(cart)
+        if (response.data.success && response.data.message) {
+          updateMessage(t('MESSAGES.ADD_TO_CART_SUCCESS'), 'success')
+          await getCart()
+          router.push('/customerOrder')
+        } else {
+          updateMessage(t('COMMON.ERROR'), 'danger')
+        }
+      } catch {
         updateMessage(t('COMMON.ERROR'), 'danger')
+      } finally {
+        updateLoading(false)
       }
-    } catch {
-      updateMessage(t('COMMON.ERROR'), 'danger')
-    } finally {
-      updateLoading(false)
-    }
-  }
+    },
+    [updateLoading, updateMessage, getCart, t, router],
+  )
 
-  const updateQty = async (cid: string, pid: string, newQty: number) => {
-    if (newQty <= 0 || newQty > 10) {
-      return
-    }
-    try {
-      updateLoading(true)
-      const response = await apiUpdateCartQty(cid, newQty)
-      if (response.data.success) {
-        updateMessage(t('MESSAGES.UPDATE_QTY_SUCCESS'), 'success')
-        await getCart()
-      } else {
+  const updateQty = useCallback(
+    async (cid: string, pid: string, newQty: number) => {
+      if (newQty <= 0 || newQty > 10) {
+        return
+      }
+      try {
+        updateLoading(true)
+        const response = await apiUpdateCartQty(cid, newQty)
+        if (response.data.success) {
+          updateMessage(t('MESSAGES.UPDATE_QTY_SUCCESS'), 'success')
+          await getCart()
+        } else {
+          updateMessage(t('COMMON.ERROR'), 'danger')
+        }
+      } catch {
         updateMessage(t('COMMON.ERROR'), 'danger')
+      } finally {
+        updateLoading(false)
       }
-    } catch {
-      updateMessage(t('COMMON.ERROR'), 'danger')
-    } finally {
-      updateLoading(false)
-    }
-  }
+    },
+    [updateLoading, updateMessage, getCart, t],
+  )
 
-  const updateQtyBySelect = async (
-    cid: string,
-    pid: string,
-    newQty: number,
-  ) => {
-    if (newQty <= 0 || newQty > 10) {
-      return
-    }
-    try {
-      updateLoading(true)
-      const response = await apiUpdateCartQty(cid, newQty)
-      if (response.data.success) {
-        updateMessage(t('MESSAGES.UPDATE_QTY_SUCCESS'), 'success')
-        await getCart()
-      } else {
-        updateMessage(t('COMMON.ERROR'), 'danger')
+  const updateQtyBySelect = updateQty
+
+  const addCouponCode = useCallback(
+    async (couponCode: string) => {
+      if (!couponCode || couponCode.trim() === '') {
+        updateMessage(t('CART.ENTER_COUPON_CODE'), 'warning')
+        return
       }
-    } catch {
-      updateMessage(t('COMMON.ERROR'), 'danger')
-    } finally {
-      updateLoading(false)
-    }
-  }
 
-  const addCouponCode = async (couponCode: string) => {
-    if (!couponCode || couponCode.trim() === '') {
-      updateMessage(t('CART.ENTER_COUPON_CODE'), 'warning')
-      return
-    }
-
-    try {
-      updateLoading(true)
-      const coupon = {
-        data: {
-          code: couponCode.trim(),
-        },
-      }
-      const response = await apiAddCoupon(coupon)
-      if (response.data.success) {
-        updateMessage(t('CART.COUPON_SUCCESS'), 'success')
-        await getCart()
-      } else {
-        // 處理 API 返回的錯誤訊息
-        const errorMessage = response.data.message || t('CART.COUPON_ERROR')
+      try {
+        updateLoading(true)
+        const coupon = {
+          data: {
+            code: couponCode.trim(),
+          },
+        }
+        const response = await apiAddCoupon(coupon)
+        if (response.data.success) {
+          updateMessage(t('CART.COUPON_SUCCESS'), 'success')
+          await getCart()
+        } else {
+          // 處理 API 返回的錯誤訊息
+          const errorMessage = response.data.message || t('CART.COUPON_ERROR')
+          updateMessage(errorMessage, 'danger')
+        }
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || t('CART.COUPON_ERROR')
         updateMessage(errorMessage, 'danger')
+      } finally {
+        updateLoading(false)
       }
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message || t('CART.COUPON_ERROR')
-      updateMessage(errorMessage, 'danger')
-    } finally {
-      updateLoading(false)
-    }
-  }
-
-  const updateMessage = (
-    message: string,
-    status: 'success' | 'danger' | 'warning' | 'info',
-  ) => {
-    switch (status) {
-      case 'success':
-        toast.success(message)
-        break
-      case 'danger':
-        toast.error(message)
-        break
-      case 'warning':
-        toast.warning(message)
-        break
-      case 'info':
-        toast.info(message)
-        break
-    }
-  }
+    },
+    [updateLoading, updateMessage, getCart, t],
+  )
 
   useEffect(() => {
     // 只有登入後才取得購物車
@@ -285,21 +279,35 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [authLoading, isAuthenticated, getCart])
 
+  const contextValue = useMemo(
+    () => ({
+      state,
+      updateLoading,
+      getCart,
+      removeCart,
+      addToCart,
+      buyNow,
+      updateQty,
+      updateQtyBySelect,
+      addCouponCode,
+      updateMessage,
+    }),
+    [
+      state,
+      updateLoading,
+      getCart,
+      removeCart,
+      addToCart,
+      buyNow,
+      updateQty,
+      updateQtyBySelect,
+      addCouponCode,
+      updateMessage,
+    ],
+  )
+
   return (
-    <GlobalContext.Provider
-      value={{
-        state,
-        updateLoading,
-        getCart,
-        removeCart,
-        addToCart,
-        buyNow,
-        updateQty,
-        updateQtyBySelect,
-        addCouponCode,
-        updateMessage,
-      }}
-    >
+    <GlobalContext.Provider value={contextValue}>
       {children}
     </GlobalContext.Provider>
   )

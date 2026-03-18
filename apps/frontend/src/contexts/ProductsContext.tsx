@@ -6,6 +6,7 @@ import {
   ReactNode,
   useCallback,
   useContext,
+  useMemo,
   useReducer,
 } from 'react'
 
@@ -116,14 +117,17 @@ const ProductsProvider = ({ children }: { children: ReactNode }) => {
     [updateLoading],
   )
 
+  const contextValue = useMemo(
+    () => ({
+      state,
+      getProducts,
+      getAllProducts,
+    }),
+    [state, getProducts, getAllProducts],
+  )
+
   return (
-    <ProductsContext.Provider
-      value={{
-        state,
-        getProducts,
-        getAllProducts,
-      }}
-    >
+    <ProductsContext.Provider value={contextValue}>
       {children}
     </ProductsContext.Provider>
   )
