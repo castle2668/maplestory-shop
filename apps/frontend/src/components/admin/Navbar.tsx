@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { useAuth } from '@/contexts/AuthContext'
 import { useGlobal } from '@/contexts/GlobalContext'
 import { cn } from '@/lib/utils'
@@ -105,6 +105,7 @@ const AdminNavbar = () => {
         onOpenChange={val => !val && setMobileOpen(false)}
       >
         <SheetContent side="left" className="w-60 p-0 md:hidden">
+          <SheetTitle className="sr-only">Admin Menu</SheetTitle>
           <nav className="flex flex-col py-2">
             {navItems.map(item => (
               <Link

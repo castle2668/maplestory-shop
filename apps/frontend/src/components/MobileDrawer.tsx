@@ -16,7 +16,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   LANGUAGE_NAMES,
@@ -65,6 +65,7 @@ const MobileDrawer = ({ open, onClose }: MobileDrawerProps) => {
   return (
     <Sheet open={open} onOpenChange={val => !val && onClose()}>
       <SheetContent side="left" className="w-60 p-0 md:hidden">
+        <SheetTitle className="sr-only">Menu</SheetTitle>
         <div className="flex flex-col h-full">
           {isAuthenticated && user && (
             <div className="py-4 px-4 text-center border-b">
