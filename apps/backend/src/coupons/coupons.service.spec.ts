@@ -283,14 +283,18 @@ describe('CouponsService', () => {
   })
 
   describe('remove', () => {
-    it('should delete a coupon and return success message', async () => {
+    it('should soft delete a coupon and return success message', async () => {
       prisma.coupon.findUnique.mockResolvedValue(mockCoupon)
-      prisma.coupon.delete.mockResolvedValue(mockCoupon)
+      prisma.coupon.update.mockResolvedValue({
+        ...mockCoupon,
+        isEnabled: false,
+      })
 
       const result = await service.remove('coupon-1')
 
-      expect(prisma.coupon.delete).toHaveBeenCalledWith({
+      expect(prisma.coupon.update).toHaveBeenCalledWith({
         where: { id: 'coupon-1' },
+        data: { isEnabled: false },
       })
       expect(result).toEqual({ message: '優惠券已刪除' })
     })

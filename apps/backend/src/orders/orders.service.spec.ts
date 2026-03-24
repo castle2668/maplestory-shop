@@ -47,6 +47,7 @@ describe('OrdersService', () => {
     total: 1600,
     finalTotal: 1600,
     couponId: null,
+    status: 'PENDING',
     isPaid: false,
     paidAt: null,
     message: null,
@@ -446,7 +447,7 @@ describe('OrdersService', () => {
       prisma.order.findUnique.mockResolvedValue(mockOrder)
       const paidOrder = {
         ...mockOrder,
-        isPaid: true,
+        status: 'PAID',
         paidAt: new Date(),
       }
       prisma.order.update.mockResolvedValue(paidOrder)
@@ -457,10 +458,10 @@ describe('OrdersService', () => {
         where: { id: 'order-1' },
       })
       expect(prisma.order.update).toHaveBeenCalledWith({
-        where: { id: 'order-1' },
-        data: { isPaid: true, paidAt: expect.any(Date) },
+        where: { id: 'order-1', status: 'PENDING' },
+        data: { status: 'PAID', paidAt: expect.any(Date) },
       })
-      expect(result.isPaid).toBe(true)
+      expect(result.status).toBe('PAID')
       expect(result.paidAt).toBeInstanceOf(Date)
     })
 
