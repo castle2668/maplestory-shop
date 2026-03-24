@@ -1,15 +1,15 @@
 ---
+name: test
 description: 執行測試自動化流程：運行現有測試、修復失敗案例，或為關鍵邏輯補充測試
-allowed-tools: Bash(npm run *, npm test, pnpm run test), Filesystem(*)
 ---
 
-# 程式碼測試指令
+# 程式碼測試
 
-請執行以下測試與品質保證流程。你的目標是確保程式碼的正確性與強健性。
+執行以下測試與品質保證流程，確保程式碼的正確性與強健性。
 
 ## 執行步驟
 
-1. **指令分析**：查看下方的 `package.json` 腳本定義，確認正確的測試指令 (如 `test` 或 `test:coverage`)。
+1. **指令分析**：查看 `package.json` 腳本定義，確認正確的測試指令 (如 `test` 或 `test:coverage`)。
 2. **執行測試**：使用 Bash 工具執行測試指令。
 3. **錯誤修復 (若測試失敗)**：
    - 分析錯誤堆疊 (Stack Trace)。
