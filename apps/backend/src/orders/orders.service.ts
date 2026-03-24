@@ -145,9 +145,36 @@ export class OrdersService {
       throw new NotFoundException('訂單不存在')
     }
 
+    if (order.status !== 'PENDING') {
+      throw new BadRequestException('只有待付款的訂單可以標記為已付款')
+    }
+
+    return this.prisma.order.update({
+      where: { id: orderId, status: 'PENDING' },
+      data: { status: 'PAID', paidAt: new Date() },
+    })
+  }
+
+  // 取消訂單
+  async cancel(orderId: string, userId: string, isAdmin = false) {
+    const order = await this.prisma.order.findUnique({ where: { id: orderId } })
+
+    if (!order) {
+      throw new NotFoundException('訂單不存在')
+    }
+
+    // 非 Admin 只能取消自己的訂單
+    if (!isAdmin && order.userId !== userId) {
+      throw new NotFoundException('訂單不存在')
+    }
+
+    if (order.status !== 'PENDING') {
+      throw new BadRequestException('只有待付款的訂單可以取消')
+    }
+
     return this.prisma.order.update({
       where: { id: orderId },
-      data: { isPaid: true, paidAt: new Date() },
+      data: { status: 'CANCELLED' },
     })
   }
 }
