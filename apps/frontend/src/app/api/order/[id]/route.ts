@@ -19,9 +19,10 @@ export async function GET(
     }
 
     const resolvedParams = params instanceof Promise ? await params : params
-    const order = await backendFetch<IOrder>(`/orders/${resolvedParams.id}`, {
-      accessToken,
-    })
+    const { data: order } = await backendFetch<IOrder>(
+      `/orders/${resolvedParams.id}`,
+      { accessToken },
+    )
 
     return NextResponse.json({ success: true, order })
   } catch (error: unknown) {

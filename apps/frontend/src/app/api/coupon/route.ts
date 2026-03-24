@@ -31,19 +31,22 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const coupon = await backendFetch<CouponResponse>('/cart/coupon', {
-      method: 'POST',
-      accessToken,
-      body: { code: data.code },
-    })
+    const { data: coupon } = await backendFetch<CouponResponse>(
+      '/cart/coupon',
+      {
+        method: 'POST',
+        accessToken,
+        body: { code: data.code },
+      },
+    )
 
     return NextResponse.json({
       success: true,
       message: '優惠券使用成功',
       coupon: {
-        code: coupon.code,
-        title: coupon.title,
-        percent: coupon.percent,
+        code: coupon!.code,
+        title: coupon!.title,
+        percent: coupon!.percent,
       },
     })
   } catch (error: unknown) {

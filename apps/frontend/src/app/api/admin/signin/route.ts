@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 呼叫後端登入 API
-    const result = await backendFetch<LoginResponse>('/auth/login', {
+    const { data: result } = await backendFetch<LoginResponse>('/auth/login', {
       method: 'POST',
       body: { email: username, password },
     })
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message: '登入成功',
-      token: result.accessToken,
+      token: result!.accessToken,
       expired: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     })
   } catch (error: unknown) {

@@ -6,6 +6,7 @@ import { Logger } from 'nestjs-pino'
 import helmet from 'helmet'
 import { AppModule } from './app.module'
 import { HttpExceptionFilter } from './common/filters/http-exception.filter'
+import { ResponseInterceptor } from './common/interceptors/response.interceptor'
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true })
@@ -25,7 +26,10 @@ async function bootstrap() {
   // 啟用驗證 Pipe（讓 DTO 的 class-validator 生效）
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }))
 
-  // 全域 Exception Filter（統一錯誤回應格式，處理 Prisma 錯誤）
+  // 全域 Response Interceptor（統一成功回應格式：{ success, data, message?, meta? }）
+  app.useGlobalInterceptors(new ResponseInterceptor())
+
+  // 全域 Exception Filter（統一錯誤回應格式：{ success: false, message }）
   app.useGlobalFilters(new HttpExceptionFilter())
 
   // Swagger API 文件（開發環境）

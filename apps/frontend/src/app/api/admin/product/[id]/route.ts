@@ -19,7 +19,7 @@ export async function GET(
     }
 
     const resolvedParams = params instanceof Promise ? await params : params
-    const product = await backendFetch<IProduct>(
+    const { data: product } = await backendFetch<IProduct>(
       `/products/${resolvedParams.id}`,
       { accessToken },
     )

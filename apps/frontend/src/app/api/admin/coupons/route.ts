@@ -15,7 +15,9 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    const coupons = await backendFetch<ICoupon[]>('/coupons', { accessToken })
+    const { data: coupons } = await backendFetch<ICoupon[]>('/coupons', {
+      accessToken,
+    })
 
     return NextResponse.json({
       success: true,
@@ -23,7 +25,7 @@ export async function GET(request: NextRequest) {
       pagination: {
         page: 1,
         totalPages: 1,
-        total: coupons.length,
+        total: coupons!.length,
       },
     })
   } catch (error: unknown) {
@@ -58,7 +60,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const coupon = await backendFetch<{ id: string }>('/coupons', {
+    const { data: coupon } = await backendFetch<{ id: string }>('/coupons', {
       method: 'POST',
       accessToken,
       body: {
@@ -72,7 +74,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message: '優惠券建立成功',
-      couponId: coupon.id,
+      couponId: coupon!.id,
     })
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '建立優惠券失敗'

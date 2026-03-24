@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    const orders = await backendFetch<IOrder[]>('/orders/admin', {
+    const { data: orders } = await backendFetch<IOrder[]>('/orders/admin', {
       accessToken,
     })
 
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
       pagination: {
         page: 1,
         totalPages: 1,
-        total: orders.length,
+        total: orders!.length,
       },
     })
   } catch (error: unknown) {
