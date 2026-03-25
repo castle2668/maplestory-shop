@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { useAuth } from '@/contexts/AuthContext'
@@ -18,7 +19,7 @@ const AdminNavbar = () => {
   const router = useRouter()
   const [mobileOpen, setMobileOpen] = useState(false)
   const { updateMessage } = useGlobal()
-  const { logout } = useAuth()
+  const { user, logout } = useAuth()
 
   const navItems = [
     {
@@ -106,29 +107,43 @@ const AdminNavbar = () => {
       >
         <SheetContent side="left" className="w-60 p-0 md:hidden">
           <SheetTitle className="sr-only">Admin Menu</SheetTitle>
-          <nav className="flex flex-col py-2">
-            {navItems.map(item => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  'flex items-center gap-3 px-4 py-3 text-sm font-medium hover:text-primary hover:bg-accent transition-colors',
-                  pathname === item.href ? 'text-primary' : 'text-foreground',
-                )}
+          <div className="flex flex-col h-full">
+            {user && (
+              <div className="py-4 px-4 text-center border-b">
+                <Avatar className="h-12 w-12 mx-auto mb-2">
+                  <AvatarImage src={user.image || undefined} />
+                  <AvatarFallback className="bg-primary text-primary-foreground">
+                    {(user.name?.[0] || user.email?.[0])?.toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <p className="font-semibold text-sm">{user.name}</p>
+                <p className="text-xs text-muted-foreground">{user.email}</p>
+              </div>
+            )}
+            <nav className="flex-1 py-2">
+              {navItems.map(item => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    'flex items-center gap-3 px-4 py-3 text-sm font-medium hover:text-primary hover:bg-accent transition-colors',
+                    pathname === item.href ? 'text-primary' : 'text-foreground',
+                  )}
+                >
+                  {item.icon}
+                  {item.label}
+                </Link>
+              ))}
+              <button
+                onClick={handleSignout}
+                className="flex items-center gap-3 px-4 py-3 text-sm font-medium hover:text-primary hover:bg-accent transition-colors"
               >
-                {item.icon}
-                {item.label}
-              </Link>
-            ))}
-            <button
-              onClick={handleSignout}
-              className="flex items-center gap-3 px-4 py-3 text-sm font-medium hover:text-primary hover:bg-accent transition-colors"
-            >
-              <LogOut className="h-5 w-5" />
-              {t('ADMIN.NAV.LOGOUT')}
-            </button>
-          </nav>
+                <LogOut className="h-5 w-5" />
+                {t('ADMIN.NAV.LOGOUT')}
+              </button>
+            </nav>
+          </div>
         </SheetContent>
       </Sheet>
 
