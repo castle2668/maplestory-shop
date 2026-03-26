@@ -16,7 +16,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const user = await backendFetch<IUser>('/auth/profile', { accessToken })
+    const { data: user } = await backendFetch<IUser>('/auth/profile', {
+      accessToken,
+    })
 
     return NextResponse.json({ success: true, user })
   } catch (error: unknown) {

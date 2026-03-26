@@ -29,19 +29,20 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
       throw new Error('Failed to refresh token')
     }
 
-    const data = await response.json()
+    const json = await response.json()
+    const result = json.data
 
-    if (!data.accessToken || !data.refreshToken) {
+    if (!result.accessToken || !result.refreshToken) {
       throw new Error('Invalid refresh response')
     }
 
     return {
       ...token,
-      accessToken: data.accessToken,
-      refreshToken: data.refreshToken,
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
       accessTokenExpires: Date.now() + ACCESS_TOKEN_TTL,
       user: {
-        ...data.user,
+        ...result.user,
         image: token.user?.image, // 保留 Google 頭像
       },
     }
@@ -76,13 +77,14 @@ const authOptions: NextAuthOptions = {
           })
 
           if (response.ok) {
-            const data = await response.json()
+            const json = await response.json()
+            const result = json.data
             // 將後端返回的 accessToken、refreshToken 存入 NextAuth JWT token 中
-            token.accessToken = data.accessToken
-            token.refreshToken = data.refreshToken
+            token.accessToken = result.accessToken
+            token.refreshToken = result.refreshToken
             token.accessTokenExpires = Date.now() + ACCESS_TOKEN_TTL
             token.user = {
-              ...data.user,
+              ...result.user,
               image: (profile as GoogleOIDCProfile).picture,
             }
           }
@@ -108,6 +110,9 @@ const authOptions: NextAuthOptions = {
       session.accessToken = token.accessToken as string
       session.refreshToken = token.refreshToken as string
       session.accessTokenExpires = token.accessTokenExpires as number
+      if (token.error) {
+        session.error = token.error as string
+      }
       if (token.user) {
         session.user = token.user
       }

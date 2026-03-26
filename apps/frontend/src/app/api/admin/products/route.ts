@@ -1,13 +1,8 @@
-import type { IPagination, IProduct } from '@maplestory-shop/shared-types'
+import type { IProduct } from '@maplestory-shop/shared-types'
 import { NextRequest, NextResponse } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 
 import { backendFetch, getErrorStatus } from '@/lib/backendClient'
-
-interface ProductsResponse {
-  data: IProduct[]
-  meta: IPagination
-}
 
 export async function GET(request: NextRequest) {
   try {
@@ -24,15 +19,15 @@ export async function GET(request: NextRequest) {
     const page = Number.parseInt(searchParams.get('page') || '1', 10)
     const limit = 10
 
-    const result = await backendFetch<ProductsResponse>(
+    const { data: products, meta: pagination } = await backendFetch<IProduct[]>(
       `/products?page=${page}&limit=${limit}`,
       { accessToken },
     )
 
     return NextResponse.json({
       success: true,
-      products: result.data,
-      pagination: result.meta,
+      products,
+      pagination,
     })
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '取得產品列表失敗'
@@ -65,7 +60,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const product = await backendFetch<{ id: string }>('/products', {
+    const { data: product } = await backendFetch<{ id: string }>('/products', {
       method: 'POST',
       accessToken,
       body: {
@@ -81,7 +76,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message: '產品建立成功',
-      productId: product.id,
+      productId: product!.id,
     })
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '建立產品失敗'

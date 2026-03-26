@@ -43,7 +43,7 @@ export default function AdminOrders() {
   }
 
   return (
-    <div className="container mx-auto py-10">
+    <div className="container mx-auto px-4 py-10">
       <h4 className="mb-8 inline-block border-b-[3px] border-primary pb-2 text-2xl font-semibold">
         {t('ADMIN.ORDERS.TITLE')}
       </h4>
@@ -94,8 +94,10 @@ export default function AdminOrders() {
                   {formatCurrency(order.total)}
                 </TableCell>
                 <TableCell>
-                  <Badge variant={order.isPaid ? 'default' : 'secondary'}>
-                    {order.isPaid
+                  <Badge
+                    variant={order.status === 'PAID' ? 'default' : 'secondary'}
+                  >
+                    {order.status === 'PAID'
                       ? t('ADMIN.ORDERS.PAID')
                       : t('ADMIN.ORDERS.UNPAID')}
                   </Badge>

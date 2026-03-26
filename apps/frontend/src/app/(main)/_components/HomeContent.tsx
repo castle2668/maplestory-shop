@@ -121,7 +121,7 @@ const HomeContent = () => {
 
       {/* Best Seller */}
       <div className="bg-[#ededed] py-10">
-        <div className="container mx-auto text-center">
+        <div className="container mx-auto px-4 text-center">
           <h3 className="mb-8 inline-block border-b-[3px] border-primary pb-2 text-3xl md:text-4xl font-semibold">
             {t('HOME.BEST_SELLER.TITLE')}
           </h3>
@@ -210,7 +210,7 @@ const HomeContent = () => {
 
       {/* Comment */}
       <div className="bg-[#ededed] py-10">
-        <div className="container mx-auto text-center">
+        <div className="container mx-auto px-4 text-center">
           <h3 className="mb-8 inline-block border-b-[3px] border-primary pb-2 text-3xl md:text-4xl font-semibold">
             {t('HOME.TESTIMONIALS.TITLE')}
           </h3>

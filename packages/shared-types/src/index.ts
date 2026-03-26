@@ -78,11 +78,13 @@ export interface IOrderItem {
   }
 }
 
+export type OrderStatus = 'PENDING' | 'PAID' | 'CANCELLED'
+
 export interface IOrder {
   id: string
   total: number
   finalTotal: number
-  isPaid: boolean
+  status: OrderStatus
   paidAt: string | null
   message: string | null
   createdAt: string

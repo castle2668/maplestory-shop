@@ -55,4 +55,23 @@ export class OrdersController {
   markAsPaid(@Param('id') id: string) {
     return this.ordersService.markAsPaid(id)
   }
+
+  // PUT /orders/:id/cancel - 取消訂單（Admin 或 訂單擁有者）
+  @Put(':id/cancel')
+  cancel(@Request() req: AuthRequest, @Param('id') id: string) {
+    const isAdmin = req.user.role === 'ADMIN'
+    return this.ordersService.cancel(id, req.user.id, isAdmin)
+  }
+
+  // POST /orders/:id/checkout - 建立 Stripe Checkout Session
+  @Post(':id/checkout')
+  createCheckoutSession(@Request() req: AuthRequest, @Param('id') id: string) {
+    return this.ordersService.createCheckoutSession(req.user.id, id)
+  }
+
+  // POST /orders/:id/verify-payment - 驗證 Stripe 付款狀態
+  @Post(':id/verify-payment')
+  verifyPayment(@Request() req: AuthRequest, @Param('id') id: string) {
+    return this.ordersService.verifyPayment(req.user.id, id)
+  }
 }

@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    const cart = await backendFetch<ICart>('/cart', { accessToken })
+    const { data: cart } = await backendFetch<ICart>('/cart', { accessToken })
 
     return NextResponse.json({ success: true, data: cart })
   } catch (error: unknown) {

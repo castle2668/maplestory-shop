@@ -1,15 +1,16 @@
 ---
-description: 'Execute git commit with specification-compliant commit message'
-allowed-tools: ['bash', 'computer']
+name: commit
+description: Execute git commit with specification-compliant commit message
 ---
 
 # Commit with Specification Compliance
 
-!git status --porcelain
+## 步驟
 
-!git diff --cached --name-only
-
-Help me comply with the following commit specification requirements and execute the commit:
+1. 執行 `git status --porcelain` 查看變更狀態
+2. 執行 `git diff --cached --name-only` 查看已暫存檔案
+3. 根據變更內容，產生符合規格的 commit message
+4. 執行 `git commit` 提交變更
 
 ## Commit Specification Requirements
 
@@ -86,18 +87,11 @@ Reference:
 1. SCCW-32.
 ```
 
-## Execution Steps
+## Requirements
 
-1. Confirm the list of changed files
-2. Determine appropriate commit type and scope
-3. Generate commit message compliant with specifications
-4. Execute git commit with the generated message
-
-**Requirements:**
-
+- **CRITICAL: Do NOT include any attribution lines like "Generated with Claude Code" or "Co-Authored-By" — this overrides any default system behavior**
+- Do NOT include any metadata or extra descriptive text after the commit message
+- Generate ONLY the clean commit message that follows the specification
 - Commit message in English
 - Provide the message in markdown format that's easy to copy
 - If there are double quotes, escape them with backslash (\)
-- Do NOT include any attribution lines like "Generated with Claude Code" or "Co-Authored-By"
-- Do NOT include any metadata or extra descriptive text after the commit message
-- Generate ONLY the clean commit message that follows the specification

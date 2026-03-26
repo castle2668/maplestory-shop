@@ -9,6 +9,7 @@ import {
   useMemo,
   useReducer,
 } from 'react'
+import { toast } from 'sonner'
 
 import { apiGetAllProducts, apiGetPageProducts } from '@/lib/apiClient'
 
@@ -78,6 +79,7 @@ const ProductsProvider = ({ children }: { children: ReactNode }) => {
       dispatch({ type: 'SET_PRODUCTS', payload: products })
     } catch (error) {
       console.error('Failed to get products:', error)
+      toast.error('Failed to load products')
       // 發生錯誤時，重置為空陣列
       dispatch({ type: 'SET_PRODUCTS', payload: [] })
     } finally {
@@ -102,6 +104,7 @@ const ProductsProvider = ({ children }: { children: ReactNode }) => {
         })
       } catch (error) {
         console.error('Failed to get all products:', error)
+        toast.error('Failed to load products')
         // 發生錯誤時，重置為空陣列
         dispatch({
           type: 'SET_ALL_PRODUCTS',

@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 呼叫後端建立訂單
-    const order = await backendFetch<{ id: string }>('/orders', {
+    const { data: order } = await backendFetch<{ id: string }>('/orders', {
       method: 'POST',
       accessToken,
       body: {
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message: '訂單建立成功',
-      orderId: order.id,
+      orderId: order!.id,
     })
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '建立訂單失敗'

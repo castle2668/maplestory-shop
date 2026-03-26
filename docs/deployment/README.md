@@ -107,6 +107,8 @@ pnpm dev
 | `GOOGLE_CLIENT_SECRET`| Google OAuth Client Secret         |
 | `FRONTEND_URL`        | Vercel 前端網址（CORS 設定用）     |
 | `PORT`                | 服務埠號（設為 `8080`）            |
+| `STRIPE_SECRET_KEY`   | Stripe 測試/正式密鑰              |
+| `STRIPE_WEBHOOK_SECRET`| Stripe Webhook 簽名密鑰          |
 
 **部署注意事項：**
 

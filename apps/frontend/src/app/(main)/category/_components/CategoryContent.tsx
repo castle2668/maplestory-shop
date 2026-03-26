@@ -58,6 +58,13 @@ const CategoryContent = () => {
     getProducts()
   }, [getAllProducts, getProducts])
 
+  const allProductsList = productsState.products || []
+
+  const getCategoryCount = (categoryName: string) => {
+    if (categoryName === '') return allProductsList.length
+    return allProductsList.filter(item => item.category === categoryName).length
+  }
+
   const activeProducts =
     tempCategory === ''
       ? productsState.allProducts || []
@@ -85,7 +92,7 @@ const CategoryContent = () => {
           backgroundPosition: 'center top',
         }}
       />
-      <div className="container mx-auto py-10">
+      <div className="container mx-auto px-4 py-10">
         <div className="flex flex-col gap-6 lg:flex-row">
           {/* Category Sidebar */}
           <div className="w-full lg:sticky lg:top-[93px] lg:w-1/4 lg:self-start">
@@ -101,15 +108,26 @@ const CategoryContent = () => {
                       : 'border-[#ccc] hover:border-primary hover:shadow-[0_1px_5px_var(--color-primary)]',
                   )}
                 >
-                  <Image
-                    src={cat.image}
-                    alt={cat.label}
-                    width={50}
-                    height={50}
-                    style={{ objectFit: 'contain' }}
-                    unoptimized={cat.image.endsWith('.gif')}
-                  />
+                  <div className="relative h-[50px] w-[50px] shrink-0">
+                    <Image
+                      src={cat.image}
+                      alt={cat.label}
+                      fill
+                      style={{ objectFit: 'contain' }}
+                      unoptimized={cat.image.endsWith('.gif')}
+                    />
+                  </div>
                   <span className="ml-4 font-bold">{cat.label}</span>
+                  <span
+                    className={cn(
+                      'ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-medium',
+                      tempCategory === cat.name
+                        ? 'bg-white/90 text-primary'
+                        : 'bg-muted',
+                    )}
+                  >
+                    {getCategoryCount(cat.name)}
+                  </span>
                 </button>
               ))}
             </div>

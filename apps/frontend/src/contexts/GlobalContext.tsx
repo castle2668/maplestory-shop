@@ -1,7 +1,9 @@
 'use client'
 
 import type { ICart } from '@maplestory-shop/shared-types'
+import axios from 'axios'
 import { useRouter } from 'next/navigation'
+import { signIn } from 'next-auth/react'
 import {
   createContext,
   ReactNode,
@@ -106,6 +108,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
       })
     } catch (error) {
       console.error('Failed to get cart:', error)
+      toast.error(t('COMMON.ERROR'))
       dispatch({
         type: 'SET_CART',
         payload: {
@@ -118,7 +121,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       updateLoading(false)
     }
-  }, [updateLoading])
+  }, [updateLoading, t])
 
   const updateMessage = useCallback(
     (message: string, status: 'success' | 'danger' | 'warning' | 'info') => {
@@ -162,6 +165,10 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
 
   const addToCart = useCallback(
     async (id: string, qty: number) => {
+      if (!isAuthenticated) {
+        signIn('google', { callbackUrl: globalThis.location.href })
+        return
+      }
       try {
         updateLoading(true)
         const cart = {
@@ -183,11 +190,15 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
         updateLoading(false)
       }
     },
-    [updateLoading, updateMessage, getCart, t],
+    [isAuthenticated, updateLoading, updateMessage, getCart, t],
   )
 
   const buyNow = useCallback(
     async (id: string, qty: number) => {
+      if (!isAuthenticated) {
+        signIn('google', { callbackUrl: globalThis.location.href })
+        return
+      }
       try {
         updateLoading(true)
         const cart = {
@@ -210,7 +221,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
         updateLoading(false)
       }
     },
-    [updateLoading, updateMessage, getCart, t, router],
+    [isAuthenticated, updateLoading, updateMessage, getCart, t, router],
   )
 
   const updateQty = useCallback(
@@ -261,9 +272,11 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
           const errorMessage = response.data.message || t('CART.COUPON_ERROR')
           updateMessage(errorMessage, 'danger')
         }
-      } catch (error: any) {
+      } catch (error) {
         const errorMessage =
-          error.response?.data?.message || t('CART.COUPON_ERROR')
+          axios.isAxiosError(error) && error.response?.data?.message
+            ? error.response.data.message
+            : t('CART.COUPON_ERROR')
         updateMessage(errorMessage, 'danger')
       } finally {
         updateLoading(false)
@@ -277,7 +290,8 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
     if (!authLoading && isAuthenticated) {
       getCart()
     }
-  }, [authLoading, isAuthenticated, getCart])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, isAuthenticated])
 
   const contextValue = useMemo(
     () => ({

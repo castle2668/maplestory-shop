@@ -8,6 +8,19 @@ interface FetchOptions {
   accessToken?: string
 }
 
+// 後端統一回應格式
+export interface BackendResponse<T = unknown> {
+  success: boolean
+  data?: T
+  message?: string
+  meta?: {
+    total: number
+    page: number
+    limit: number
+    totalPages: number
+  }
+}
+
 export class BackendError extends Error {
   public readonly status: number
 
@@ -29,11 +42,11 @@ export function getErrorStatus(error: unknown): number {
   return 500
 }
 
-// 呼叫後端 API 的工具函數
-export async function backendFetch<T>(
+// 呼叫後端 API 的工具函數（回傳統一格式 { success, data, message?, meta? }）
+export async function backendFetch<T = unknown>(
   endpoint: string,
   options: FetchOptions = {},
-): Promise<T> {
+): Promise<BackendResponse<T>> {
   const { method = 'GET', body, accessToken } = options
 
   const headers: Record<string, string> = {
@@ -61,5 +74,5 @@ export async function backendFetch<T>(
 
   // 處理空回應
   const text = await response.text()
-  return (text ? JSON.parse(text) : null) as T
+  return (text ? JSON.parse(text) : { success: true }) as BackendResponse<T>
 }

@@ -67,6 +67,7 @@
 | ORM           | Prisma                  | 7.5.0   |
 | 資料庫        | PostgreSQL              | 16      |
 | 程式語言      | TypeScript              | 5.9.3   |
+| 線上付款      | Stripe (Test Mode)      | —       |
 | 錯誤追蹤      | Sentry                  | 10.43.0 |
 | Monorepo 工具 | TurboRepo + pnpm        | —       |
 | 容器化        | Docker + Docker Compose | —       |
@@ -90,6 +91,7 @@
 | `IOrderItem`     | 訂單項目   |
 | `IOrder`         | 訂單       |
 | `IPagination`    | 分頁資訊   |
+| `OrderStatus`    | 訂單狀態   |
 
 > **重要：** 所有 API 欄位統一使用 **camelCase**（如 `originPrice`、`isEnabled`、`finalTotal`），前後端之間不做任何命名轉換。
 

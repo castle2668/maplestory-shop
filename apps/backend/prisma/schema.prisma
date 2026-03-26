@@ -122,9 +122,10 @@ model Order {
   finalTotal Int         // 折扣後金額
   coupon     Coupon?     @relation(fields: [couponId], references: [id])
   couponId   String?
-  isPaid     Boolean     @default(false)
-  paidAt     DateTime?
-  message    String?     // 買家留言
+  status          OrderStatus @default(PENDING)
+  paidAt          DateTime?
+  stripeSessionId String?     @unique // Stripe Checkout Session ID
+  message         String?     // 買家留言
 
   // 收件資訊
   recipientName    String
@@ -136,8 +137,14 @@ model Order {
   updatedAt DateTime @updatedAt
 
   @@index([userId])
-  @@index([isPaid])
+  @@index([status])
   @@map("orders")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
 }
 
 // 訂單項目（記錄下單當時的價格）

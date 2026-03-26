@@ -1,7 +1,7 @@
 'use client'
 
 import { signIn, signOut, useSession } from 'next-auth/react'
-import { createContext, ReactNode, useContext, useMemo } from 'react'
+import { createContext, ReactNode, useContext, useEffect, useMemo } from 'react'
 
 interface User {
   id: string
@@ -32,6 +32,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
     return null
   }, [session])
+
+  // Refresh Token 失效時自動登出
+  useEffect(() => {
+    if (session?.error === 'RefreshAccessTokenError') {
+      signOut({ callbackUrl: '/' })
+    }
+  }, [session?.error])
 
   const loginWithGoogle = async () => {
     await signIn('google', { callbackUrl: '/' })

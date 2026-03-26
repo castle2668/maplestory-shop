@@ -17,6 +17,15 @@ export class CouponsService {
     })
   }
 
+  // 取得單一優惠券
+  async findOne(id: string) {
+    const coupon = await this.prisma.coupon.findUnique({ where: { id } })
+    if (!coupon) {
+      throw new NotFoundException('優惠券不存在')
+    }
+    return coupon
+  }
+
   // 驗證優惠券
   async validate(code: string) {
     const coupon = await this.prisma.coupon.findUnique({
@@ -80,11 +89,7 @@ export class CouponsService {
       isEnabled: boolean
     }>,
   ) {
-    const coupon = await this.prisma.coupon.findUnique({ where: { id } })
-    if (!coupon) {
-      throw new NotFoundException('優惠券不存在')
-    }
-
+    await this.findOne(id)
     return this.prisma.coupon.update({
       where: { id },
       data: {
@@ -97,12 +102,11 @@ export class CouponsService {
 
   // 刪除優惠券（Admin）
   async remove(id: string) {
-    const coupon = await this.prisma.coupon.findUnique({ where: { id } })
-    if (!coupon) {
-      throw new NotFoundException('優惠券不存在')
-    }
-
-    await this.prisma.coupon.delete({ where: { id } })
+    await this.findOne(id)
+    await this.prisma.coupon.update({
+      where: { id },
+      data: { isEnabled: false },
+    })
     return { message: '優惠券已刪除' }
   }
 }
