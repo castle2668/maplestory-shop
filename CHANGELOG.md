@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.1.1](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.0...maplestory-shop-v1.1.1) (2026-03-26)
+
+
+### Features
+
+* **Infra:** Add structured logging with Pino and correlation ID ([c3c33ad](https://github.com/castle2668/maplestory-shop/commit/c3c33ad79f00bee68fa432b2d64d97bc577f6b75))
+* **Module:** Add Stripe Checkout integration for payments ([d88ec40](https://github.com/castle2668/maplestory-shop/commit/d88ec401a519f1bc18933d41e1071a152e38a7a9))
+* **Module:** Replace isPaid with OrderStatus enum and add cancel order ([6da9b36](https://github.com/castle2668/maplestory-shop/commit/6da9b36873c02da1b3d9887517ca3a9466bf0377))
+* **Views:** Add category count badge and fix image sizing ([76a8c1b](https://github.com/castle2668/maplestory-shop/commit/76a8c1b80db44315df45ab896fd076a0d23ec3e3))
+* **Views:** Add route-level error boundaries ([e449097](https://github.com/castle2668/maplestory-shop/commit/e44909761686048e846d85221b96b8f21465b0b0))
+
+
+### Bug Fixes
+
+* **Infra:** Add non-root user to backend Dockerfile ([1c98964](https://github.com/castle2668/maplestory-shop/commit/1c9896486bcf1f0eb4e8fb9030eaf3df9c59ba86))
+* **Module:** Fix broken tests for coupon soft delete and order status ([1ea1309](https://github.com/castle2668/maplestory-shop/commit/1ea1309db53eec221f72a0378d3c242a0154ebc2))
+* **Module:** Fix order status display and auth error handling ([09fe958](https://github.com/castle2668/maplestory-shop/commit/09fe958e66d232fd89abb9add08d90a4e7605ba4))
+* **Module:** Fix TypeScript errors in frontend test mocks ([81b372a](https://github.com/castle2668/maplestory-shop/commit/81b372a00f320d71c603990dcac0d8363e31159f))
+* **Views:** Add container padding and admin drawer user info ([d94b9d6](https://github.com/castle2668/maplestory-shop/commit/d94b9d6e6b9fe4649dc139311290108f68ec3f11))
+* **Views:** Add hidden SheetTitle for screen reader accessibility ([ee85f37](https://github.com/castle2668/maplestory-shop/commit/ee85f3787852d26ffbcd008b42b811860e9fab4e))
+
 ## [1.1.0](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.0.0...maplestory-shop-v1.1.0) (2026-03-18)
 
 
