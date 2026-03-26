@@ -33,6 +33,8 @@ const isProduction = process.env.NODE_ENV === 'production'
             .default('development'),
           PORT: z.coerce.number().default(3001),
           SENTRY_DSN: z.string().optional(),
+          STRIPE_SECRET_KEY: z.string(),
+          STRIPE_WEBHOOK_SECRET: z.string(),
         })
         return schema.parse(config)
       },

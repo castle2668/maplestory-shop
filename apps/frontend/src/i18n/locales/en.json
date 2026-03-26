@@ -139,6 +139,7 @@
     "BACK_HOME": "Back to Home",
     "CONTINUE_SHOPPING": "Continue Shopping",
     "PAYMENT_SUCCESS": "Payment completed!",
+    "PAYMENT_CANCELLED": "Payment cancelled. You can try again.",
     "PAYMENT_ERROR": "Payment failed",
     "UNIT_PRICE": "Unit Price",
     "TOTAL": "Total"

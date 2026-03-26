@@ -62,4 +62,16 @@ export class OrdersController {
     const isAdmin = req.user.role === 'ADMIN'
     return this.ordersService.cancel(id, req.user.id, isAdmin)
   }
+
+  // POST /orders/:id/checkout - 建立 Stripe Checkout Session
+  @Post(':id/checkout')
+  createCheckoutSession(@Request() req: AuthRequest, @Param('id') id: string) {
+    return this.ordersService.createCheckoutSession(req.user.id, id)
+  }
+
+  // POST /orders/:id/verify-payment - 驗證 Stripe 付款狀態
+  @Post(':id/verify-payment')
+  verifyPayment(@Request() req: AuthRequest, @Param('id') id: string) {
+    return this.ordersService.verifyPayment(req.user.id, id)
+  }
 }

@@ -139,6 +139,7 @@
     "BACK_HOME": "回到首頁",
     "CONTINUE_SHOPPING": "繼續逛逛",
     "PAYMENT_SUCCESS": "已完成付款！",
+    "PAYMENT_CANCELLED": "付款已取消，你可以再次嘗試付款",
     "PAYMENT_ERROR": "付款失敗",
     "UNIT_PRICE": "單價",
     "TOTAL": "總計"

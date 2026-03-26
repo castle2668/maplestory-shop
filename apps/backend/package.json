@@ -47,6 +47,7 @@
     "prisma": "^7.5.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
+    "stripe": "^21.0.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
@@ -60,7 +61,7 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^22.19.15",
     "@types/passport-jwt": "^4.0.1",
-    "@types/pg": "^8.11.11",
+    "@types/pg": "8.11.11",
     "@types/supertest": "^6.0.3",
     "dotenv": "^17.3.1",
     "eslint": "^9.39.4",

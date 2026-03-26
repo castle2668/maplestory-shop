@@ -141,6 +141,10 @@ export const apiGetOrder = (id: string) =>
   apiRequest.get<OrderResponse>(`/api/order/${id}`)
 export const apiPayOrder = (id: string) =>
   apiRequest.post<ApiSuccessResponse>(`/api/pay/${id}`)
+export const apiCreateCheckoutSession = (id: string) =>
+  apiRequest.post<{ checkoutUrl: string }>(`/api/checkout/${id}`)
+export const apiVerifyPayment = (id: string) =>
+  apiRequest.post<{ verified: boolean }>(`/api/verify-payment/${id}`)
 
 // ─── 後台 Product ───────────────────────────────────────────────────────────────
 

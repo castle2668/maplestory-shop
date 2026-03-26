@@ -9,7 +9,10 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter'
 import { ResponseInterceptor } from './common/interceptors/response.interceptor'
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true })
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+    rawBody: true, // Stripe Webhook 簽名驗證需要原始 body
+  })
 
   // 使用 Pino 作為應用程式日誌（替代預設的 ConsoleLogger）
   app.useLogger(app.get(Logger))

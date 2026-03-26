@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -15,14 +15,22 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useGlobal } from '@/contexts/GlobalContext'
-import { apiGetOrder, apiPayOrder } from '@/lib/apiClient'
+import {
+  apiCreateCheckoutSession,
+  apiGetOrder,
+  apiVerifyPayment,
+} from '@/lib/apiClient'
 import { formatCurrency } from '@/utils/currency'
 
 const CustomerCheckoutContent = () => {
   const { t } = useTranslation()
   const params = useParams()
+  const searchParams = useSearchParams()
   const { updateLoading, updateMessage, getCart } = useGlobal()
   const [order, setOrder] = useState<any>({ items: [] })
+
+  const isPaid = order.status === 'PAID'
+  const paymentResult = searchParams.get('payment')
 
   useEffect(() => {
     const orderId = params?.orderId as string
@@ -43,18 +51,45 @@ const CustomerCheckoutContent = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params?.orderId])
 
+  // 從 Stripe 返回後，主動向後端驗證付款狀態
+  useEffect(() => {
+    const orderId = params?.orderId as string
+    if (!orderId) return
+
+    if (paymentResult === 'success' && !isPaid) {
+      const verify = async () => {
+        try {
+          const res = await apiVerifyPayment(orderId)
+          if (res.data.verified) {
+            const orderRes = await apiGetOrder(orderId)
+            setOrder(orderRes.data.order || {})
+            getCart()
+            updateMessage(t('CHECKOUT.PAYMENT_SUCCESS'), 'success')
+          }
+        } catch {
+          // Webhook 可能稍後才到，不阻斷使用者
+        }
+      }
+      verify()
+    } else if (paymentResult === 'success' && isPaid) {
+      updateMessage(t('CHECKOUT.PAYMENT_SUCCESS'), 'success')
+    } else if (paymentResult === 'cancelled') {
+      updateMessage(t('CHECKOUT.PAYMENT_CANCELLED'), 'danger')
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paymentResult, isPaid])
+
   const handlePayOrder = async () => {
     const orderId = params?.orderId as string
     if (!orderId) return
 
     try {
       updateLoading(true)
-      const response = await apiPayOrder(orderId)
-      if (response.data.success) {
-        const orderResponse = await apiGetOrder(orderId)
-        setOrder(orderResponse.data.order || {})
-        await getCart()
-        updateMessage(t('CHECKOUT.PAYMENT_SUCCESS'), 'success')
+      const response = await apiCreateCheckoutSession(orderId)
+      const { checkoutUrl } = response.data
+
+      if (checkoutUrl) {
+        window.location.href = checkoutUrl
       }
     } catch {
       updateMessage(t('CHECKOUT.PAYMENT_ERROR'), 'danger')
@@ -65,7 +100,7 @@ const CustomerCheckoutContent = () => {
 
   return (
     <div className="container mx-auto px-4 py-10">
-      {order.isPaid ? (
+      {isPaid ? (
         <div className="text-center mb-8">
           <h1 className="text-4xl font-semibold mb-8 pb-2 inline-block border-b-[3px] border-primary">
             {t('CHECKOUT.PAYMENT_COMPLETE')}
@@ -80,7 +115,7 @@ const CustomerCheckoutContent = () => {
         </div>
       )}
 
-      {order.isPaid && (
+      {isPaid && (
         <div
           className="bg-cover bg-no-repeat bg-center h-[300px] md:h-[500px] mb-8"
           style={{ backgroundImage: 'url(/images/Banner/thanks.jpg)' }}
@@ -93,7 +128,7 @@ const CustomerCheckoutContent = () => {
           handlePayOrder()
         }}
       >
-        {!order.isPaid && (
+        {!isPaid && (
           <div className="mb-8 rounded-md border shadow-sm overflow-hidden">
             <Table>
               <TableHeader>
@@ -145,7 +180,7 @@ const CustomerCheckoutContent = () => {
           </div>
         )}
 
-        {!order.isPaid && (
+        {!isPaid && (
           <div className="text-center mb-8">
             <h1 className="text-4xl font-semibold mb-8 pb-2 inline-block border-b-[3px] border-primary">
               {t('CHECKOUT.ORDER_INFO')}
@@ -185,7 +220,7 @@ const CustomerCheckoutContent = () => {
                   {t('CHECKOUT.PAYMENT_STATUS')}
                 </TableCell>
                 <TableCell>
-                  {order.isPaid ? (
+                  {isPaid ? (
                     <span className="text-green-600">{t('CHECKOUT.PAID')}</span>
                   ) : (
                     <span>{t('CHECKOUT.NOT_PAID')}</span>
@@ -197,7 +232,7 @@ const CustomerCheckoutContent = () => {
         </div>
 
         <div className="flex justify-end gap-2">
-          {order.isPaid ? (
+          {isPaid ? (
             <>
               <Button asChild variant="outline">
                 <Link href="/">{t('CHECKOUT.BACK_HOME')}</Link>

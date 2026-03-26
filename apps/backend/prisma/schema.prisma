@@ -122,9 +122,10 @@ model Order {
   finalTotal Int         // 折扣後金額
   coupon     Coupon?     @relation(fields: [couponId], references: [id])
   couponId   String?
-  status     OrderStatus @default(PENDING)
-  paidAt     DateTime?
-  message    String?     // 買家留言
+  status          OrderStatus @default(PENDING)
+  paidAt          DateTime?
+  stripeSessionId String?     @unique // Stripe Checkout Session ID
+  message         String?     // 買家留言
 
   // 收件資訊
   recipientName    String

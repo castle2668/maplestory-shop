@@ -139,6 +139,7 @@
     "BACK_HOME": "ホームに戻る",
     "CONTINUE_SHOPPING": "買い物を続ける",
     "PAYMENT_SUCCESS": "お支払いが完了しました！",
+    "PAYMENT_CANCELLED": "お支払いがキャンセルされました。再度お試しいただけます。",
     "PAYMENT_ERROR": "支払いに失敗しました",
     "UNIT_PRICE": "単価",
     "TOTAL": "合計"
