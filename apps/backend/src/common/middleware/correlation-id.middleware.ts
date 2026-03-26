@@ -1,5 +1,5 @@
 import { Injectable, NestMiddleware } from '@nestjs/common'
-import { randomUUID } from 'crypto'
+import { randomUUID } from 'node:crypto'
 import type { Request, Response, NextFunction } from 'express'
 
 const CORRELATION_ID_HEADER = 'x-correlation-id'

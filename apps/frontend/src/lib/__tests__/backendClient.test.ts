@@ -57,14 +57,14 @@ describe('getErrorStatus', () => {
 })
 
 describe('backendFetch', () => {
-  const originalFetch = global.fetch
+  const originalFetch = globalThis.fetch
 
   beforeEach(() => {
-    global.fetch = vi.fn()
+    globalThis.fetch = vi.fn()
   })
 
   afterEach(() => {
-    global.fetch = originalFetch
+    globalThis.fetch = originalFetch
     vi.restoreAllMocks()
   })
 
@@ -73,13 +73,13 @@ describe('backendFetch', () => {
       ok: true,
       text: vi.fn().mockResolvedValue(JSON.stringify({ data: 'test' })),
     }
-    vi.mocked(global.fetch).mockResolvedValue(
+    vi.mocked(globalThis.fetch).mockResolvedValue(
       mockResponse as unknown as Response,
     )
 
     const result = await backendFetch('/products')
 
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(globalThis.fetch).toHaveBeenCalledWith(
       'http://localhost:3001/v1/products',
       {
         method: 'GET',
@@ -95,14 +95,14 @@ describe('backendFetch', () => {
       ok: true,
       text: vi.fn().mockResolvedValue(JSON.stringify({ success: true })),
     }
-    vi.mocked(global.fetch).mockResolvedValue(
+    vi.mocked(globalThis.fetch).mockResolvedValue(
       mockResponse as unknown as Response,
     )
 
     const body = { name: 'Test Product' }
     await backendFetch('/products', { method: 'POST', body })
 
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(globalThis.fetch).toHaveBeenCalledWith(
       'http://localhost:3001/v1/products',
       {
         method: 'POST',
@@ -117,20 +117,23 @@ describe('backendFetch', () => {
       ok: true,
       text: vi.fn().mockResolvedValue(JSON.stringify({ data: 'secure' })),
     }
-    vi.mocked(global.fetch).mockResolvedValue(
+    vi.mocked(globalThis.fetch).mockResolvedValue(
       mockResponse as unknown as Response,
     )
 
     await backendFetch('/cart', { accessToken: 'my-token' })
 
-    expect(global.fetch).toHaveBeenCalledWith('http://localhost:3001/v1/cart', {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer my-token',
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      'http://localhost:3001/v1/cart',
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer my-token',
+        },
+        body: undefined,
       },
-      body: undefined,
-    })
+    )
   })
 
   it('should handle empty response body', async () => {
@@ -138,7 +141,7 @@ describe('backendFetch', () => {
       ok: true,
       text: vi.fn().mockResolvedValue(''),
     }
-    vi.mocked(global.fetch).mockResolvedValue(
+    vi.mocked(globalThis.fetch).mockResolvedValue(
       mockResponse as unknown as Response,
     )
 
@@ -152,7 +155,7 @@ describe('backendFetch', () => {
       status: 404,
       json: vi.fn().mockResolvedValue({ message: 'Not Found' }),
     }
-    vi.mocked(global.fetch).mockResolvedValue(
+    vi.mocked(globalThis.fetch).mockResolvedValue(
       mockResponse as unknown as Response,
     )
 
@@ -168,7 +171,7 @@ describe('backendFetch', () => {
         .fn()
         .mockResolvedValue({ message: ['Error 1', 'Error 2', 'Error 3'] }),
     }
-    vi.mocked(global.fetch).mockResolvedValue(
+    vi.mocked(globalThis.fetch).mockResolvedValue(
       mockResponse as unknown as Response,
     )
 
@@ -183,7 +186,7 @@ describe('backendFetch', () => {
       status: 503,
       json: vi.fn().mockResolvedValue({}),
     }
-    vi.mocked(global.fetch).mockResolvedValue(
+    vi.mocked(globalThis.fetch).mockResolvedValue(
       mockResponse as unknown as Response,
     )
 
@@ -198,7 +201,7 @@ describe('backendFetch', () => {
       status: 500,
       json: vi.fn().mockRejectedValue(new Error('Invalid JSON')),
     }
-    vi.mocked(global.fetch).mockResolvedValue(
+    vi.mocked(globalThis.fetch).mockResolvedValue(
       mockResponse as unknown as Response,
     )
 
@@ -212,7 +215,7 @@ describe('backendFetch', () => {
       ok: true,
       text: vi.fn().mockResolvedValue(JSON.stringify({ updated: true })),
     }
-    vi.mocked(global.fetch).mockResolvedValue(
+    vi.mocked(globalThis.fetch).mockResolvedValue(
       mockResponse as unknown as Response,
     )
 
@@ -221,7 +224,7 @@ describe('backendFetch', () => {
       body: { title: 'Updated' },
     })
 
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(globalThis.fetch).toHaveBeenCalledWith(
       'http://localhost:3001/v1/products/1',
       expect.objectContaining({ method: 'PUT' }),
     )
@@ -232,13 +235,13 @@ describe('backendFetch', () => {
       ok: true,
       text: vi.fn().mockResolvedValue(''),
     }
-    vi.mocked(global.fetch).mockResolvedValue(
+    vi.mocked(globalThis.fetch).mockResolvedValue(
       mockResponse as unknown as Response,
     )
 
     await backendFetch('/products/1', { method: 'DELETE' })
 
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(globalThis.fetch).toHaveBeenCalledWith(
       'http://localhost:3001/v1/products/1',
       expect.objectContaining({ method: 'DELETE' }),
     )
