@@ -94,8 +94,10 @@ export default function AdminOrders() {
                   {formatCurrency(order.total)}
                 </TableCell>
                 <TableCell>
-                  <Badge variant={order.isPaid ? 'default' : 'secondary'}>
-                    {order.isPaid
+                  <Badge
+                    variant={order.status === 'PAID' ? 'default' : 'secondary'}
+                  >
+                    {order.status === 'PAID'
                       ? t('ADMIN.ORDERS.PAID')
                       : t('ADMIN.ORDERS.UNPAID')}
                   </Badge>

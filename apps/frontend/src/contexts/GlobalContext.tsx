@@ -3,6 +3,7 @@
 import type { ICart } from '@maplestory-shop/shared-types'
 import axios from 'axios'
 import { useRouter } from 'next/navigation'
+import { signIn } from 'next-auth/react'
 import {
   createContext,
   ReactNode,
@@ -164,6 +165,10 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
 
   const addToCart = useCallback(
     async (id: string, qty: number) => {
+      if (!isAuthenticated) {
+        signIn('google', { callbackUrl: window.location.href })
+        return
+      }
       try {
         updateLoading(true)
         const cart = {
@@ -185,11 +190,15 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
         updateLoading(false)
       }
     },
-    [updateLoading, updateMessage, getCart, t],
+    [isAuthenticated, updateLoading, updateMessage, getCart, t],
   )
 
   const buyNow = useCallback(
     async (id: string, qty: number) => {
+      if (!isAuthenticated) {
+        signIn('google', { callbackUrl: window.location.href })
+        return
+      }
       try {
         updateLoading(true)
         const cart = {
@@ -212,7 +221,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
         updateLoading(false)
       }
     },
-    [updateLoading, updateMessage, getCart, t, router],
+    [isAuthenticated, updateLoading, updateMessage, getCart, t, router],
   )
 
   const updateQty = useCallback(
@@ -281,7 +290,8 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
     if (!authLoading && isAuthenticated) {
       getCart()
     }
-  }, [authLoading, isAuthenticated, getCart])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, isAuthenticated])
 
   const contextValue = useMemo(
     () => ({

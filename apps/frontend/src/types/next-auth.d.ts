@@ -5,6 +5,7 @@ declare module 'next-auth' {
     accessToken: string
     refreshToken: string
     accessTokenExpires: number
+    error?: string
     user: {
       id: string
       email: string
@@ -20,6 +21,7 @@ declare module 'next-auth/jwt' {
     accessToken?: string
     refreshToken?: string
     accessTokenExpires?: number
+    error?: string
     user?: {
       id: string
       email: string
