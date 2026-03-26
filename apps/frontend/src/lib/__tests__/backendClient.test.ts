@@ -143,7 +143,7 @@ describe('backendFetch', () => {
     )
 
     const result = await backendFetch('/empty')
-    expect(result).toBeNull()
+    expect(result).toEqual({ success: true })
   })
 
   it('should throw BackendError when response is not ok', async () => {

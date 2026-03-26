@@ -1,7 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing'
+import { ConfigService } from '@nestjs/config'
 import { NotFoundException, BadRequestException } from '@nestjs/common'
 import { OrdersService } from './orders.service'
 import { PrismaService } from '../prisma/prisma.service'
+import { StripeService } from '../stripe/stripe.service'
 
 describe('OrdersService', () => {
   let service: OrdersService
@@ -101,7 +103,22 @@ describe('OrdersService', () => {
     }
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [OrdersService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        OrdersService,
+        { provide: PrismaService, useValue: prisma },
+        {
+          provide: StripeService,
+          useValue: {
+            createCheckoutSession: jest.fn(),
+            retrieveSession: jest.fn(),
+            constructWebhookEvent: jest.fn(),
+          },
+        },
+        {
+          provide: ConfigService,
+          useValue: { get: jest.fn().mockReturnValue('http://localhost:3000') },
+        },
+      ],
     }).compile()
 
     service = module.get<OrdersService>(OrdersService)

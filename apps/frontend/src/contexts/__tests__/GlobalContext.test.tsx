@@ -28,11 +28,15 @@ vi.mock('sonner', () => ({
   },
 }))
 
+vi.mock('next-auth/react', () => ({
+  signIn: vi.fn(),
+}))
+
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({
-    isAuthenticated: false,
+    isAuthenticated: true,
     loading: false,
-    user: null,
+    user: { id: 'user-1', email: 'test@test.com', role: 'USER' },
     loginWithGoogle: vi.fn(),
     logout: vi.fn(),
   }),
@@ -61,6 +65,10 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 describe('GlobalContext', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // isAuthenticated: true 會觸發 getCart，提供預設回傳值
+    mockApiGetCart.mockResolvedValue({
+      data: { data: { items: [], total: 0, finalTotal: 0, coupon: null } },
+    })
   })
 
   describe('useGlobal hook', () => {
@@ -70,8 +78,11 @@ describe('GlobalContext', () => {
       }).toThrow('useGlobal must be used within a GlobalProvider')
     })
 
-    it('should provide initial state', () => {
+    it('should provide initial state', async () => {
       const { result } = renderHook(() => useGlobal(), { wrapper })
+
+      // 等待 mount 後的 getCart 完成
+      await act(async () => {})
 
       expect(result.current.state.isLoading).toBe(false)
       expect(result.current.state.cart).toEqual({
