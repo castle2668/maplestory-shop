@@ -50,7 +50,7 @@
 ## 🛠 技術總覽
 
 - 前端：Next.js 16、React 19、TypeScript、Tailwind CSS、Shadcn UI、NextAuth、Axios、i18next、Swiper
-- 後端：NestJS 11、Prisma 7、TypeScript、PostgreSQL 16、Passport + JWT、Swagger
+- 後端：NestJS 11、Prisma 7、TypeScript、PostgreSQL 16、Passport + JWT、Stripe、Swagger
 - 開發工具：pnpm、TurboRepo、Docker、Sentry、SonarCloud
 
 ## 🌐 部署架構
@@ -156,6 +156,8 @@
 - 新增 API 版本控制、Swagger 文件、Rate Limiting、Refresh Token
 - 新增 Exception Filter、Health Check、資料庫索引優化
 - 修復購物車優惠券套用流程與訂單收件人資訊顯示
+- 串接 Stripe Checkout Test Mode 線上付款（Webhook 自動確認付款）
+- 訂單狀態改為 OrderStatus enum（PENDING / PAID / CANCELLED），取代 isPaid boolean
 
 ## 🎨 Sources | 圖片來源
 

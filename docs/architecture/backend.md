@@ -16,6 +16,7 @@
 | Helmet                              | —       | 安全性 HTTP 標頭    |
 | @nestjs/throttler                   | —       | API 速率限制        |
 | @nestjs/swagger                     | —       | API 文件自動產生    |
+| Stripe                              | —       | 線上付款（Test Mode）|
 | Sentry                              | —       | 錯誤追蹤與監控      |
 | Jest + Supertest                    | —       | 單元測試與 E2E 測試 |
 
@@ -39,6 +40,7 @@ apps/backend/src/
 ├── cart/                  # 購物車模組
 ├── orders/                # 訂單模組
 ├── coupons/               # 優惠券模組
+├── stripe/                # Stripe 付款模組
 ├── prisma/                # Prisma 服務封裝
 ├── health/                # Health Check 端點
 └── main.ts
@@ -50,6 +52,7 @@ apps/backend/src/
 - **products/** — 商品 CRUD 操作，支援分頁與分類篩選。
 - **cart/** — 購物車管理，包含新增、修改數量、刪除品項，以及套用優惠券。
 - **orders/** — 訂單建立、查詢、付款等流程。
+- **stripe/** — Stripe Checkout Session 建立與 Webhook 付款確認。
 - **coupons/** — 優惠券驗證與管理。
 - **prisma/** — 封裝 Prisma Client，提供統一的資料庫存取服務。
 - **health/** — 應用程式健康狀態檢查端點。
@@ -125,8 +128,9 @@ erDiagram
         UUID userId FK
         Int total
         Int finalTotal
-        Boolean isPaid
+        Enum status "PENDING / PAID / CANCELLED"
         DateTime paidAt
+        String stripeSessionId UK
     }
 
     Cart {
@@ -221,23 +225,24 @@ erDiagram
 
 #### Order（訂單）
 
-| 欄位             | 類型              | 說明           |
-| ---------------- | ----------------- | -------------- |
-| id               | UUID              | 主鍵           |
-| userId           | UUID (indexed)    | 外鍵 → User    |
-| total            | Int               | 訂單總額       |
-| finalTotal       | Int               | 折扣後總額     |
-| couponId         | UUID?             | 外鍵 → Coupon  |
-| isPaid           | Boolean (indexed) | 是否已付款     |
-| paidAt           | DateTime?         | 付款時間       |
-| recipientName    | String            | 收件人姓名     |
-| recipientPhone   | String            | 收件人電話     |
-| recipientAddress | String            | 收件人地址     |
-| recipientEmail   | String            | 收件人電子郵件 |
-| message          | String?           | 訂單備註       |
+| 欄位             | 類型                              | 說明                    |
+| ---------------- | --------------------------------- | ----------------------- |
+| id               | UUID                              | 主鍵                    |
+| userId           | UUID (indexed)                    | 外鍵 → User             |
+| total            | Int                               | 訂單總額                |
+| finalTotal       | Int                               | 折扣後總額              |
+| couponId         | UUID?                             | 外鍵 → Coupon           |
+| status           | OrderStatus (indexed)             | 訂單狀態（PENDING/PAID/CANCELLED） |
+| paidAt           | DateTime?                         | 付款時間                |
+| stripeSessionId  | String? (unique)                  | Stripe Checkout Session ID |
+| recipientName    | String                            | 收件人姓名              |
+| recipientPhone   | String                            | 收件人電話              |
+| recipientAddress | String                            | 收件人地址              |
+| recipientEmail   | String                            | 收件人電子郵件          |
+| message          | String?                           | 訂單備註                |
 
 **關聯：** `user`、`items[]`（OrderItem）、`coupon`
-**索引：** `userId`、`isPaid`
+**索引：** `userId`、`status`
 
 #### OrderItem（訂單品項）
 
@@ -277,12 +282,20 @@ erDiagram
 
 ### 訂單（Orders）
 
-| 方法 | 路徑                 | 說明               | 認證 |
-| ---- | -------------------- | ------------------ | ---- |
-| GET  | `/v1/orders`         | 取得使用者訂單列表 | JWT  |
-| POST | `/v1/orders`         | 建立新訂單         | JWT  |
-| GET  | `/v1/orders/:id`     | 取得訂單詳情       | JWT  |
-| POST | `/v1/orders/:id/pay` | 訂單付款           | JWT  |
+| 方法 | 路徑                      | 說明                          | 認證        |
+| ---- | ------------------------- | ----------------------------- | ----------- |
+| GET  | `/v1/orders`              | 取得使用者訂單列表            | JWT         |
+| POST | `/v1/orders`              | 建立新訂單                    | JWT         |
+| GET  | `/v1/orders/:id`          | 取得訂單詳情                  | JWT         |
+| POST | `/v1/orders/:id/checkout` | 建立 Stripe Checkout Session  | JWT         |
+| PUT  | `/v1/orders/:id/paid`     | 標記訂單已付款                | JWT + Admin |
+| PUT  | `/v1/orders/:id/cancel`   | 取消訂單                      | JWT         |
+
+### Stripe Webhook
+
+| 方法 | 路徑                  | 說明                     | 認證               |
+| ---- | --------------------- | ------------------------ | ------------------ |
+| POST | `/v1/stripe/webhook`  | Stripe 付款事件回調      | Stripe 簽名驗證    |
 
 ### 優惠券（Coupons）
 
@@ -360,6 +373,8 @@ export class CreateProductDto {
 | `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret | （機密）                                           |
 | `FRONTEND_URL`         | 前端網址（用於 CORS 設定） | `http://localhost:3000`                            |
 | `PORT`                 | 服務埠號                   | `3001`                                             |
+| `STRIPE_SECRET_KEY`    | Stripe 測試密鑰             | `sk_test_...`                                      |
+| `STRIPE_WEBHOOK_SECRET`| Stripe Webhook 簽名密鑰    | `whsec_...`                                        |
 | `SENTRY_DSN`           | Sentry 錯誤追蹤 DSN        | `https://xxx@sentry.io/xxx`                        |
 
 ## 測試

@@ -64,9 +64,9 @@
 
 ### 訂單功能
 
-- [ ] 訂單狀態機：`isPaid` 改為 `status` 欄位（pending → paid → processing → shipped → completed → cancelled）
+- [x] 訂單狀態機：`isPaid` 改為 `status` 欄位（OrderStatus: PENDING / PAID / CANCELLED）
 - [ ] 訂單查詢：前台「我的訂單」支援狀態篩選與搜尋
-- [ ] 付款整合：串接 Stripe Test Mode（測試卡號模擬付款流程）
+- [x] 付款整合：串接 Stripe Checkout Test Mode（Stripe hosted payment page + Webhook 確認付款）
 
 ### 管理後台
 

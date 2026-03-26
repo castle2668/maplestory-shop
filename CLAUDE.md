@@ -9,7 +9,7 @@ MapleStory Shop 是一個全棧電子商務應用，採用 Monorepo 架構，從
 **技術棧:**
 
 - Frontend: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS + Shadcn UI + NextAuth
-- Backend: NestJS 11 + Prisma ORM + PostgreSQL
+- Backend: NestJS 11 + Prisma ORM + PostgreSQL + Stripe (Test Mode)
 - Monorepo: pnpm + TurboRepo（`apps/` + `packages/` 結構）
 
 ## Commands
@@ -83,7 +83,7 @@ pnpm test:cov            # 測試覆蓋率
 └── ...configs
 ```
 
-**shared-types 包含:** `IUser`, `IProduct`, `ICoupon`, `ICouponSummary`, `ICartItem`, `ICart`, `IOrderItem`, `IOrder`, `IPagination`
+**shared-types 包含:** `IUser`, `IProduct`, `ICoupon`, `ICouponSummary`, `ICartItem`, `ICart`, `IOrderItem`, `IOrder`, `IPagination`, `OrderStatus`
 
 > **命名慣例：** 所有 API 欄位統一使用 camelCase（`originPrice`, `isEnabled`, `finalTotal` 等），前後端無轉換層。
 
@@ -121,6 +121,7 @@ pnpm test:cov            # 測試覆蓋率
   - `cart/` - 購物車模組
   - `orders/` - 訂單模組
   - `coupons/` - 優惠券模組
+  - `stripe/` - Stripe 付款模組（Checkout Session + Webhook）
   - `prisma/` - Prisma 服務封裝
 - `apps/backend/prisma/schema.prisma` - 資料模型定義（User, Product, Cart, Order, Coupon）
 
@@ -196,7 +197,7 @@ pnpm test:cov            # 測試覆蓋率
   - 限制: `@@unique([cartId, productId])` - 同商品不重複
 
 - `Order` - 訂單
-  - 欄位: `total`, `finalTotal`, `isPaid`, `paidAt`, `recipientName`, `recipientAddress`
+  - 欄位: `total`, `finalTotal`, `status` (OrderStatus: PENDING/PAID/CANCELLED), `paidAt`, `stripeSessionId`, `recipientName`, `recipientAddress`
   - 關聯: `user`, `items[]` (OrderItem), `coupon`
 
 - `OrderItem` - 訂單項目（價格快照）
@@ -249,6 +250,7 @@ pnpm test:cov            # 測試覆蓋率
 - **JWT Secret:** 透過環境變數 `JWT_SECRET` 設定
 - **CORS:** 後端已配置允許前端來源（`origin: 'http://localhost:3000'` 或 Vercel 網域）
 - **軟刪除:** 商品刪除使用 `isEnabled: false` 而非真正刪除記錄
+- **Stripe:** 使用 Stripe Checkout (Test Mode) 處理付款，環境變數 `STRIPE_SECRET_KEY` 和 `STRIPE_WEBHOOK_SECRET`。TWD 非 zero-decimal currency，金額需乘以 100 傳給 Stripe API（如 270 TWD → unit_amount: 27000）。本地開發需用 `stripe listen --forward-to localhost:3001/v1/stripe/webhook` 轉發 Webhook
 
 ### Git Workflow
 
