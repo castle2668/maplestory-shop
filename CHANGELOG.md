@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.1...maplestory-shop-v1.1.2) (2026-03-26)
+
+
+### Reverts
+
+* **Module:** Revert seed.ts top-level await due to CJS constraint ([c6eeac8](https://github.com/castle2668/maplestory-shop/commit/c6eeac887dfdc923e5a60ac9079a1adfdd470ecb))
+
 ## [1.1.1](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.0...maplestory-shop-v1.1.1) (2026-03-26)
 
 
