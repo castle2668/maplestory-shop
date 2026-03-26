@@ -166,7 +166,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
   const addToCart = useCallback(
     async (id: string, qty: number) => {
       if (!isAuthenticated) {
-        signIn('google', { callbackUrl: window.location.href })
+        signIn('google', { callbackUrl: globalThis.location.href })
         return
       }
       try {
@@ -196,7 +196,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
   const buyNow = useCallback(
     async (id: string, qty: number) => {
       if (!isAuthenticated) {
-        signIn('google', { callbackUrl: window.location.href })
+        signIn('google', { callbackUrl: globalThis.location.href })
         return
       }
       try {

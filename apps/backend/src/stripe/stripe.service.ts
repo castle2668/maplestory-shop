@@ -8,7 +8,7 @@ export class StripeService {
 
   constructor(private readonly configService: ConfigService) {
     this.stripe = new Stripe(
-      this.configService.get<string>('STRIPE_SECRET_KEY')!,
+      this.configService.getOrThrow<string>('STRIPE_SECRET_KEY'),
     )
   }
 
@@ -41,9 +41,9 @@ export class StripeService {
   }
 
   constructWebhookEvent(rawBody: Buffer, signature: string): Stripe.Event {
-    const webhookSecret = this.configService.get<string>(
+    const webhookSecret = this.configService.getOrThrow<string>(
       'STRIPE_WEBHOOK_SECRET',
-    )!
+    )
     return this.stripe.webhooks.constructEvent(
       rawBody,
       signature,

@@ -89,7 +89,7 @@ const CustomerCheckoutContent = () => {
       const { checkoutUrl } = response.data
 
       if (checkoutUrl) {
-        window.location.href = checkoutUrl
+        globalThis.location.href = checkoutUrl
       }
     } catch {
       updateMessage(t('CHECKOUT.PAYMENT_ERROR'), 'danger')
