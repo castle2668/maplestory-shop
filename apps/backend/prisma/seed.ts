@@ -596,11 +596,11 @@ async function main() {
   console.log('   一般使用者: 任何 Google 帳號')
 }
 
-main()
-  .catch(e => {
-    console.error('❌ Seed 失敗:', e)
-    process.exit(1)
-  })
-  .finally(async () => {
-    await prisma.$disconnect()
-  })
+try {
+  await main()
+} catch (e) {
+  console.error('❌ Seed 失敗:', e)
+  process.exit(1)
+} finally {
+  await prisma.$disconnect()
+}
