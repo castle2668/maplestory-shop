@@ -1,0 +1,44 @@
+# Render Blueprint - 後端 NestJS API 部署設定
+# 用法：在 Render Dashboard 透過 "New +" > "Blueprint" 連結此 repo 自動建立服務
+# 文件：https://render.com/docs/blueprint-spec
+#
+# 架構：Vercel(前端) + Render(後端，本檔) + Neon(PostgreSQL)
+# 注意：DB 請使用 Neon，不要用 Render 免費 Postgres（建立 30 天後會到期刪除）
+
+services:
+  - type: web
+    name: maplestory-backend
+    runtime: node # 原生 Node 建置，不使用 apps/backend/Dockerfile（monorepo 路徑與 workspace 依賴較易維護）
+    plan: free # 免費方案：閒置 15 分鐘休眠，整個 workspace 共用 750 instance hours/月
+    region: singapore # 對台灣延遲最低的免費可用區
+    rootDir: . # 從 monorepo 根目錄建置（需安裝 workspace 與 shared-types 依賴）
+    healthCheckPath: /health # AppController 的 VERSION_NEUTRAL 健康檢查端點（非 /v1/health）
+    branch: main # Render 追蹤的部署分支（Production，對應專案 Git workflow）
+    autoDeploy: true # push 到 main 時自動觸發部署
+
+    # 啟用 pnpm（沿用 root packageManager 指定的版本），僅安裝後端及其 workspace 依賴後編譯
+    buildCommand: corepack enable && corepack prepare pnpm@8.9.0 --activate && pnpm install --frozen-lockfile --filter backend... && pnpm --filter backend build
+
+    # 重用 backend 的 start:prod（先 prisma migrate deploy 再啟動），Render 會自動注入 $PORT
+    startCommand: pnpm --filter backend start:prod
+
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # 以下為機密值，請於 Render Dashboard 手動填入（不寫入 repo）
+      - key: DATABASE_URL # Neon PostgreSQL 連線字串
+        sync: false
+      - key: JWT_SECRET # JWT 簽名密鑰
+        sync: false
+      - key: GOOGLE_CLIENT_ID # Google OAuth Client ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET # Google OAuth Client Secret
+        sync: false
+      - key: FRONTEND_URL # Vercel 前端網址（CORS 用，需與實際網域一致）
+        sync: false
+      - key: STRIPE_SECRET_KEY # Stripe 測試/正式密鑰
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET # Stripe Webhook 簽名密鑰
+        sync: false
+      - key: SENTRY_DSN # Sentry 錯誤追蹤（選填）
+        sync: false

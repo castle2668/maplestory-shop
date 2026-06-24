@@ -23,7 +23,7 @@ hotfix/*  ──────────────────────→ 
 
 | 分支       | 用途           | 部署環境              |
 | ---------- | -------------- | --------------------- |
-| `main`     | Production     | Vercel + Zeabur + Neon |
+| `main`     | Production     | Vercel + Render + Neon |
 | `dev`      | 開發整合與測試 | —                     |
 | `feature/*`| 功能開發       | —                     |
 | `hotfix/*` | 緊急修復       | —                     |
@@ -119,7 +119,7 @@ release-please 偵測新 commits
 自動建立 GitHub Release + Git Tag
     │
     ▼
-Vercel / Zeabur 自動部署
+Vercel / Render 自動部署
 ```
 
 ## Release Checklist
@@ -134,7 +134,7 @@ Vercel / Zeabur 自動部署
 - [ ] 檢查 CHANGELOG 內容是否正確
 - [ ] 合併 Release PR
 - [ ] 確認 GitHub Release 已建立
-- [ ] 確認 Production 部署成功（Vercel + Zeabur）
+- [ ] 確認 Production 部署成功（Vercel + Render）
 - [ ] 將 `main` 回合併至 `dev`
 
 ## 相關設定檔
