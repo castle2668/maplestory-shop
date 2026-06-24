@@ -16,8 +16,10 @@ services:
     branch: main # Render 追蹤的部署分支（Production，對應專案 Git workflow）
     autoDeploy: true # push 到 main 時自動觸發部署
 
-    # 啟用 pnpm（沿用 root packageManager 指定的版本），僅安裝後端及其 workspace 依賴後編譯
-    buildCommand: corepack enable && corepack prepare pnpm@8.9.0 --activate && pnpm install --frozen-lockfile --filter backend... && pnpm --filter backend build
+    # 啟用 pnpm，安裝後端及 workspace 依賴後編譯
+    # --prod=false：強制安裝 devDependencies（build 需要 nest CLI / typescript）；
+    # 否則 service 的 NODE_ENV=production 會讓 pnpm 在 build 階段略過 devDeps，導致 `nest: not found`
+    buildCommand: corepack enable && corepack prepare pnpm@8.9.0 --activate && pnpm install --frozen-lockfile --prod=false --filter backend... && pnpm --filter backend build
 
     # 重用 backend 的 start:prod（先 prisma migrate deploy 再啟動），Render 會自動注入 $PORT
     startCommand: pnpm --filter backend start:prod
