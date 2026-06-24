@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.4](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.3...maplestory-shop-v1.1.4) (2026-06-24)
+
+
+### Bug Fixes
+
+* **Vendor:** Patch dependency vulnerabilities via pnpm overrides ([ed87c0f](https://github.com/castle2668/maplestory-shop/commit/ed87c0f3f07ec31fc5f80433bf182db84337609e))
+
 ## [1.1.3](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.2...maplestory-shop-v1.1.3) (2026-06-24)
 
 
