@@ -8,6 +8,7 @@ import { StripeService } from '../stripe/stripe.service'
 describe('OrdersService', () => {
   let service: OrdersService
   let prisma: Record<string, any>
+  let stripe: Record<string, any>
 
   const userId = 'user-1'
 
@@ -122,6 +123,7 @@ describe('OrdersService', () => {
     }).compile()
 
     service = module.get<OrdersService>(OrdersService)
+    stripe = module.get(StripeService)
   })
 
   describe('create', () => {
@@ -488,6 +490,242 @@ describe('OrdersService', () => {
       await expect(service.markAsPaid('non-existent')).rejects.toThrow(
         NotFoundException,
       )
+    })
+  })
+
+  describe('createCheckoutSession', () => {
+    const pendingOrder = { ...mockOrder, stripeSessionId: null }
+
+    it('should create a new Stripe session and persist its id', async () => {
+      prisma.order.findUnique.mockResolvedValue(pendingOrder)
+      stripe.createCheckoutSession.mockResolvedValue({
+        id: 'sess_new',
+        url: 'https://checkout.stripe.com/sess_new',
+      })
+      prisma.order.update.mockResolvedValue({
+        ...pendingOrder,
+        stripeSessionId: 'sess_new',
+      })
+
+      const result = await service.createCheckoutSession(userId, 'order-1')
+
+      // 金額傳的是 finalTotal（×100 由 StripeService 內部處理），收件 email、跳轉網址正確
+      expect(stripe.createCheckoutSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          orderId: 'order-1',
+          totalAmount: 1600,
+          customerEmail: 'john@example.com',
+          successUrl: expect.stringContaining('payment=success'),
+          cancelUrl: expect.stringContaining('payment=cancelled'),
+        }),
+      )
+      expect(prisma.order.update).toHaveBeenCalledWith({
+        where: { id: 'order-1' },
+        data: { stripeSessionId: 'sess_new' },
+      })
+      expect(result.checkoutUrl).toBe('https://checkout.stripe.com/sess_new')
+    })
+
+    it('should reuse an existing open session without creating a new one', async () => {
+      prisma.order.findUnique.mockResolvedValue({
+        ...mockOrder,
+        stripeSessionId: 'sess_open',
+      })
+      stripe.retrieveSession.mockResolvedValue({
+        status: 'open',
+        url: 'https://checkout.stripe.com/sess_open',
+      })
+
+      const result = await service.createCheckoutSession(userId, 'order-1')
+
+      expect(stripe.retrieveSession).toHaveBeenCalledWith('sess_open')
+      expect(stripe.createCheckoutSession).not.toHaveBeenCalled()
+      expect(prisma.order.update).not.toHaveBeenCalled()
+      expect(result.checkoutUrl).toBe('https://checkout.stripe.com/sess_open')
+    })
+
+    it('should create a new session when the existing one is no longer open', async () => {
+      prisma.order.findUnique.mockResolvedValue({
+        ...mockOrder,
+        stripeSessionId: 'sess_expired',
+      })
+      stripe.retrieveSession.mockResolvedValue({ status: 'expired', url: null })
+      stripe.createCheckoutSession.mockResolvedValue({
+        id: 'sess_fresh',
+        url: 'https://checkout.stripe.com/sess_fresh',
+      })
+      prisma.order.update.mockResolvedValue({})
+
+      const result = await service.createCheckoutSession(userId, 'order-1')
+
+      expect(stripe.createCheckoutSession).toHaveBeenCalled()
+      expect(result.checkoutUrl).toBe('https://checkout.stripe.com/sess_fresh')
+    })
+
+    it('should throw NotFoundException when order does not exist', async () => {
+      prisma.order.findUnique.mockResolvedValue(null)
+
+      await expect(
+        service.createCheckoutSession(userId, 'non-existent'),
+      ).rejects.toThrow(NotFoundException)
+      expect(stripe.createCheckoutSession).not.toHaveBeenCalled()
+    })
+
+    it('should throw NotFoundException when order belongs to another user', async () => {
+      prisma.order.findUnique.mockResolvedValue({
+        ...pendingOrder,
+        userId: 'someone-else',
+      })
+
+      await expect(
+        service.createCheckoutSession(userId, 'order-1'),
+      ).rejects.toThrow(NotFoundException)
+      expect(stripe.createCheckoutSession).not.toHaveBeenCalled()
+    })
+
+    it('should throw BadRequestException when order is not PENDING', async () => {
+      prisma.order.findUnique.mockResolvedValue({
+        ...mockOrder,
+        status: 'PAID',
+      })
+
+      await expect(
+        service.createCheckoutSession(userId, 'order-1'),
+      ).rejects.toThrow(BadRequestException)
+      expect(stripe.createCheckoutSession).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('verifyPayment', () => {
+    it('should return verified=true immediately when order is already PAID', async () => {
+      prisma.order.findUnique.mockResolvedValue({
+        ...mockOrder,
+        status: 'PAID',
+      })
+
+      const result = await service.verifyPayment(userId, 'order-1')
+
+      expect(result).toEqual({ verified: true })
+      expect(stripe.retrieveSession).not.toHaveBeenCalled()
+    })
+
+    it('should return verified=false when order is neither PENDING nor PAID', async () => {
+      prisma.order.findUnique.mockResolvedValue({
+        ...mockOrder,
+        status: 'CANCELLED',
+        stripeSessionId: 'sess_x',
+      })
+
+      const result = await service.verifyPayment(userId, 'order-1')
+
+      expect(result).toEqual({ verified: false })
+      expect(stripe.retrieveSession).not.toHaveBeenCalled()
+    })
+
+    it('should return verified=false when PENDING but has no stripeSessionId', async () => {
+      prisma.order.findUnique.mockResolvedValue({
+        ...mockOrder,
+        stripeSessionId: null,
+      })
+
+      const result = await service.verifyPayment(userId, 'order-1')
+
+      expect(result).toEqual({ verified: false })
+      expect(stripe.retrieveSession).not.toHaveBeenCalled()
+    })
+
+    it('should mark order PAID and return verified=true when Stripe reports paid', async () => {
+      prisma.order.findUnique.mockResolvedValue({
+        ...mockOrder,
+        stripeSessionId: 'sess_paid',
+      })
+      stripe.retrieveSession.mockResolvedValue({ payment_status: 'paid' })
+      prisma.order.update.mockResolvedValue({})
+
+      const result = await service.verifyPayment(userId, 'order-1')
+
+      expect(stripe.retrieveSession).toHaveBeenCalledWith('sess_paid')
+      // 條件式更新 where 必須帶 status: 'PENDING'，避免重複/競態改寫
+      expect(prisma.order.update).toHaveBeenCalledWith({
+        where: { id: 'order-1', status: 'PENDING' },
+        data: { status: 'PAID', paidAt: expect.any(Date) },
+      })
+      expect(result).toEqual({ verified: true })
+    })
+
+    it('should return verified=false and not update when Stripe reports unpaid', async () => {
+      prisma.order.findUnique.mockResolvedValue({
+        ...mockOrder,
+        stripeSessionId: 'sess_unpaid',
+      })
+      stripe.retrieveSession.mockResolvedValue({ payment_status: 'unpaid' })
+
+      const result = await service.verifyPayment(userId, 'order-1')
+
+      expect(result).toEqual({ verified: false })
+      expect(prisma.order.update).not.toHaveBeenCalled()
+    })
+
+    it('should throw NotFoundException when order belongs to another user', async () => {
+      prisma.order.findUnique.mockResolvedValue({
+        ...mockOrder,
+        userId: 'someone-else',
+      })
+
+      await expect(service.verifyPayment(userId, 'order-1')).rejects.toThrow(
+        NotFoundException,
+      )
+    })
+  })
+
+  describe('markAsPaidByStripe', () => {
+    it('should mark a PENDING order as PAID with the stripe session id', async () => {
+      prisma.order.findUnique.mockResolvedValue(mockOrder)
+      prisma.order.update.mockResolvedValue({
+        ...mockOrder,
+        status: 'PAID',
+      })
+
+      await service.markAsPaidByStripe('order-1', 'sess_hook')
+
+      expect(prisma.order.update).toHaveBeenCalledWith({
+        where: { id: 'order-1', status: 'PENDING' },
+        data: {
+          status: 'PAID',
+          paidAt: expect.any(Date),
+          stripeSessionId: 'sess_hook',
+        },
+      })
+    })
+
+    it('should be idempotent and skip update when order is already PAID', async () => {
+      const paidOrder = { ...mockOrder, status: 'PAID' }
+      prisma.order.findUnique.mockResolvedValue(paidOrder)
+
+      const result = await service.markAsPaidByStripe('order-1', 'sess_hook')
+
+      expect(result).toBe(paidOrder)
+      expect(prisma.order.update).not.toHaveBeenCalled()
+    })
+
+    it('should throw BadRequestException when order is CANCELLED', async () => {
+      prisma.order.findUnique.mockResolvedValue({
+        ...mockOrder,
+        status: 'CANCELLED',
+      })
+
+      await expect(
+        service.markAsPaidByStripe('order-1', 'sess_hook'),
+      ).rejects.toThrow(BadRequestException)
+      expect(prisma.order.update).not.toHaveBeenCalled()
+    })
+
+    it('should throw NotFoundException when order does not exist', async () => {
+      prisma.order.findUnique.mockResolvedValue(null)
+
+      await expect(
+        service.markAsPaidByStripe('non-existent', 'sess_hook'),
+      ).rejects.toThrow(NotFoundException)
     })
   })
 })
