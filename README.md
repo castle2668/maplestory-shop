@@ -58,7 +58,7 @@
 本專案部署於三個平台：
 
 - **Neon** — PostgreSQL 雲端資料庫
-- **Zeabur** — 後端 NestJS API 服務
+- **Render** — 後端 NestJS API 服務
 - **Vercel** — 前端 Next.js 網站
 
 > 📖 詳細部署指南與環境變數設定請參閱 [docs/deployment](./docs/deployment/README.md)
@@ -71,7 +71,7 @@
 - [前端實作](./docs/architecture/frontend.md) — Next.js App Router、狀態管理、元件結構
 - [後端實作](./docs/architecture/backend.md) — NestJS 模組、API 端點、資料庫 Schema
 - [認證與授權](./docs/architecture/authorization.md) — OAuth、JWT、Token Rotation、Guard
-- [部署指南](./docs/deployment/README.md) — Vercel + Zeabur + Neon、Docker、環境變數
+- [部署指南](./docs/deployment/README.md) — Vercel + Render + Neon、Docker、環境變數
 - [Release 管理](./docs/release/README.md) — 分支策略、SemVer 版本規範、發佈流程
 
 ## 🔍 Introduction | 前端畫面介紹
@@ -152,7 +152,7 @@
 - 重構為 pnpm + TurboRepo Monorepo 架構
 - 新增 NestJS 後端，取代 Firebase（Auth / Cart / Orders / Products / Coupons 模組）
 - 整合 NextAuth + Google OAuth 認證流程
-- 部署至 Vercel（前端）+ Zeabur（後端）+ Neon（PostgreSQL）
+- 部署至 Vercel（前端）+ Render（後端）+ Neon（PostgreSQL）
 - 新增 API 版本控制、Swagger 文件、Rate Limiting、Refresh Token
 - 新增 Exception Filter、Health Check、資料庫索引優化
 - 修復購物車優惠券套用流程與訂單收件人資訊顯示

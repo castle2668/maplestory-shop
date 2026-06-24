@@ -7,18 +7,18 @@
 ```mermaid
 graph LR
     A[🧑 使用者] --> B[Vercel<br/>Next.js Frontend]
-    B --> C[Zeabur<br/>NestJS Backend]
+    B --> C[Render<br/>NestJS Backend]
     C --> D[(Neon<br/>PostgreSQL)]
 
     style B fill:#000,color:#fff
-    style C fill:#6C5CE7,color:#fff
+    style C fill:#46E3B7,color:#000
     style D fill:#4169E1,color:#fff
 ```
 
 | 平台   | 服務             | 用途               |
 | ------ | ---------------- | ------------------ |
 | Neon   | PostgreSQL       | 雲端資料庫         |
-| Zeabur | NestJS Backend   | 後端 API 服務      |
+| Render | NestJS Backend   | 後端 API 服務      |
 | Vercel | Next.js Frontend | 前端靜態與 SSR 頁面 |
 
 ---
@@ -91,11 +91,19 @@ pnpm dev
 
 1. 在 Neon Console 建立新專案並建立 PostgreSQL 資料庫。
 2. 取得連線字串（格式如 `postgresql://user:password@host/dbname?sslmode=require`）。
-3. 將連線字串填入 Zeabur 後端服務的 `DATABASE_URL` 環境變數。
+3. 將連線字串填入 Render 後端服務的 `DATABASE_URL` 環境變數。
 
-### Zeabur（Backend - NestJS）
+> 不要使用 Render 內建的免費 Postgres：免費資料庫建立 30 天後會到期並刪除資料，正式資料庫請一律用 Neon。
 
-[Zeabur](https://zeabur.com/) 用於部署 NestJS 後端服務。
+### Render（Backend - NestJS）
+
+[Render](https://render.com/) 用於部署 NestJS 後端服務。專案根目錄的 `render.yaml`（Blueprint）已定義完整建置與啟動設定。
+
+**部署方式（Blueprint）：**
+
+1. 於 Render Dashboard 點選 **New +** > **Blueprint**，連結此 GitHub repo。
+2. Render 會自動讀取 `render.yaml` 建立 `maplestory-backend` web service。
+3. 在服務的 **Environment** 頁面填入下列機密環境變數（`render.yaml` 中標記為 `sync: false`，不寫入 repo）。
 
 **環境變數設定：**
 
@@ -106,15 +114,19 @@ pnpm dev
 | `GOOGLE_CLIENT_ID`    | Google OAuth Client ID             |
 | `GOOGLE_CLIENT_SECRET`| Google OAuth Client Secret         |
 | `FRONTEND_URL`        | Vercel 前端網址（CORS 設定用）     |
-| `PORT`                | 服務埠號（設為 `8080`）            |
 | `STRIPE_SECRET_KEY`   | Stripe 測試/正式密鑰              |
 | `STRIPE_WEBHOOK_SECRET`| Stripe Webhook 簽名密鑰          |
+| `SENTRY_DSN`          | Sentry 錯誤追蹤 DSN（選填）        |
+
+> `PORT` 由 Render 自動注入，毋須設定；NestJS 已透過 `process.env.PORT` 讀取。`NODE_ENV=production` 已在 `render.yaml` 中設定。
 
 **部署注意事項：**
 
-- Prisma migrations 會在容器啟動時自動執行（`prisma migrate deploy`）。
-- 正式環境啟動指令：`pnpm start:prod`。
+- 建置指令：`pnpm install --filter backend... && pnpm --filter backend build`（僅安裝後端及其 workspace 依賴）。
+- 啟動指令：`pnpm --filter backend start:prod`，啟動時會先執行 `prisma migrate deploy` 再啟動應用。
+- 健康檢查路徑為 `/health`（`VERSION_NEUTRAL`，不帶 `/v1` 前綴）。
 - 確保 `FRONTEND_URL` 與 Vercel 部署的網址一致，否則 CORS 請求會被擋下。
+- **免費方案限制**：服務閒置 15 分鐘會休眠，下次請求需冷啟動（數十秒）；整個 workspace 共用每月 750 instance hours。若需 always-on，升級付費方案即可。
 
 ### Vercel（Frontend - Next.js）
 
@@ -124,7 +136,7 @@ pnpm dev
 
 | 環境變數              | 說明                               |
 | --------------------- | ---------------------------------- |
-| `BACKEND_URL`         | Zeabur 後端 API 網址               |
+| `BACKEND_URL`         | Render 後端 API 網址               |
 | `NEXTAUTH_URL`        | Vercel 前端網址                    |
 | `NEXTAUTH_SECRET`     | NextAuth 加密密鑰                  |
 | `GOOGLE_CLIENT_ID`    | Google OAuth Client ID             |
