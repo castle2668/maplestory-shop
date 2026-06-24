@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.3](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.2...maplestory-shop-v1.1.3) (2026-06-24)
+
+
+### Bug Fixes
+
+* **Infra:** Guard frontend prepare script against missing husky ([409ba8a](https://github.com/castle2668/maplestory-shop/commit/409ba8a39701be60a0e34e186c13e8e2037563b7))
+* **Infra:** Install devDependencies during Render build ([e1fa85f](https://github.com/castle2668/maplestory-shop/commit/e1fa85fc6de1871b39a7e6c4901aa978c997678d))
+* **Infra:** Prevent husky failure on production install ([beee0e1](https://github.com/castle2668/maplestory-shop/commit/beee0e104dd2ffed065c3fa0ff89a44fa7637838))
+* **Module:** Correct backend build output path ([a4fb24f](https://github.com/castle2668/maplestory-shop/commit/a4fb24fc43befd0a92a7387f25b106d17b5a8b6f))
+
 ## [1.1.2](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.1...maplestory-shop-v1.1.2) (2026-03-26)
 
 
