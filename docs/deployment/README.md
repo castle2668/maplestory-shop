@@ -27,7 +27,7 @@ graph LR
 
 ### 前置需求
 
-- **Node.js** 20+
+- **Node.js** 24+
 - **pnpm** 8+
 - **Docker** & **Docker Compose**
 
@@ -160,14 +160,14 @@ pnpm dev
 | --------- | --------------------------------------------------------------------- |
 | **deps**   | 安裝 pnpm 依賴                                                       |
 | **builder**| 建構 Next.js 應用（產出 standalone 輸出）                              |
-| **runner** | 以 `node:20-alpine` 為基底，使用非 root 使用者（`nextjs:1001`）執行，監聽 Port `3000` |
+| **runner** | 以 `node:24-alpine` 為基底，使用非 root 使用者（`nextjs:1001`）執行，監聽 Port `3000` |
 
 ### Backend Dockerfile（Multi-stage Build）
 
 | 階段      | 說明                                                                  |
 | --------- | --------------------------------------------------------------------- |
 | **builder**| 安裝依賴、生成 Prisma Client、編譯 NestJS 應用                        |
-| **runner** | 以 `node:20-alpine` 為基底，監聽 Port `3001`，啟動時自動執行 Prisma migrations |
+| **runner** | 以 `node:24-alpine` 為基底，監聽 Port `3001`，啟動時自動執行 Prisma migrations |
 
 ---
 
