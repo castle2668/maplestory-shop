@@ -2,7 +2,7 @@
 # 從專案根目錄 build: docker build -f frontend/Dockerfile .
 
 # === Stage 1: 安裝依賴 ===
-FROM node:20-alpine AS deps
+FROM node:24-alpine AS deps
 
 WORKDIR /app
 
@@ -17,7 +17,7 @@ COPY frontend/package.json ./frontend/
 RUN pnpm install --frozen-lockfile --filter=maplestory-shop
 
 # === Stage 2: 建置 ===
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -36,7 +36,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN cd frontend && pnpm build
 
 # === Stage 3: 執行 ===
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 
 WORKDIR /app
 
