@@ -257,7 +257,7 @@ pnpm test:cov            # 測試覆蓋率
 - 主分支: `main`
 - 開發分支: `dev`
 - 使用 Husky + lint-staged 進行 pre-commit 檢查
-- Commit message 遵循 Conventional Commits（透過 commitlint 檢查）
+- Commit message 遵循 Conventional Commits
 - Commit message 格式：
 
   ```text

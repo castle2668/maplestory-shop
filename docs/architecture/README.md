@@ -28,7 +28,6 @@
 ├── packages/
 │   └── shared-types/    # @maplestory-shop/shared-types（共用 TypeScript interface）
 ├── eslint.config.mjs    # ESLint 統一設定
-├── commitlint.config.js # Commit 訊息規範
 ├── turbo.json           # TurboRepo pipeline 設定
 ├── docker-compose.yml   # Docker Compose 設定
 └── pnpm-workspace.yaml  # pnpm workspace 定義
