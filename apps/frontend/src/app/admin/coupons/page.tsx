@@ -89,7 +89,7 @@ const AdminCoupons = () => {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 進頁面時抓第一頁資料，同步開啟 loading 是預期行為
-    getCoupons(1)
+    void getCoupons(1)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -143,7 +143,8 @@ const AdminCoupons = () => {
         updateMessage(t('ADMIN.COUPONS.CREATE_SUCCESS'), 'success')
       }
       handleClose()
-      getCoupons(pagination?.page || 1)
+      // 等清單重抓完，finally 才關 loading
+      await getCoupons(pagination?.page || 1)
     } catch {
       updateMessage(t('ADMIN.COUPONS.OPERATION_ERROR'), 'danger')
     } finally {
@@ -157,7 +158,8 @@ const AdminCoupons = () => {
       updateLoading(true)
       await apiAdminDeleteCoupon(id)
       updateMessage(t('ADMIN.COUPONS.DELETE_SUCCESS'), 'success')
-      getCoupons(pagination?.page || 1)
+      // 等清單重抓完，finally 才關 loading
+      await getCoupons(pagination?.page || 1)
     } catch {
       updateMessage(t('ADMIN.COUPONS.DELETE_ERROR'), 'danger')
     } finally {

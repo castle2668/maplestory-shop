@@ -47,7 +47,7 @@ const CustomerCheckoutContent = () => {
         updateLoading(false)
       }
     }
-    fetchOrder()
+    void fetchOrder()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params?.orderId])
 
@@ -70,7 +70,7 @@ const CustomerCheckoutContent = () => {
           // Webhook 可能稍後才到，不阻斷使用者
         }
       }
-      verify()
+      void verify()
     } else if (paymentResult === 'success' && isPaid) {
       updateMessage(t('CHECKOUT.PAYMENT_SUCCESS'), 'success')
     } else if (paymentResult === 'cancelled') {
@@ -125,7 +125,7 @@ const CustomerCheckoutContent = () => {
       <form
         onSubmit={e => {
           e.preventDefault()
-          handlePayOrder()
+          void handlePayOrder()
         }}
       >
         {!isPaid && (
