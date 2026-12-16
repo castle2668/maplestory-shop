@@ -122,8 +122,8 @@ pnpm dev
 
 **部署注意事項：**
 
-- 建置指令：`pnpm install --filter backend... && pnpm --filter backend build`（僅安裝後端及其 workspace 依賴）。
-- 啟動指令：`pnpm --filter backend start:prod`，啟動時會先執行 `prisma migrate deploy` 再啟動應用。
+- 建置指令：`corepack pnpm@8.9.0 install --frozen-lockfile --prod=false --filter backend... && corepack pnpm@8.9.0 --filter backend build`（僅安裝後端及其 workspace 依賴）。Render 的 Node 24 環境 `/usr/bin` 是唯讀，不能用 `corepack enable`。
+- 啟動指令：`npm --prefix apps/backend run start:prod`，啟動時會先執行 `prisma migrate deploy` 再啟動應用。
 - 健康檢查路徑為 `/health`（`VERSION_NEUTRAL`，不帶 `/v1` 前綴）。
 - 確保 `FRONTEND_URL` 與 Vercel 部署的網址一致，否則 CORS 請求會被擋下。
 - **免費方案限制**：服務閒置 15 分鐘會休眠，下次請求需冷啟動（數十秒）；整個 workspace 共用每月 750 instance hours。若需 always-on，升級付費方案即可。
