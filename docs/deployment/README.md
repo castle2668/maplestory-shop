@@ -91,7 +91,9 @@ pnpm dev
 
 1. 在 Neon Console 建立新專案並建立 PostgreSQL 資料庫。
 2. 取得連線字串（格式如 `postgresql://user:password@host/dbname?sslmode=require`）。
-3. 將連線字串填入 Render 後端服務的 `DATABASE_URL` 環境變數。
+3. 將連線字串填入 Render 後端服務的 `DATABASE_URL` 環境變數，使用 pooler 連線（主機名稱帶 `-pooler`）。
+
+> Prisma CLI（`prisma migrate deploy`）不能經過 pooler：PgBouncer transaction 模式下 advisory lock 可能解不開，導致下一次部署等鎖逾時（P1002）。`apps/backend/prisma.config.ts` 會優先使用 `DIRECT_URL`；未設定時把 `DATABASE_URL` 主機名稱的 `-pooler` 去掉改走直連，所以通常不需要另外設定。
 
 > 不要使用 Render 內建的免費 Postgres：免費資料庫建立 30 天後會到期並刪除資料，正式資料庫請一律用 Neon。
 
@@ -110,6 +112,7 @@ pnpm dev
 | 環境變數              | 說明                               |
 | --------------------- | ---------------------------------- |
 | `DATABASE_URL`        | Neon PostgreSQL 連線字串           |
+| `DIRECT_URL`          | 選填，Prisma CLI 用的直連字串      |
 | `JWT_SECRET`          | JWT 簽名密鑰                      |
 | `GOOGLE_CLIENT_ID`    | Google OAuth Client ID             |
 | `GOOGLE_CLIENT_SECRET`| Google OAuth Client Secret         |
