@@ -368,6 +368,7 @@ export class CreateProductDto {
 | 變數                   | 說明                       | 範例                                               |
 | ---------------------- | -------------------------- | -------------------------------------------------- |
 | `DATABASE_URL`         | PostgreSQL 連線字串        | `postgresql://user:pass@localhost:5432/maplestory` |
+| `DIRECT_URL`           | 選填，Prisma CLI 直連字串  | 未設定時由 `DATABASE_URL` 推得（見 `prisma.config.ts`） |
 | `JWT_SECRET`           | JWT 簽名密鑰               | （機密）                                           |
 | `GOOGLE_CLIENT_ID`     | Google OAuth Client ID     | `xxx.apps.googleusercontent.com`                   |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret | （機密）                                           |

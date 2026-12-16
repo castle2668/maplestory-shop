@@ -287,4 +287,4 @@ pnpm test:cov            # 測試覆蓋率
 
 - **Frontend:** Next.js `output: standalone` 配置，適合 Docker 或 Vercel 部署
 - **Backend:** 使用 `pnpm start:prod` 啟動生產環境（會自動執行 `prisma migrate deploy`）
-- **Database:** PostgreSQL（透過環境變數 `DATABASE_URL` 連接）
+- **Database:** PostgreSQL（透過環境變數 `DATABASE_URL` 連接；Prisma CLI 走直連，見 `apps/backend/prisma.config.ts`）
