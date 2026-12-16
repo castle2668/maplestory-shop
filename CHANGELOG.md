@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.7](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.6...maplestory-shop-v1.1.7) (2026-12-16)
+
+
+### Bug Fixes
+
+* **Vendor:** Override glob and minimatch to patched versions ([891279d](https://github.com/castle2668/maplestory-shop/commit/891279da4c21a4678041ab047b42df9e903be057))
+
 ## [1.1.6](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.5...maplestory-shop-v1.1.6) (2026-12-16)
 
 
