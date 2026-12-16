@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.8](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.7...maplestory-shop-v1.1.8) (2026-12-16)
+
+
+### Bug Fixes
+
+* **Views:** Handle floating promises flagged by SonarCloud ([0dcecdc](https://github.com/castle2668/maplestory-shop/commit/0dcecdc882cab0669be684a77b783e23f7f75bbe))
+
 ## [1.1.7](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.6...maplestory-shop-v1.1.7) (2026-12-16)
 
 
