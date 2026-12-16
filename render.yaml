@@ -16,13 +16,15 @@ services:
     branch: main # Render 追蹤的部署分支（Production，對應專案 Git workflow）
     autoDeploy: true # push 到 main 時自動觸發部署
 
-    # 啟用 pnpm，安裝後端及 workspace 依賴後編譯
+    # 透過 corepack 直接執行 pnpm 8.9.0（對應 lockfile v6），安裝後端及 workspace 依賴後編譯
+    # 不用 `corepack enable`：Render 的 Node 24 環境 /usr/bin 是唯讀，enable 會因 EROFS 失敗
     # --prod=false：強制安裝 devDependencies（build 需要 nest CLI / typescript）；
     # 否則 service 的 NODE_ENV=production 會讓 pnpm 在 build 階段略過 devDeps，導致 `nest: not found`
-    buildCommand: corepack enable && corepack prepare pnpm@8.9.0 --activate && pnpm install --frozen-lockfile --prod=false --filter backend... && pnpm --filter backend build
+    buildCommand: corepack pnpm@8.9.0 install --frozen-lockfile --prod=false --filter backend... && corepack pnpm@8.9.0 --filter backend build
 
     # 重用 backend 的 start:prod（先 prisma migrate deploy 再啟動），Render 會自動注入 $PORT
-    startCommand: pnpm --filter backend start:prod
+    # 用 npm 執行 script，啟動時不需要 pnpm，冷啟動也不必重新下載
+    startCommand: npm --prefix apps/backend run start:prod
 
     envVars:
       - key: NODE_ENV
