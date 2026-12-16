@@ -31,7 +31,12 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        # 不執行依賴套件的 install scripts，避免被植入惡意程式的套件在安裝時執行（SonarCloud S6505）
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Generate Prisma Client
+        # 原本由 backend 的 postinstall 執行，--ignore-scripts 會一併略過，所以獨立成一步
+        run: pnpm --filter backend exec prisma generate
 
       - name: Lint
         run: pnpm lint
