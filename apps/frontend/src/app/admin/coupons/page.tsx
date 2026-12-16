@@ -74,11 +74,6 @@ const AdminCoupons = () => {
     defaultValues: defaultCouponValues,
   })
 
-  useEffect(() => {
-    getCoupons(1)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
   const getCoupons = async (page = 1) => {
     try {
       updateLoading(true)
@@ -91,6 +86,12 @@ const AdminCoupons = () => {
       updateLoading(false)
     }
   }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 進頁面時抓第一頁資料，同步開啟 loading 是預期行為
+    getCoupons(1)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleOpen = (edit: boolean, coupon?: any) => {
     setIsEdit(edit)
