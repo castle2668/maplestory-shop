@@ -54,8 +54,8 @@ const CategoryContent = () => {
   const categories = useCategories()
 
   useEffect(() => {
-    getAllProducts()
-    getProducts()
+    void getAllProducts()
+    void getProducts()
   }, [getAllProducts, getProducts])
 
   const allProductsList = productsState.products || []

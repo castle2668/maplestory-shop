@@ -36,7 +36,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Refresh Token 失效時自動登出
   useEffect(() => {
     if (session?.error === 'RefreshAccessTokenError') {
-      signOut({ callbackUrl: '/' })
+      void signOut({ callbackUrl: '/' })
     }
   }, [session?.error])
 

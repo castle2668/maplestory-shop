@@ -54,11 +54,11 @@ const MobileDrawer = ({ open, onClose }: MobileDrawerProps) => {
 
   const handleLogout = () => {
     onClose()
-    logout()
+    void logout()
   }
 
   const handleLanguageChange = (lang: SupportedLanguage) => {
-    i18n.changeLanguage(lang)
+    void i18n.changeLanguage(lang)
     setLangOpen(false)
   }
 
