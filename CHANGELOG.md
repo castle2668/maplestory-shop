@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.6](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.5...maplestory-shop-v1.1.6) (2026-12-16)
+
+
+### Bug Fixes
+
+* **Infra:** Run Prisma migrations over a direct connection on Neon ([c9937fb](https://github.com/castle2668/maplestory-shop/commit/c9937fb3a1a17de3b3ae17aab097bbdababe7aea))
+
 ## [1.1.5](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.4...maplestory-shop-v1.1.5) (2026-12-16)
 
 
