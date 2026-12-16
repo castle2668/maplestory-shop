@@ -63,7 +63,7 @@ const CustomerCheckoutContent = () => {
           if (res.data.verified) {
             const orderRes = await apiGetOrder(orderId)
             setOrder(orderRes.data.order || {})
-            getCart()
+            void getCart()
             updateMessage(t('CHECKOUT.PAYMENT_SUCCESS'), 'success')
           }
         } catch {

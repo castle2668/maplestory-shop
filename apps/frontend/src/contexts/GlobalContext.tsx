@@ -166,7 +166,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
   const addToCart = useCallback(
     async (id: string, qty: number) => {
       if (!isAuthenticated) {
-        signIn('google', { callbackUrl: globalThis.location.href })
+        void signIn('google', { callbackUrl: globalThis.location.href })
         return
       }
       try {
@@ -196,7 +196,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
   const buyNow = useCallback(
     async (id: string, qty: number) => {
       if (!isAuthenticated) {
-        signIn('google', { callbackUrl: globalThis.location.href })
+        void signIn('google', { callbackUrl: globalThis.location.href })
         return
       }
       try {
@@ -288,7 +288,7 @@ const GlobalProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     // 只有登入後才取得購物車
     if (!authLoading && isAuthenticated) {
-      getCart()
+      void getCart()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, isAuthenticated])

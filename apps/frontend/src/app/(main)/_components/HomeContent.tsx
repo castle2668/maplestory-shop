@@ -38,7 +38,7 @@ const HomeContent = () => {
   const { buyNow } = useGlobal()
 
   useEffect(() => {
-    getProducts()
+    void getProducts()
   }, [getProducts])
 
   const hotProducts = (productsState.products || []).filter(

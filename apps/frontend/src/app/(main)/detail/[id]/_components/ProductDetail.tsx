@@ -47,7 +47,7 @@ const ProductDetail = ({ product }: ProductDetailProps) => {
 
   const handleAddToCart = () => {
     if (selectedQty > 0) {
-      addToCart(product.id, selectedQty)
+      void addToCart(product.id, selectedQty)
     }
   }
 
