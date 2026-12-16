@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.5](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.4...maplestory-shop-v1.1.5) (2026-12-16)
+
+
+### Bug Fixes
+
+* **Infra:** Run pnpm through corepack without enabling shims on Render ([4e70dd1](https://github.com/castle2668/maplestory-shop/commit/4e70dd1d2752334ed9832263f8675ff77a28677b))
+* **Vendor:** Upgrade dependencies to patch security vulnerabilities ([0e8ed8e](https://github.com/castle2668/maplestory-shop/commit/0e8ed8e0aaa30d9ecc975ed05fa8d67a61585db1))
+* **Views:** Satisfy new react-hooks lint rules in admin pages ([00d503f](https://github.com/castle2668/maplestory-shop/commit/00d503f6340f39fa17e4bdcc02691324d818aadf))
+
 ## [1.1.4](https://github.com/castle2668/maplestory-shop/compare/maplestory-shop-v1.1.3...maplestory-shop-v1.1.4) (2026-06-24)
 
 
