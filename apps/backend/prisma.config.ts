@@ -3,6 +3,27 @@
 import 'dotenv/config'
 import { defineConfig } from 'prisma/config'
 
+// Prisma CLI（migrate deploy 等）要走直連，不能經過 Neon 的 pooler（PgBouncer transaction 模式）：
+// advisory lock 可能落在不同連線而解不開，導致下一次部署等鎖逾時（P1002）。
+// 1. 有設定 DIRECT_URL 就用它
+// 2. 否則 DATABASE_URL 若是 Neon pooler，去掉主機名稱的 -pooler 即為直連
+//    （https://neon.com/docs/connect/connection-pooling）
+// 3. 其他情況（例如本機 Postgres）沿用 DATABASE_URL
+// 應用程式執行期仍由 PrismaService 用 DATABASE_URL（pooler）連線
+function getMigrationUrl(): string | undefined {
+  const directUrl = process.env['DIRECT_URL']
+  if (directUrl) return directUrl
+
+  const databaseUrl = process.env['DATABASE_URL']
+  if (!databaseUrl) return databaseUrl
+
+  const hostStart = databaseUrl.lastIndexOf('@') + 1
+  const host = databaseUrl.slice(hostStart)
+  if (!host.includes('-pooler.')) return databaseUrl
+
+  return databaseUrl.slice(0, hostStart) + host.replace('-pooler.', '.')
+}
+
 export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
@@ -10,6 +31,6 @@ export default defineConfig({
     seed: 'npx tsx prisma/seed.ts',
   },
   datasource: {
-    url: process.env['DATABASE_URL'],
+    url: getMigrationUrl(),
   },
 })
