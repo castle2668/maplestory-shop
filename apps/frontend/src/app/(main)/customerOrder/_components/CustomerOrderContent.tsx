@@ -109,19 +109,19 @@ const CustomerOrderContent = () => {
   }
 
   const handleAddQty = (cid: string, pid: string, qty: number) => {
-    updateQty(cid, pid, Number(qty) + 1)
+    void updateQty(cid, pid, Number(qty) + 1)
   }
 
   const handleMinusQty = (cid: string, pid: string, qty: number) => {
-    updateQty(cid, pid, Number(qty) - 1)
+    void updateQty(cid, pid, Number(qty) - 1)
   }
 
   const handleSelectQty = (cid: string, pid: string, value: string) => {
-    updateQtyBySelect(cid, pid, Number(value))
+    void updateQtyBySelect(cid, pid, Number(value))
   }
 
   const handleApplyCoupon = () => {
-    addCouponCode(couponCode)
+    void addCouponCode(couponCode)
     setCouponCode('')
   }
 

@@ -40,7 +40,7 @@ const AdminNavbar = () => {
   ]
 
   const handleSignout = () => {
-    logout()
+    void logout()
     updateMessage(t('ADMIN.NAV.LOGOUT_SUCCESS'), 'success')
     router.push('/login')
   }
