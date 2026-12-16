@@ -11,10 +11,8 @@
     "test": "turbo test"
   },
   "devDependencies": {
-    "@commitlint/config-conventional": "^20.5.3",
     "@eslint/compat": "^2.1.1",
     "@eslint/js": "^9.39.5",
-    "commitlint": "^20.5.3",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.2",
     "eslint-config-prettier": "^10.2.0",
