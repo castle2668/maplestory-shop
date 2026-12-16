@@ -39,7 +39,7 @@ export default function AdminOrders() {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 進頁面時抓第一頁資料，同步開啟 loading 是預期行為
-    getOrders(1)
+    void getOrders(1)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
